@@ -1761,6 +1761,10 @@ button.danger:hover:not(:disabled) {
   visibility: hidden;
   pointer-events: none;
 }
+.sql-caret-mirror > span {
+  display: inline-block;
+  vertical-align: top;
+}
 .sql-ghost-clip {
   position: absolute;
   inset: 1px;

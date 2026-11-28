@@ -64,7 +64,8 @@ it("keeps geometry synced and hides during composition or disabled execution", (
   editor.scrollTop = 20;
   editor.scrollLeft = 10;
   editor.dispatchEvent(new Event("scroll"));
-  expect(document.getElementById("sql-ghost")!.style.left).toBe("-11px");
+  expect(document.getElementById("sql-ghost")!.style.left).toBe("-10px");
+  expect(document.getElementById("sql-ghost")!.style.top).toBe("-20px");
   editor.dispatchEvent(new InputEvent("input", { isComposing: true }));
   expect(ghost()).toBe("");
   editor.dispatchEvent(new CompositionEvent("compositionend"));

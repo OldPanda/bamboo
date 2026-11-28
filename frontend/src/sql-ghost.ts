@@ -13,7 +13,6 @@ export function attachSQLGhost(
   mirror.setAttribute("aria-hidden", "true");
   const prefix = document.createTextNode("");
   const anchor = document.createElement("span");
-  anchor.textContent = "\u200b";
   mirror.append(prefix, anchor);
   const clip = document.createElement("div");
   clip.className = "sql-ghost-clip";
@@ -54,8 +53,8 @@ export function attachSQLGhost(
     // clientWidth excludes the scrollbar, so line wrapping agrees with the textarea.
     mirror.style.width = `${editor.clientWidth + 2}px`;
     ghost.textContent = suffix;
-    ghost.style.left = `${anchor.offsetLeft - editor.scrollLeft - 1}px`;
-    ghost.style.top = `${anchor.offsetTop - editor.scrollTop - 1}px`;
+    ghost.style.left = `${anchor.offsetLeft - editor.scrollLeft}px`;
+    ghost.style.top = `${anchor.offsetTop - editor.scrollTop}px`;
     clip.hidden = false;
   }
   editor.addEventListener("input", (event) => {
