@@ -377,7 +377,6 @@ export const chinese: Record<string, string> = {
     "上次打开的文件不可用，请选择其他文件。{error}",
   "Write a query to preview workspace data.": "输入查询以预览工作区数据。",
   "Ready to query": "可以开始查询",
-  "Workspace query": "工作区查询",
   "Query this workspace": "查询此工作区",
   "Rename workspace": "重命名工作区",
   "Close workspace": "关闭工作区",
@@ -426,7 +425,6 @@ export const chinese: Record<string, string> = {
   "{start}–{end} / end of results / {ms} ms":
     "{start}–{end} / 已到末尾 / {ms} 毫秒",
   "0 rows / {ms} ms": "0 行 / {ms} 毫秒",
-  "SQL result": "SQL 结果",
   "Running query…": "正在运行查询…",
   "Filtering…": "正在筛选…",
   "Clearing filter…": "正在清除筛选…",
