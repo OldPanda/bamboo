@@ -532,7 +532,6 @@ describe("the shipped page through its generated IPC binding", () => {
     });
     expect($("empty-result").hidden).toBe(false);
     expect($("result-summary").textContent).toBe("0 rows / 3 ms");
-    expect($("query-badge").textContent).toBe("SQL result");
     expect($("notification").hidden).toBe(true);
     await click("reset-sql");
     expect($<HTMLTextAreaElement>("sql").value).toBe("SELECT * FROM data");

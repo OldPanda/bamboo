@@ -71,7 +71,7 @@ app.innerHTML = `
     <button id="query-history" class="query-history-edge" aria-haspopup="dialog" aria-controls="query-library" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg><span>Query history</span></button>
     <div class="file-heading"><div class="file-identity"><h1 id="file-name"></h1><p id="file-path"></p></div><div class="metrics" aria-label="File metadata"><div><strong id="row-count">—</strong><span>rows</span></div><div><strong id="metric-columns">—</strong><span>columns</span></div><div><strong id="file-size">—</strong><span>file size</span></div><div><strong id="row-groups">—</strong><span>row groups</span></div></div></div>
     <div id="text-info" class="text-info" hidden><span id="text-summary"></span><button id="text-options" class="quiet" aria-haspopup="dialog" aria-controls="text-dialog">Reading options</button></div>
-    <nav class="tabs" aria-label="Views"><button id="tab-explore" class="active" aria-selected="true">Explore Data</button><button id="tab-schema" aria-selected="false">Schema</button><span id="query-badge">data</span></nav>
+    <nav class="tabs" aria-label="Views"><button id="tab-explore" class="active" aria-selected="true">Explore Data</button><button id="tab-schema" aria-selected="false">Schema</button></nav>
     <div id="query-work-area" class="query-work-area"><div id="sql-panel" class="sql-panel"><div class="editor-header"><label for="sql">Query editor <span id="query-scope">Read-only / table: data</span></label><div class="editor-actions"><button id="favorite-query" class="quiet">Save query</button><button id="reset-sql" class="quiet">Reset</button></div></div><details id="workspace-tables" class="workspace-tables" hidden><summary>Workspace tables</summary><p id="workspace-table-help">Use <code>data</code> for the current file, or insert a workspace table below to JOIN or UNION files. Expand folders in the sidebar to see more tables. Only this workspace is available.</p><div id="workspace-table-list"></div></details><div class="sql-input-wrap"><textarea id="sql" spellcheck="false" aria-label="SQL query">SELECT * FROM data</textarea></div><div class="editor-footer"><span>Ctrl / ⌘ + Enter to run <small id="query-save" hidden></small></span><button id="run" class="primary">Run query</button></div></div>
     <div id="query-library-host" hidden></div></div>
     <div id="data-panel" class="data-panel">
@@ -682,7 +682,6 @@ async function showWorkspace(info: Info) {
   $("empty-result").hidden = false;
   setText($("result-summary"), "Ready to query");
   setText($("page-label"), "Page 1");
-  setText($("query-badge"), "Workspace query");
   $<HTMLSelectElement>("filter-column").replaceChildren(
     Object.assign(ui("option", "Choose a column"), { value: "" }),
   );
@@ -2120,10 +2119,6 @@ function render(r: Result) {
       end: fmt(String(r.offset + r.rows.length)),
       ms: r.elapsedMS,
     },
-  );
-  setText(
-    $("query-badge"),
-    request.sql === "SELECT * FROM data" ? "data" : "SQL result",
   );
   const select = $<HTMLSelectElement>("filter-column");
   select.replaceChildren(

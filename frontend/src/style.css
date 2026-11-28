@@ -357,11 +357,6 @@ header {
   border-bottom-color: var(--green);
   font-weight: 600;
 }
-.tabs > span {
-  margin-left: auto;
-  font-size: var(--text-sm);
-  color: var(--muted);
-}
 .data-panel {
   display: flex;
   flex: 1;
