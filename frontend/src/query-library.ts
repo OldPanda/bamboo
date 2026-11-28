@@ -71,10 +71,10 @@ export class QueryLibrary {
     header.className = "library-header";
     const heading = node("h2", "Query history");
     heading.id = "query-library-title";
-    header.append(
-      heading,
-      button("library-close", "Close query library", () => this.hide()),
-    );
+    const close = button("library-close", "×", () => this.hide());
+    close.className = "quiet";
+    setAttribute(close, "aria-label", "Close query library");
+    header.append(heading, close);
     const tabs = node("div");
     tabs.className = "tabs library-tabs";
     tabs.setAttribute("role", "tablist");
