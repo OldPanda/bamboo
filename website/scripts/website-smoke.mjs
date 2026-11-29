@@ -374,8 +374,8 @@ try {
           false,
           "Untranslated English content",
         );
-        assert.match(locale.heading, /Parquet data/);
-      } else assert.match(locale.heading, /Parquet 数据/);
+        assert.match(locale.heading, /Open-source desktop\s+Parquet viewer/);
+      } else assert.match(locale.heading, /开源桌面\s+Parquet 查看器/);
     }
     const layout = await evaluate(`(() => {
       const ids = [...document.querySelectorAll('[id]')].map(item => item.id);
