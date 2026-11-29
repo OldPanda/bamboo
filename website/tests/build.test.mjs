@@ -268,10 +268,11 @@ test("both locale routes serve translated content and reciprocal SEO without Jav
         .replaceAll(">", "&gt;");
       assert.equal(match[2], expected, `${language}: ${match[1]}`);
     }
-    assert(
-      html.includes(
-        language === "en" ? "Open a file, see your data" : "打开文件，看见数据",
-      ),
+    const hero = html.match(/<h1 id="hero-heading">([\s\S]+?)<\/h1>/)[1];
+    assert.match(hero, language === "en" ? /Parquet viewer/ : /Parquet 查看器/);
+    assert.match(
+      html,
+      language === "en" ? /Inspect schemas and run SQL/ : /文件结构，并用 SQL 查询数据/,
     );
     assert(html.includes(language === "en" ? "Privacy Policy" : "隐私政策"));
     assert(
@@ -284,6 +285,12 @@ test("both locale routes serve translated content and reciprocal SEO without Jav
     assert.equal(meta("og:url"), canonical);
     assert.equal(meta("og:title"), html.match(/<title>([^<]+)<\/title>/)[1]);
     assert.equal(meta("twitter:title"), meta("og:title"));
+    assert.match(
+      meta("og:title"),
+      language === "en"
+        ? /Open-source desktop Parquet viewer/
+        : /开源桌面 Parquet 查看器/,
+    );
     assert.equal(meta("description"), meta("og:description"));
     assert.equal(meta("twitter:description"), meta("description"));
     assert.equal(meta("twitter:image"), meta("og:image"));

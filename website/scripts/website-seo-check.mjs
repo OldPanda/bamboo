@@ -45,11 +45,10 @@ export async function checkSEO({ send, evaluate, origin }) {
     assert.equal(state.twitterTitle, state.title);
     assert.equal(state.image, state.twitterImage);
     assert(state.image.startsWith("https://getbamboo.app/assets/"));
-    assert(
-      state.heading.includes(
-        language === "en" ? "Parquet data" : "让 Parquet 数据",
-      ),
-    );
+    const heading =
+      language === "en" ? "Open-source desktop Parquet viewer" : "开源桌面 Parquet 查看器";
+    assert.equal(state.heading.trim().replace(/\s+/g, " "), heading);
+    assert.equal(state.title, `Bamboo — ${heading}`);
     assert.deepEqual(state.alternates, ["/en/", "/zh/", "/"]);
     assert.equal(state.language, language);
     assert.deepEqual(state.languageOptions, ["en", "zh"]);

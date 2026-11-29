@@ -2,18 +2,18 @@
 export const siteOrigin = "https://getbamboo.app";
 export const pageMetadata = {
   en: {
-    title: "Bamboo — Open-source Parquet viewer and SQL workbench",
+    title: "Bamboo — Open-source desktop Parquet viewer",
     description:
-      "Explore Parquet and local CSV/TSV with Bamboo, a free desktop SQL workbench. Query S3/R2 Parquet, export complete results, and analyze columns and pivots.",
+      "Inspect schemas and query local, Amazon S3 and Cloudflare R2 Parquet files with SQL. Available for macOS (Apple Silicon), Windows x64 and Linux x64.",
     locale: "en_US",
     image: `${siteOrigin}/assets/bamboo-en-light-f277933fc4b586f1.png`,
     imageAlt:
       "Bamboo SQL workbench showing a query on synthetic Parquet orders data",
   },
   zh: {
-    title: "Bamboo — 开源 Parquet 查看器与 SQL 工作台",
+    title: "Bamboo — 开源桌面 Parquet 查看器",
     description:
-      "Bamboo 是免费的开源桌面 SQL 工作台。打开 Parquet 与本地 CSV/TSV，查询 S3/R2 Parquet，导出完整结果，并进行列统计与透视分析。",
+      "查看本地、Amazon S3 和 Cloudflare R2 上的 Parquet 文件结构，并用 SQL 查询数据。支持搭载 Apple 芯片的 Mac、Windows x64 和 Linux x64。",
     locale: "zh_CN",
     image: `${siteOrigin}/assets/bamboo-zh-light-2a213558990ae26a.png`,
     imageAlt: "Bamboo SQL 工作台：查询合成的 Parquet 订单数据",
@@ -26,16 +26,15 @@ export const translations = {
   t2: { zh: "安装指引", en: "Installation" },
   t3: { zh: "常见问题", en: "FAQ" },
   t4: { zh: "下载", en: "Download" },
-  t5: { zh: "让 Parquet 数据，", en: "Parquet data," },
-  t6: { zh: "变得", en: "made " },
-  t7: { zh: "触手可及。", en: "accessible." },
+  t5: { zh: "开源桌面", en: "Open-source desktop" },
+  t7: { zh: "Parquet 查看器", en: "Parquet viewer" },
   t8: {
-    zh: "打开文件，看见数据，写下你的第一条 SQL。",
-    en: "Open a file, see your data, write your first SQL query.",
+    zh: "查看本地、Amazon S3 和 Cloudflare R2 上的 Parquet 文件结构，并用 SQL 查询数据。",
+    en: "Inspect schemas and run SQL on Parquet files from your computer, Amazon S3 or Cloudflare R2.",
   },
   t9: {
-    zh: "从本地到云端，把探索数据的时间，还给你。",
-    en: "From local files to the cloud, spend more time exploring.",
+    zh: "支持搭载 Apple 芯片的 Mac、Windows x64 和 Linux x64。",
+    en: "Available for macOS (Apple Silicon), Windows x64 and Linux x64.",
   },
   t10: { zh: "免费下载 macOS 版", en: "Download for macOS" },
   t11: { zh: "首次安装指引", en: "First-time installation" },
@@ -513,13 +512,13 @@ export const translations = {
 export const docsMetadata = {
   zh: {
     ...pageMetadata.zh,
-    title: "Bamboo 文档 — 安装、打开文件与 SQL 使用",
+    title: "Bamboo 文档 — 安装、打开 Parquet 与 SQL 查询",
     description:
       "Bamboo 的 macOS、Windows、Linux 安装指南，本地与 S3/R2 文件打开方法，以及只读 SQL、跨文件查询和 INT96 纳秒精度说明。",
   },
   en: {
     ...pageMetadata.en,
-    title: "Bamboo Docs — Installation, files and SQL",
+    title: "Bamboo Docs — Install, open Parquet and query with SQL",
     description:
       "Install Bamboo on macOS, Windows or Linux. Open local CSV/TSV and local or cloud Parquet, export full queries, analyze columns and pivots, and adjust display size.",
   },
