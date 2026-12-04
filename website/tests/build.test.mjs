@@ -272,7 +272,9 @@ test("both locale routes serve translated content and reciprocal SEO without Jav
     assert.match(hero, language === "en" ? /Parquet viewer/ : /Parquet 查看器/);
     assert.match(
       html,
-      language === "en" ? /Inspect schemas and run SQL/ : /文件结构，并用 SQL 查询数据/,
+      language === "en"
+        ? /Inspect schemas and run SQL/
+        : /文件结构，并用 SQL 查询数据/,
     );
     assert(html.includes(language === "en" ? "Privacy Policy" : "隐私政策"));
     assert(
