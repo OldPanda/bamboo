@@ -20,10 +20,9 @@ mkdir -p build/tools
 GOTOOLCHAIN=go1.27.4 GOBIN="$PWD/build/tools" go install github.com/mgechev/revive@v1.17.1
 ```
 
-The lint toolchain uses ESLint 10 with the existing recommended rule set and a
-patched `minimatch` 11.0.1 override for
-[GHSA-g3hv-75wg-m249](https://github.com/isaacs/minimatch/security/advisories/GHSA-g3hv-75wg-m249).
-The override covers development tools only; keep the full npm audit gate enabled.
+The lint toolchain uses ESLint 10 with the existing recommended rule set and
+pins the patched minimatch version through the npm overrides in package.json.
+The override covers development tools only. Keep the full npm audit gate enabled.
 
 Swift formatting uses `xcrun swift-format` from Xcode Command Line Tools
 (validated with version 6.3.0). Python lint tools are pinned in
