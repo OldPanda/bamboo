@@ -142,6 +142,17 @@ it("uses an on-demand modal list/detail browser and searches exact SQL, paths an
     true,
   );
 });
+it("closes query history with a compact, accessible control and restores focus", async () => {
+  await library.show();
+  const close = $<HTMLButtonElement>("library-close");
+  expect(close.textContent).toBe("×");
+  expect(close.getAttribute("aria-label")).toBe("Close query library");
+  close.click();
+  expect($<HTMLDialogElement>("query-library").open).toBe(false);
+  expect(document.activeElement).toBe($("query-history"));
+  expect(restore).not.toHaveBeenCalled();
+  expect(call).toHaveBeenCalledTimes(1);
+});
 it("names captured drafts, renames titles and finds saved queries by name", async () => {
   current = undefined;
   await library.saveCurrent();
