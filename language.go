@@ -30,23 +30,7 @@ func (w *Workbench) SetLanguage(language string) error {
 	if w.configDir == "" {
 		return errors.New("could not save language")
 	}
-	if err := os.MkdirAll(w.configDir, 0700); err != nil {
-		return errors.New("could not save language")
-	}
-	f, err := privatefs.CreateTemp(w.configDir, ".language-*")
-	if err != nil {
-		return errors.New("could not save language")
-	}
-	defer os.Remove(f.Name())
-	_, err = f.WriteString(`{"language":"` + language + `"}`)
-	if err == nil {
-		err = f.Sync()
-	}
-	closeErr := f.Close()
-	if err != nil || closeErr != nil {
-		return errors.New("could not save language")
-	}
-	if err = os.Rename(f.Name(), filepath.Join(w.configDir, "language.json")); err != nil {
+	if err := privatefs.ReplaceBytes(filepath.Join(w.configDir, "language.json"), ".language-*", []byte(`{"language":"`+language+`"}`)); err != nil {
 		return errors.New("could not save language")
 	}
 	return nil

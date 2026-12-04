@@ -146,25 +146,7 @@ func (s *Store) write(d state) error {
 	if len(b) > stateLimit {
 		return errors.New("workspace settings are full; shorten saved queries")
 	}
-	if err = os.MkdirAll(filepath.Dir(s.path), 0700); err != nil {
-		return err
-	}
-	f, err := privatefs.CreateTemp(filepath.Dir(s.path), ".workspace-*")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(f.Name())
-	if _, err = f.Write(b); err == nil {
-		err = f.Sync()
-	}
-	closeErr := f.Close()
-	if err != nil {
-		return err
-	}
-	if closeErr != nil {
-		return closeErr
-	}
-	return os.Rename(f.Name(), s.path)
+	return privatefs.ReplaceBytes(s.path, ".workspace-*", b)
 }
 func (s *Store) commit(d state) error {
 	if s.loadErr != nil {
@@ -199,6 +181,9 @@ func (s *Store) copy() state {
 func (s *Store) Use(path string) (*Info, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if path == "" {
+		return nil, errors.New("choose a folder")
+	}
 	root, err := filepath.Abs(path)
 	if err != nil {
 		return nil, err

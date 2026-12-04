@@ -58,6 +58,11 @@ func (w *Workbench) ProfileColumn(ctx context.Context, column string) (*ColumnPr
 	request, root := engine.ProfileRequest(w.lastRequest, column), w.lastRoot
 	w.mu.Unlock()
 	profile := &ColumnProfile{Nulls: "0", Values: []ValueCount{}}
+	type rankedValue struct {
+		value ValueCount
+		count *big.Int
+	}
+	ranked := make([]rankedValue, 0, 20)
 	total, distinct := new(big.Int), 0
 	err := w.streamAnalysis(ctx, request, root, func(_ []engine.Column, row []*string) error {
 		if row == nil {
@@ -80,19 +85,23 @@ func (w *Workbench) ProfileColumn(ctx context.Context, column string) (*ColumnPr
 			}
 			profile.Max = row[0]
 		}
-		profile.Values = append(profile.Values, ValueCount{Value: row[0], Count: *row[1]})
-		sort.SliceStable(profile.Values, func(i, j int) bool {
-			a, _ := new(big.Int).SetString(profile.Values[i].Count, 10)
-			b, _ := new(big.Int).SetString(profile.Values[j].Count, 10)
-			return a.Cmp(b) > 0
+		position := sort.Search(len(ranked), func(index int) bool {
+			return ranked[index].count.Cmp(count) < 0
 		})
-		if len(profile.Values) > 20 {
-			profile.Values = profile.Values[:20]
+		if position < cap(ranked) {
+			if len(ranked) < cap(ranked) {
+				ranked = append(ranked, rankedValue{})
+			}
+			copy(ranked[position+1:], ranked[position:])
+			ranked[position] = rankedValue{ValueCount{Value: row[0], Count: *row[1]}, count}
 		}
 		return nil
 	})
 	if err != nil {
 		return nil, err
+	}
+	for _, entry := range ranked {
+		profile.Values = append(profile.Values, entry.value)
 	}
 	profile.Total, profile.Distinct = total.String(), strconv.Itoa(distinct)
 	return profile, nil

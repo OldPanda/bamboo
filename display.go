@@ -59,22 +59,9 @@ func (w *Workbench) SetDisplay(ctx context.Context, display DisplayPreferences) 
 	if w.configDir == "" {
 		return errors.New("could not save display preferences")
 	}
-	if err := os.MkdirAll(w.configDir, 0700); err != nil {
-		return errors.New("could not save display preferences")
-	}
-	f, err := privatefs.CreateTemp(w.configDir, ".display-*")
-	if err != nil {
-		return errors.New("could not save display preferences")
-	}
-	defer os.Remove(f.Name())
-	if err = json.NewEncoder(f).Encode(display); err == nil {
-		err = f.Sync()
-	}
-	closeErr := f.Close()
-	if err != nil || closeErr != nil {
-		return errors.New("could not save display preferences")
-	}
-	if err = os.Rename(f.Name(), filepath.Join(w.configDir, "display.json")); err != nil {
+	if err := privatefs.Replace(filepath.Join(w.configDir, "display.json"), ".display-*", func(file *os.File) error {
+		return json.NewEncoder(file).Encode(display)
+	}); err != nil {
 		return errors.New("could not save display preferences")
 	}
 	if window := mygo.CallerWindow(ctx); window != nil {

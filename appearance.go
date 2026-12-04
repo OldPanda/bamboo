@@ -46,7 +46,7 @@ func saveAppearance(dir string, source mygo.ThemeSource) error {
 	if err != nil {
 		return err
 	}
-	if err = os.MkdirAll(dir, 0700); err != nil {
+	if dir == "" {
 		return errors.New("could not save appearance")
 	}
 	body, err := json.Marshal(struct {
@@ -55,26 +55,13 @@ func saveAppearance(dir string, source mygo.ThemeSource) error {
 	if err != nil {
 		return errors.New("could not save appearance")
 	}
-	f, err := privatefs.CreateTemp(dir, ".appearance-*")
-	if err != nil {
-		return errors.New("could not save appearance")
-	}
-	defer os.Remove(f.Name())
-	if err = f.Chmod(0600); err != nil {
-		f.Close()
-		return errors.New("could not save appearance")
-	}
-	if _, err = f.Write(body); err == nil {
-		err = f.Sync()
-	}
-	closeErr := f.Close()
-	if err != nil {
-		return errors.New("could not save appearance")
-	}
-	if closeErr != nil {
-		return errors.New("could not save appearance")
-	}
-	if err = os.Rename(f.Name(), appearancePath(dir)); err != nil {
+	if err = privatefs.Replace(appearancePath(dir), ".appearance-*", func(file *os.File) error {
+		if err := file.Chmod(0600); err != nil {
+			return err
+		}
+		_, err := file.Write(body)
+		return err
+	}); err != nil {
 		return errors.New("could not save appearance")
 	}
 	return nil
@@ -88,9 +75,6 @@ func (w *Workbench) SetAppearance(source string) error {
 	parsed, err := parseAppearance(source)
 	if err != nil {
 		return err
-	}
-	if w.configDir == "" {
-		return errors.New("could not save appearance")
 	}
 	if err = saveAppearance(w.configDir, parsed); err != nil {
 		return err

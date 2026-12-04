@@ -19,7 +19,7 @@ func openDatabase(ctx context.Context, paths []string, configs ...Resources) (*d
 	for i, path := range paths {
 		quoted[i] = literal(path)
 	}
-	for _, q := range []string{"SET TimeZone = 'UTC'", "SET allowed_paths = [" + strings.Join(quoted, ",") + "]", "SET allowed_directories=[]", "SET enable_external_access = false", "SET lock_configuration = true"} {
+	for _, q := range []string{"SET TimeZone = 'UTC'", fmt.Sprintf("SET late_materialization_max_rows = %d", MaxPage+1), "SET allowed_paths = [" + strings.Join(quoted, ",") + "]", "SET allowed_directories=[]", "SET enable_external_access = false", "SET lock_configuration = true"} {
 		if _, err = db.ExecContext(ctx, q); err != nil {
 			db.Close()
 			return nil, err

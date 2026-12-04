@@ -715,3 +715,17 @@ func TestMalformedProtocolAndRangeResponses(t *testing.T) {
 		t.Fatal("transport failure redaction", e)
 	}
 }
+
+func TestConnectRejectsInvalidAWSRegion(t *testing.T) {
+	s := New(t.TempDir(), &memoryVault{data: map[string]Credentials{}})
+	_, err := s.Connect(context.Background(), ConnectInput{
+		Provider: "s3", Region: "us-west-99", Bucket: "valid-bucket",
+		AccessKey: "synthetic-access", SecretKey: "synthetic-secret",
+	})
+	if err == nil {
+		t.Fatal("accepted a two-digit AWS region")
+	}
+	if got, _ := s.Connections(); len(got) != 0 {
+		t.Fatal("invalid connection was saved", got)
+	}
+}

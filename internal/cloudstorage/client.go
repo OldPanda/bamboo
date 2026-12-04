@@ -60,7 +60,7 @@ type ConnectInput struct {
 }
 
 var endpointPattern = regexp.MustCompile(`^[a-f0-9]{32}(\.(eu|us|fedramp))?\.r2\.cloudflarestorage\.com$`)
-var regionPattern = regexp.MustCompile(`^((af|ap|ca|eu|il|me|mx|sa|us)-(central|east|west|north|south|northeast|northwest|southeast|southwest)-[1-9][0-9]?|us-gov-(east|west)-1|cn-(north|northwest)-1)$`)
+var regionPattern = regexp.MustCompile(`^((af|ap|ca|eu|il|me|mx|sa|us)-(central|east|west|north|south|northeast|northwest|southeast|southwest)-[1-9]|us-gov-(east|west)-1|cn-(north|northwest)-1)$`)
 
 func (c Config) provider() string {
 	if c.Provider == "" {

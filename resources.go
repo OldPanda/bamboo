@@ -43,25 +43,10 @@ func (w *Workbench) SetResources(r engine.Resources) error {
 		return errors.New("could not save resource settings")
 	}
 	return w.engine.Configure(r, func() error {
-		fail := errors.New("could not save resource settings")
-		if err := os.MkdirAll(w.configDir, 0700); err != nil {
-			return fail
-		}
-		f, err := privatefs.CreateTemp(w.configDir, ".resources-*")
-		if err != nil {
-			return fail
-		}
-		defer os.Remove(f.Name())
-		err = json.NewEncoder(f).Encode(r)
-		if err == nil {
-			err = f.Sync()
-		}
-		closeErr := f.Close()
-		if err != nil || closeErr != nil {
-			return fail
-		}
-		if err = os.Rename(f.Name(), filepath.Join(w.configDir, "resources.json")); err != nil {
-			return fail
+		if err := privatefs.Replace(filepath.Join(w.configDir, "resources.json"), ".resources-*", func(file *os.File) error {
+			return json.NewEncoder(file).Encode(r)
+		}); err != nil {
+			return errors.New("could not save resource settings")
 		}
 		return nil
 	})
