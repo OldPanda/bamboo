@@ -56,6 +56,8 @@ func TestEdgeKeychainEmptyID(t *testing.T) {
 	err := v.Set("", Credentials{AccessKey: "a", SecretKey: "b"})
 	if err == nil {
 		_ = v.Delete("")
-		t.Fatal("empty credential id accepted")
+	}
+	if err == nil || err.Error() != "cloud credential ID must not be empty" {
+		t.Fatalf("expected an explicit empty ID error, got %v", err)
 	}
 }
