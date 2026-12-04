@@ -4,10 +4,12 @@ import (
 	"bamboo/internal/cloudstorage"
 	"bamboo/internal/engine"
 	"bamboo/internal/fixtures"
+	"bamboo/internal/testutil"
 	"bamboo/internal/workspace"
 	"context"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -173,7 +175,7 @@ func TestEdgeRemoteRestoreWarning(t *testing.T) {
 }
 
 func TestEdgeCloseFileWriteFailure(t *testing.T) {
-	if os.Geteuid() == 0 {
+	if runtime.GOOS != "windows" && os.Geteuid() == 0 {
 		t.Skip("root bypasses directory permissions")
 	}
 	root := t.TempDir()
@@ -183,17 +185,14 @@ func TestEdgeCloseFileWriteFailure(t *testing.T) {
 	if _, err := w.useWorkspace(root); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.Chmod(config, 0500); err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { os.Chmod(config, 0700) })
+	testutil.DenyWrite(t, config)
 	if err := w.CloseFile(filepath.Join(root, "missing.parquet")); err == nil {
 		t.Fatal("read-only settings accepted")
 	}
 }
 
 func TestEdgeExportCleanupFailure(t *testing.T) {
-	if os.Geteuid() == 0 {
+	if runtime.GOOS != "windows" && os.Geteuid() == 0 {
 		t.Skip("root bypasses directory permissions")
 	}
 	dir := t.TempDir()
@@ -206,17 +205,14 @@ func TestEdgeExportCleanupFailure(t *testing.T) {
 		if err := sink([]engine.Column{{Name: "a"}}, []*string{&value}); err != nil {
 			return err
 		}
-		return os.Chmod(dir, 0500)
+		matches, err := filepath.Glob(filepath.Join(dir, ".bamboo-export-partial-*"))
+		if err != nil || len(matches) != 1 {
+			t.Fatalf("expected one staged export, got %v: %v", matches, err)
+		}
+		testutil.DenyDelete(t, matches[0])
+		return nil
 	})
-	os.Chmod(dir, 0700)
-	if err == nil {
-		t.Fatal("cleanup failure hidden")
-	}
-	matches, _ := filepath.Glob(filepath.Join(dir, ".bamboo-export-partial-*"))
-	for _, m := range matches {
-		os.Remove(m)
-	}
-	if len(matches) == 0 {
-		t.Fatal("test did not reach partial cleanup")
+	if err == nil || !strings.Contains(err.Error(), "remove partial export") {
+		t.Fatalf("expected partial cleanup error, got %v", err)
 	}
 }

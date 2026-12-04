@@ -7,6 +7,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -101,7 +102,11 @@ func TestEdgeProbeRejects(t *testing.T) {
 func TestEdgeProbeTextAndNames(t *testing.T) {
 	e, dir := probeEngine(t)
 	ctx := context.Background()
-	tsv := filepath.Join(dir, "odd 'name\n.tsv")
+	name := "odd 'name.tsv"
+	if runtime.GOOS != "windows" {
+		name = "odd 'name\n.tsv"
+	}
+	tsv := filepath.Join(dir, name)
 	body := "id\tvalue\n1\t\"a\tb\"\n2\t竹子\n3\t" + strings.Repeat("x", 70000) + "\n"
 	if err := os.WriteFile(tsv, []byte(body), 0600); err != nil {
 		t.Fatal(err)
@@ -166,7 +171,14 @@ func TestEdgeIdentityAndGate(t *testing.T) {
 	if id, ok := localIdentity(nil, nil); ok || id != "" {
 		t.Fatal(id, ok)
 	}
-	if id, ok := localIdentity(nil, fakeInfo{}); ok || id != "" {
+	file, err := os.CreateTemp(t.TempDir(), "identity-*")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if id, ok := localIdentity(file, fakeInfo{}); ok || id != "" {
 		t.Fatal(id, ok)
 	}
 	e := New()

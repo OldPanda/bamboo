@@ -2,6 +2,7 @@ package testutil
 
 import (
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"unsafe"
@@ -77,6 +78,13 @@ func DenyRead(t *testing.T, path string) {
 func DenyWrite(t *testing.T, path string) {
 	t.Helper()
 	denyAccess(t, path, "FW")
+}
+
+// DenyDelete blocks both Windows permissions that can allow file removal.
+func DenyDelete(t *testing.T, path string) {
+	t.Helper()
+	denyAccess(t, filepath.Dir(path), "DC")
+	denyAccess(t, path, "SD")
 }
 
 func denyAccess(t *testing.T, path, access string) {

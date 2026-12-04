@@ -20,21 +20,21 @@ func TestStartupHelpers(t *testing.T) {
 			t.Fatal(got)
 		}
 	}
-	if got, err := startupConfig(func(string) string { return "/custom/config" }, nil); err != nil || got != "/custom/config" {
+	if got, err := startupConfig(func(string) string { return filepath.FromSlash("/custom/config") }, nil); err != nil || got != filepath.FromSlash("/custom/config") {
 		t.Fatal(got, err)
 	}
-	if got, err := startupConfig(func(string) string { return "" }, func() (string, error) { return "/base", nil }); err != nil || got != "/base/Bamboo" {
+	if got, err := startupConfig(func(string) string { return "" }, func() (string, error) { return "/base", nil }); err != nil || got != filepath.FromSlash("/base/Bamboo") {
 		t.Fatal(got, err)
 	}
 	if _, err := startupConfig(func(string) string { return "" }, func() (string, error) { return "", errors.New("no home") }); err == nil {
 		t.Fatal("config error ignored")
 	}
 	mac := httpfsPath("/Applications/Bamboo.app/Contents/MacOS/Bamboo")
-	if mac != "/Applications/Bamboo.app/Contents/Resources/extensions/httpfs.duckdb_extension" {
+	if mac != filepath.FromSlash("/Applications/Bamboo.app/Contents/Resources/extensions/httpfs.duckdb_extension") {
 		t.Fatal(mac)
 	}
 	other := httpfsPath("/opt/bamboo")
-	if other != "/opt/extensions/httpfs.duckdb_extension" {
+	if other != filepath.FromSlash("/opt/extensions/httpfs.duckdb_extension") {
 		t.Fatal(other)
 	}
 }
