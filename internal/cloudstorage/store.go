@@ -89,27 +89,7 @@ func (s *Store) persist(profiles map[string]profile) error {
 	if len(b) > 8<<20 {
 		return errors.New("Cloud settings exceed 8 MiB")
 	}
-	if err = os.MkdirAll(filepath.Dir(s.filename), 0700); err != nil {
-		return errors.New("could not save cloud workspace settings")
-	}
-	f, err := privatefs.CreateTemp(filepath.Dir(s.filename), ".r2-state-*")
-	if err != nil {
-		return errors.New("could not save cloud workspace settings")
-	}
-	name := f.Name()
-	defer os.Remove(name)
-	_, err = f.Write(b)
-	if err == nil {
-		err = f.Sync()
-	}
-	closeErr := f.Close()
-	if err == nil {
-		err = closeErr
-	}
-	if err == nil {
-		err = os.Rename(name, s.filename)
-	}
-	if err != nil {
+	if err := privatefs.ReplaceBytes(s.filename, ".r2-state-*", b); err != nil {
 		return errors.New("could not save cloud workspace settings")
 	}
 	s.profiles = profiles

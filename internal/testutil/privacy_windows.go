@@ -2,6 +2,7 @@ package testutil
 
 import (
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"unsafe"
@@ -77,6 +78,26 @@ func DenyRead(t *testing.T, path string) {
 func DenyWrite(t *testing.T, path string) {
 	t.Helper()
 	denyAccess(t, path, "FW")
+}
+
+// DenyDelete blocks ACL and sharing access to remove a generated file.
+func DenyDelete(t *testing.T, path string) {
+	t.Helper()
+	denyAccess(t, filepath.Dir(path), "DC")
+	denyAccess(t, path, "SD")
+	name, err := windows.UTF16PtrFromString(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h, err := windows.CreateFile(name, windows.GENERIC_READ, windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE, nil, windows.OPEN_EXISTING, windows.FILE_ATTRIBUTE_NORMAL, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := windows.CloseHandle(h); err != nil {
+			t.Error(err)
+		}
+	})
 }
 
 func denyAccess(t *testing.T, path, access string) {

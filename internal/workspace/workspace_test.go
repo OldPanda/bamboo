@@ -329,3 +329,10 @@ func TestMultipleRootsAndClosing(t *testing.T) {
 		t.Fatal("bad settings")
 	}
 }
+
+func TestUseRejectsEmptyPath(t *testing.T) {
+	s := New(t.TempDir())
+	if _, err := s.Use(""); err == nil {
+		t.Fatal("empty workspace path opened the process working directory")
+	}
+}

@@ -5,6 +5,7 @@ package testutil
 
 import (
 	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -48,4 +49,10 @@ func DenyWrite(t *testing.T, path string) {
 			t.Error(err)
 		}
 	})
+}
+
+// DenyDelete prevents removal of a generated file until test cleanup.
+func DenyDelete(t *testing.T, path string) {
+	t.Helper()
+	DenyWrite(t, filepath.Dir(path))
 }

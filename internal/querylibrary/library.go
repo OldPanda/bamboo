@@ -116,22 +116,7 @@ func (s *Store) commit(entries []QueryEntry) error {
 	if len(b) > maxBytes {
 		return errors.New("query library is full; remove saved queries")
 	}
-	if err = os.MkdirAll(filepath.Dir(s.path), 0700); err != nil {
-		return errors.New("query library could not be saved")
-	}
-	f, err := privatefs.CreateTemp(filepath.Dir(s.path), ".query-library-*")
-	if err != nil {
-		return errors.New("query library could not be saved")
-	}
-	defer os.Remove(f.Name())
-	if _, err = f.Write(b); err == nil {
-		err = f.Sync()
-	}
-	closeErr := f.Close()
-	if err != nil || closeErr != nil {
-		return errors.New("query library could not be saved")
-	}
-	if err = os.Rename(f.Name(), s.path); err != nil {
+	if err := privatefs.ReplaceBytes(s.path, ".query-library-*", b); err != nil {
 		return errors.New("query library could not be saved")
 	}
 	s.data.Entries = entries

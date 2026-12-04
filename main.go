@@ -21,30 +21,47 @@ var frontend embed.FS
 
 var remoteStoreFactory = cloudstorage.New
 
+func startupFile(args []string) string {
+	if len(args) == 3 && args[1] == "--file" {
+		path, _ := filepath.Abs(args[2])
+		return path
+	}
+	return ""
+}
+
+func startupConfig(getenv func(string) string, userConfigDir func() (string, error)) (string, error) {
+	if config := getenv("BAMBOO_CONFIG_DIR"); config != "" {
+		return config, nil
+	}
+	base, err := userConfigDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(base, "Bamboo"), nil
+}
+
+func httpfsPath(executable string) string {
+	dir := filepath.Dir(executable)
+	if filepath.Base(dir) == "MacOS" {
+		return filepath.Join(dir, "..", "Resources", "extensions", "httpfs.duckdb_extension")
+	}
+	return filepath.Join(dir, "extensions", "httpfs.duckdb_extension")
+}
+
 func main() {
 	mygo.App.SetName("Bamboo")
 	e := engine.New()
 	defer e.Close()
-	initial := ""
-	if len(os.Args) == 3 && os.Args[1] == "--file" {
-		initial, _ = filepath.Abs(os.Args[2])
-	}
-	config := os.Getenv("BAMBOO_CONFIG_DIR")
-	if config == "" {
-		base, err := os.UserConfigDir()
-		if err != nil {
-			log.Fatal(err)
-		}
-		config = filepath.Join(base, "Bamboo")
+	initial := startupFile(os.Args)
+	config, err := startupConfig(os.Getenv, os.UserConfigDir)
+	if err != nil {
+		log.Fatal(err)
 	}
 	if err := e.Configure(loadResources(config), nil); err != nil {
 		log.Fatal(err)
 	}
 	executable, _ := os.Executable()
-	extension := filepath.Join(filepath.Dir(executable), "extensions", "httpfs.duckdb_extension")
-	if filepath.Base(filepath.Dir(executable)) == "MacOS" {
-		extension = filepath.Join(filepath.Dir(executable), "..", "Resources", "extensions", "httpfs.duckdb_extension")
-	}
+	extension := httpfsPath(executable)
 	e.SetHTTPFS(extension)
 	updates := updater.New()
 	w := &Workbench{updates: updates, remote: remoteStoreFactory(config, cloudstorage.NewVault()), engine: e, initial: initial, dialogs: mygo.Dialog, folders: workspace.New(config), configDir: config}

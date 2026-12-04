@@ -42,6 +42,9 @@ type keychain struct{}
 // NewVault returns the macOS Keychain-backed credential store.
 func NewVault() Vault { return keychain{} }
 func (keychain) Set(id string, cred Credentials) error {
+	if id == "" {
+		return fmt.Errorf("cloud credential ID must not be empty")
+	}
 	b, _ := json.Marshal(cred)
 	defer clear(b)
 	cid := C.CString(id)
