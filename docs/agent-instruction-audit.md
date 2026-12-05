@@ -1,9 +1,7 @@
 # Agent-facing instruction audit
 
 Audit baseline: `6a605cd12e691112cba6f7eb1454607a8db34e1b`.
-The audit ran in an independent worktree after confirming a clean start, the
-repository's open issues and overlapping worktree changes. At that time the
-overlapping refactor task did not include this report's regression file.
+The audit ran in an independent worktree after confirming a clean start.
 
 ## Inventory
 
@@ -68,7 +66,7 @@ and mocked IPC, not real user data.
 
 ## Blind evaluation
 
-A preregistration covering two representative tasks, a 10-point rubric,
+A preregistration covering one representative task, a 10-point rubric,
 independent stress cases, randomized labels and the two-point retention rule
 was prepared. Sub-agent parent-thread inheritance can be disabled, but the host
 could not demonstrate that global and host instruction injection were fully
