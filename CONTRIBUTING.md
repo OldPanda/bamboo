@@ -43,7 +43,7 @@ fresh checkout. `npm run lint` runs gofmt, Revive, go vet, ESLint, TypeScript,
 Ruff, ShellCheck, Swift formatting and Prettier. It checks normal release and
 cloud-fixture/performance build variants without launching the app. The release
 helper uses the same static DuckDB link for build, test and vet.
-It downloads SHA-256-pinned DuckDB 2.0.0 source on the first build and rebuilds
+It downloads SHA-256-pinned DuckDB 2.0.1 source on the first build and rebuilds
 only its Parquet component with the reviewed decimal compatibility patch.
 The resulting archive is cached under `build/parquet-compat/`; the Go module
 cache and original native libraries are never modified. See

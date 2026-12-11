@@ -50,7 +50,7 @@ omit scale. The [Parquet specification](https://github.com/apache/parquet-format
 defines the omitted scale as zero. This includes files produced by SAP exports
 such as the public [TCURR reproduction](https://github.com/mukunku/ParquetViewer/issues/128).
 
-The bundled DuckDB 2.0.0 reader previously required both fields. Bamboo applies
+DuckDB 2.0.1's upstream reader requires both fields. Bamboo applies
 [one native reader patch](../scripts/duckdb/decimal.patch): default only an
 omitted scale, retain precision/scale validation, check physical-type capacity,
 and reject precision above 38 instead of DuckDB's floating-point fallback.
@@ -70,8 +70,8 @@ query budgets and source-access restrictions remain in their existing paths.
 release-link helper for build, test and vet on every platform. It uses upstream
 CMake's `parquet_extension` target with the existing prebuilt DuckDB core:
 
-- DuckDB source: `d54cbbe3df17e8e5ce68312f483b4155836112aa` (`v2.0.0`).
-- Source archive SHA-256: `93e3d1f9c84b6ec3493237d21565c01c2c19b9862e54e5552d3d7999ccc3bbb4`.
+- DuckDB source: `8d78114e90a53823803660bf821f6073ac87da8c` (`v2.0.1`).
+- Source archive SHA-256: `09b5c7757b41427da38f001d80fb51726deffe9367cff92ac92210d8bbeb7dbe`.
 - The module's provenance must match that source and version.
 - CMake's three supported wheels are SHA-256-pinned in `requirements-build.txt`.
   Pip requires hashes and binary wheels. The helper selects that Python-installed
