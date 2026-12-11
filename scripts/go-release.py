@@ -198,7 +198,9 @@ def main():
         "Linux": "-rdynamic",
         "Windows": "-static",
     }[system]
-    ldflags = f"-s -w -X bamboo/internal/updater.buildVersion={version} -extldflags={external}"
+    ldflags = f"-s -w -extldflags={external}"
+    if system != "Darwin":
+        ldflags += f" -X bamboo/internal/updater.buildVersion={version}"
     if system == "Windows" and args[0] == "build" and not with_smoke:
         ldflags += " -H=windowsgui"
     if not with_smoke:
