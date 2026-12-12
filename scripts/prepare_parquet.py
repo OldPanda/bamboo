@@ -17,8 +17,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = "d54cbbe3df17e8e5ce68312f483b4155836112aa"
-SOURCE_SHA256 = "93e3d1f9c84b6ec3493237d21565c01c2c19b9862e54e5552d3d7999ccc3bbb4"
+SOURCE = "8d78114e90a53823803660bf821f6073ac87da8c"
+SOURCE_SHA256 = "09b5c7757b41427da38f001d80fb51726deffe9367cff92ac92210d8bbeb7dbe"
 PATCH = ROOT / "scripts/duckdb/decimal.patch"
 
 
@@ -140,9 +140,9 @@ def parquet_library(module, target, env):
     provenance = json.loads((module / "provenance.json").read_text())
     if (
         provenance.get("source") != SOURCE
-        or provenance.get("duckdb_version") != "v2.0.0"
+        or provenance.get("duckdb_version") != "v2.0.1"
     ):
-        raise ValueError("Parquet patch requires the pinned DuckDB 2.0.0 core")
+        raise ValueError("Parquet patch requires the pinned DuckDB 2.0.1 core")
     system = platform.system()
     cmake, versions = cmake_tool(system)
     cc = env.get("CC", "clang" if system == "Darwin" else "gcc")
@@ -206,7 +206,7 @@ def parquet_library(module, target, env):
                 "-DDISABLE_UNITY=ON",
                 "-DENABLE_SANITIZER=OFF",
                 "-DENABLE_UBSAN=OFF",
-                "-DDUCKDB_EXPLICIT_VERSION=v2.0.0",
+                "-DDUCKDB_EXPLICIT_VERSION=v2.0.1",
                 "-DGIT_COMMIT_HASH=" + SOURCE,
                 "-DPREBUILT_BINARY=" + str(module / "libduckdb_static.a"),
                 "-DCMAKE_C_COMPILER=" + cc,

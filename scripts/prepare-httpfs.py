@@ -11,15 +11,15 @@ import subprocess
 targets = {
     ("Darwin", "arm64"): (
         "osx_arm64",
-        "c2d72a98ad081bf4d62c908b8d9f60b70ab1b83faa9141fc7e7d53526658761d",
+        "883b9f2626acd76c4fbe30aa452101465ad0e46adc1fe26b6c36447743b3ba17",
     ),
     ("Linux", "x86_64"): (
         "linux_amd64",
-        "77e6c429aa04f25da7962572f12b19113e0ce46080fa1365ad66017aadcdb68d",
+        "b66f800b84197768a9cc4d65c293d824c94f37f04b3d640c970d2e79aad8f7b0",
     ),
     ("Windows", "amd64"): (
         "windows_amd64_mingw",
-        "f243c4fb236dac6b5722373cf2ff1b85c95d2ae59212986309e32cc0e8d59967",
+        "02e6990a3592acc8f8363b0ae0b6598e280899a33d6b8bb1a8d4b4d307bb008e",
     ),
 }
 try:
@@ -29,7 +29,7 @@ except KeyError:
 target = pathlib.Path("build/extensions/httpfs.duckdb_extension")
 if target.exists() and hashlib.sha256(target.read_bytes()).hexdigest() == sha:
     raise SystemExit(0)
-url = f"https://extensions.duckdb.org/v2.0.0/{extension_platform}/httpfs.duckdb_extension.gz"
+url = f"https://extensions.duckdb.org/v2.0.1/{extension_platform}/httpfs.duckdb_extension.gz"
 compressed_limit = (
     24 * 1024 * 1024
     if extension_platform == "windows_amd64_mingw"
@@ -70,4 +70,4 @@ target.parent.mkdir(parents=True, exist_ok=True)
 temp = target.with_suffix(".tmp")
 temp.write_bytes(blob)
 temp.replace(target)
-print(f"Verified DuckDB 2.0.0 httpfs for {extension_platform}")
+print(f"Verified DuckDB 2.0.1 httpfs for {extension_platform}")

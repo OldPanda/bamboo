@@ -56,7 +56,7 @@ def main():
         or os.environ.get("GOARCH", target.split("-")[1]) != target.split("-")[1]
     ):
         raise SystemExit("Use a native runner; cross compilation is not supported")
-    env = {**os.environ, "GOTOOLCHAIN": "go1.27.4", "CGO_ENABLED": "1"}
+    env = {**os.environ, "GOTOOLCHAIN": "go1.27.5", "CGO_ENABLED": "1"}
     subprocess.run(
         ["go", "mod", "download", "go.duckdb.org/libduckdb/" + target],
         cwd=ROOT,
@@ -198,7 +198,9 @@ def main():
         "Linux": "-rdynamic",
         "Windows": "-static",
     }[system]
-    ldflags = f"-s -w -X bamboo/internal/updater.buildVersion={version} -extldflags={external}"
+    ldflags = f"-s -w -extldflags={external}"
+    if system != "Darwin":
+        ldflags += f" -X bamboo/internal/updater.buildVersion={version}"
     if system == "Windows" and args[0] == "build" and not with_smoke:
         ldflags += " -H=windowsgui"
     if not with_smoke:

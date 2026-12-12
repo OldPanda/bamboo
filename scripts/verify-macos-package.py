@@ -204,7 +204,7 @@ def main():
             extension = bundle / "Contents/Resources/extensions/httpfs.duckdb_extension"
             if (
                 hashlib.sha256(extension.read_bytes()).hexdigest()
-                != "c2d72a98ad081bf4d62c908b8d9f60b70ab1b83faa9141fc7e7d53526658761d"
+                != "883b9f2626acd76c4fbe30aa452101465ad0e46adc1fe26b6c36447743b3ba17"
             ):
                 raise ValueError("Bundled extension differs from pinned release bytes")
             commit = subprocess.check_output(
