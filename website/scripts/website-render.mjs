@@ -2,9 +2,39 @@
 import {
   pageMetadata,
   docsMetadata,
+  softwareFeatures,
   siteOrigin,
   translations,
 } from "../content.js";
+
+export const canonicalRoutes = [
+  { language: "en", path: "/en/", isDocs: false },
+  { language: "zh", path: "/zh/", isDocs: false },
+  { language: "en", path: "/en/docs/", isDocs: true },
+  { language: "zh", path: "/zh/docs/", isDocs: true },
+];
+
+const author = {
+  "@type": "Person",
+  name: "OldPanda",
+  url: "https://github.com/OldPanda",
+  sameAs: ["https://x.com/OldPanda"],
+};
+
+const packageLabels = [
+  ["macosDmg", "macOS Apple Silicon DMG"],
+  ["windowsSetup", "Windows x64 EXE installer"],
+  ["windowsZip", "Windows x64 portable ZIP"],
+  ["linuxDeb", "Linux x64 DEB package"],
+  ["linuxTar", "Linux x64 portable tar.gz"],
+];
+
+function releaseVersion(catalog) {
+  const tag = catalog?.tag;
+  return typeof tag === "string" && /^v\d+\.\d+\.\d+$/.test(tag)
+    ? tag.slice(1)
+    : null;
+}
 
 const escapeHTML = (value) =>
   String(value)
@@ -21,12 +51,93 @@ function translated(key, language) {
 }
 
 /** Emit complete translated HTML; fail if a translation would replace nested markup. */
-export function renderPage(template, language, path) {
+export function renderPage(template, language, _path, catalog = null) {
   const isDocs = template.includes('data-page="docs"');
   const suffix = isDocs ? "docs/" : "";
   const meta = (isDocs ? docsMetadata : pageMetadata)[language];
-  const url = `${siteOrigin}${path}`;
+  const url = `${siteOrigin}/${language}/${suffix}`;
   const lang = language === "en" ? "en" : "zh-CN";
+  const version = releaseVersion(catalog);
+  const webPage = {
+    "@type": "WebPage",
+    "@id": `${url}#webpage`,
+    url,
+    name: meta.title,
+    description: meta.description,
+    inLanguage: lang,
+    isPartOf: { "@id": `${siteOrigin}/#website` },
+    about: { "@id": `${siteOrigin}/#software` },
+  };
+  const docsEntities = isDocs
+    ? [
+        {
+          "@type": "TechArticle",
+          "@id": `${url}#article`,
+          url,
+          headline: meta.title,
+          description: meta.description,
+          inLanguage: lang,
+          author,
+          about: { "@id": `${siteOrigin}/#software` },
+          mainEntityOfPage: { "@id": `${url}#webpage` },
+        },
+        {
+          "@type": "BreadcrumbList",
+          "@id": `${url}#breadcrumb`,
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: "Bamboo",
+              item: `${siteOrigin}/${language}/`,
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: translations.docsNav[language],
+              item: url,
+            },
+          ],
+        },
+      ]
+    : [];
+  if (isDocs) {
+    webPage.mainEntity = { "@id": `${url}#article` };
+    webPage.breadcrumb = { "@id": `${url}#breadcrumb` };
+  }
+  const software = {
+    "@type": "SoftwareApplication",
+    "@id": `${siteOrigin}/#software`,
+    name: "Bamboo",
+    url: `${siteOrigin}/`,
+    applicationCategory: "DeveloperApplication",
+    applicationSubCategory: "Data Analytics / Database Workbench",
+    operatingSystem: [
+      "macOS 12+ (Apple Silicon)",
+      "Windows 10/11 (x64)",
+      "Linux (Ubuntu 22.04+ x64)",
+    ],
+    isAccessibleForFree: true,
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+    },
+    license: "https://github.com/OldPanda/bamboo/blob/main/LICENSE",
+    sameAs: ["https://github.com/OldPanda/bamboo"],
+    author,
+    featureList: softwareFeatures[language],
+    ...(version ? { softwareVersion: version } : {}),
+  };
+  const sourceCode = {
+    "@type": "SoftwareSourceCode",
+    "@id": `${siteOrigin}/#source`,
+    name: "Bamboo",
+    codeRepository: "https://github.com/OldPanda/bamboo",
+    license: "https://github.com/OldPanda/bamboo/blob/main/LICENSE",
+    author,
+    targetProduct: { "@id": `${siteOrigin}/#software` },
+  };
   const graph = {
     "@context": "https://schema.org",
     "@graph": [
@@ -37,25 +148,10 @@ export function renderPage(template, language, path) {
         name: "Bamboo",
         inLanguage: ["en", "zh-CN"],
       },
-      {
-        "@type": "WebPage",
-        "@id": `${url}#webpage`,
-        url,
-        name: meta.title,
-        description: meta.description,
-        inLanguage: lang,
-        isPartOf: { "@id": `${siteOrigin}/#website` },
-        about: { "@id": `${siteOrigin}/#software` },
-      },
-      {
-        "@type": "SoftwareApplication",
-        "@id": `${siteOrigin}/#software`,
-        name: "Bamboo",
-        url: `${siteOrigin}/`,
-        applicationCategory: "DeveloperApplication",
-        isAccessibleForFree: true,
-        license: "https://github.com/OldPanda/bamboo/blob/main/LICENSE",
-      },
+      webPage,
+      ...docsEntities,
+      software,
+      sourceCode,
     ],
   };
   const tags = [
@@ -169,7 +265,79 @@ export function renderPage(template, language, path) {
   return html;
 }
 
-/** Canonical locale pages only; no query variants, dialog fragments or invented dates. */
+/** Canonical locale pages only; no fallback aliases, query variants, dialog fragments or invented dates. */
 export function sitemap() {
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["/", "/en/", "/zh/", "/docs/", "/en/docs/", "/zh/docs/"].map((path) => `  <url><loc>${siteOrigin}${path}</loc></url>`).join("\n")}\n</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${canonicalRoutes.map(({ path }) => `  <url><loc>${siteOrigin}${path}</loc></url>`).join("\n")}\n</urlset>\n`;
+}
+
+/** Deterministic plain-text summary for AI crawlers derived from verified catalog, copy and routes. */
+export function llmsTxt(catalog) {
+  const version = releaseVersion(catalog);
+  const releaseLine = version
+    ? `- Latest verified stable version: ${catalog.tag} (${version})`
+    : "- Latest verified stable version: Not published yet";
+  const packageLines = packageLabels.map(([key, label]) => {
+    const asset = catalog?.packages?.[key];
+    return asset
+      ? `- ${label}: ${asset.name} (${(asset.size / 1000000).toFixed(1)} MB) — ${asset.url}`
+      : `- ${label}: Not published yet`;
+  });
+  const pageLines = canonicalRoutes.map(({ language, path, isDocs }) => {
+    const meta = (isDocs ? docsMetadata : pageMetadata)[language];
+    const kind = isDocs ? "Docs" : "Home";
+    const locale = language === "en" ? "English" : "Chinese";
+    return `- [Bamboo ${kind} (${locale})](${siteOrigin}${path}): ${meta.title}`;
+  });
+  return [
+    "# Bamboo",
+    "",
+    "> Bamboo is a free, open-source (MIT) desktop Parquet viewer and read-only DuckDB SQL workbench for macOS (Apple Silicon), Windows x64, and Linux x64.",
+    "",
+    `- Website: ${siteOrigin}/en/`,
+    `- Chinese website: ${siteOrigin}/zh/`,
+    "- Repository: https://github.com/OldPanda/bamboo",
+    "- License: MIT (https://github.com/OldPanda/bamboo/blob/main/LICENSE)",
+    "- Author: OldPanda (https://github.com/OldPanda)",
+    "",
+    "## Current Stable Release",
+    "",
+    releaseLine,
+    "- Releases: https://github.com/OldPanda/bamboo/releases",
+    ...packageLines,
+    "",
+    "## Core Capabilities",
+    "",
+    ...softwareFeatures.en.map((item) => `- ${item}`),
+    "",
+    "## Supported and Unsupported Boundaries",
+    "",
+    "- Supported platforms: macOS 12+ (Apple Silicon), Windows 10/11 (x64, requires WebView2 Runtime), Linux x64 (validated on Ubuntu 22.04; Debian-compatible desktops need GTK 3, WebKitGTK 4.1, and libsecret).",
+    "- Unverified platforms: Other Linux x64 distributions have not been validated.",
+    "- Platforms without packages: Intel Macs, Windows ARM64/32-bit, and Linux ARM64.",
+    "- Supported input formats: Local Parquet, UTF-8 CSV, and UTF-8 TSV; Amazon S3 and Cloudflare R2 Parquet only. Excel and JSON input are not supported.",
+    "- Export formats: CSV, TSV, JSON, and JSONL (current page, complete query result, or pivot snapshot). Existing files are never overwritten.",
+    "- Parquet compatibility: Legacy DECIMAL annotations with omitted scale default to scale 0 (precision above 38 is rejected rather than approximated). Legacy INT96 timestamps open as TIMESTAMP with microsecond precision by default; local files support explicit `read_parquet(..., int96_as='struct')` for full 9-digit nanosecond precision.",
+    "- Signing and updates: macOS builds are ad-hoc signed (not Apple-notarized) and support background update checks via Sparkle with user-confirmed installation; Windows packages are unsigned and may trigger SmartScreen; Windows and Linux open GitHub Releases for manual updates.",
+    "",
+    "## Security and Privacy Architecture",
+    "",
+    "- Zero backend and zero telemetry: No user account, analytics, ad tracking, or file upload server. All queries execute locally on your computer.",
+    "- Read-only SQL enforcement: User SQL passes both a lexical gate and DuckDB's independent parser before execution to permit only a single SELECT/WITH query. Source files and cloud objects are never modified.",
+    "- Cloud credential isolation: S3 and R2 credentials stay in the OS vault (macOS Keychain, Windows Credential Manager, or Linux Secret Service) and are never exposed to DuckDB, SQL text, or logs. DuckDB only reads scoped objects through a short-lived loopback read-only gateway using ETag-checked HTTP Range requests, without requiring S3/R2 bucket CORS.",
+    "- Bounded execution: Configurable memory, temporary disk spill, and timeout budgets with query cancellation. SQL validation is an application boundary, not an OS sandbox.",
+    "",
+    "## Pages",
+    "",
+    ...pageLines,
+    "",
+    "## Source Documentation",
+    "",
+    "- [README](https://github.com/OldPanda/bamboo/blob/main/README.md)",
+    "- [Security](https://github.com/OldPanda/bamboo/blob/main/SECURITY.md)",
+    "- [Exact Parquet Values (INT96 and DECIMAL)](https://github.com/OldPanda/bamboo/blob/main/docs/parquet-compatibility.md)",
+    "- [Workspace SQL](https://github.com/OldPanda/bamboo/blob/main/WORKSPACE_SQL.md)",
+    "- [Amazon S3 Workspaces](https://github.com/OldPanda/bamboo/blob/main/S3_WORKSPACES.md)",
+    "- [Cloudflare R2 Workspaces](https://github.com/OldPanda/bamboo/blob/main/R2_WORKSPACES.md)",
+    "",
+  ].join("\n");
 }

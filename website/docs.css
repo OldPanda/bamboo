@@ -52,10 +52,13 @@
   color: var(--accent);
 }
 .docs-toc-extra {
-  display: inline-block;
+  display: block;
   font-size: 13px;
   color: var(--muted);
   margin-left: 29px;
+}
+.docs-toc-extra + .docs-toc-extra {
+  margin-top: 8px;
 }
 .docs-content {
   min-width: 0;

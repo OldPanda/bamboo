@@ -32,6 +32,12 @@
         <symbol id="i-plus" viewBox="0 0 24 24">
           <path d="M5 12h14M12 5v14" />
         </symbol>
+        <symbol id="i-check" viewBox="0 0 24 24">
+          <path d="m6 12.5 4 4 8-8.5" />
+        </symbol>
+        <symbol id="i-cross" viewBox="0 0 24 24">
+          <path d="M7.5 7.5l9 9m0-9-9 9" />
+        </symbol>
         <symbol id="i-github" viewBox="0 0 24 24">
           <path
             d="M9 19c-4 1-4-2-6-2m15 5v-4a3.5 3.5 0 0 0-1-2.8c3.4-.4 7-1.7 7-7.5A5.8 5.8 0 0 0 22.4 4a5.4 5.4 0 0 0-.1-3.7s-1.3-.4-4.2 1.6a14.4 14.4 0 0 0-7.6 0C7.6-.1 6.3.3 6.3.3A5.4 5.4 0 0 0 6.2 4a5.8 5.8 0 0 0-1.6 4c0 5.7 3.5 7 6.9 7.5a3.5 3.5 0 0 0-1 2.8V22"
@@ -173,8 +179,8 @@
           </h1>
           <p class="hero-description">
             <span data-i18n="t8"
-              >查看本地、Amazon S3 和 Cloudflare R2 上的 Parquet 文件结构，并用
-              SQL 查询数据。</span
+              >查看本地、Amazon S3 和 Cloudflare R2 上的 Parquet
+              文件结构，并用只读 DuckDB SQL 查询数据。</span
             ><br /><span data-i18n="t9"
               >支持搭载 Apple 芯片的 Mac、Windows x64 和 Linux x64。</span
             >
@@ -304,9 +310,9 @@
               <div class="feature-description">
                 <p>
                   <span data-i18n="t22"
-                    >预览行、查看字段、筛选与排序。用熟悉的 SQL
-                    做关联和聚合，跨文件查询，再把完整结果导出为 CSV、TSV、JSON
-                    或 JSONL。</span
+                    >预览、筛选和排序，用 DuckDB SQL
+                    跨文件关联与聚合。导出可选当前页或完整结果，支持
+                    CSV、TSV、JSON 和 JSONL，并可取消。</span
                   >
                 </p>
                 <p data-i18n="analysisFeature">
@@ -459,6 +465,201 @@
             </div>
           </article>
         </div>
+      </section>
+      <section
+        class="section shell compare-section"
+        id="compare"
+        aria-labelledby="compare-heading"
+      >
+        <div class="section-heading center">
+          <p class="section-kicker">
+            <span data-i18n="compareKicker">选型参考</span>
+          </p>
+          <h2 id="compare-heading">
+            <span data-i18n="compareHeading">为什么选择 Bamboo</span>
+          </h2>
+          <p>
+            <span data-i18n="compareLead"
+              >专为本地与私有云端 Parquet
+              的只读桌面探索而建——免建库、凭据隔离、开箱即用。</span
+            >
+          </p>
+        </div>
+        <div
+          class="compare-table-wrap"
+          role="region"
+          tabindex="0"
+          aria-labelledby="compare-heading"
+        >
+          <table
+            class="compare-table"
+            aria-label="Bamboo 与其他 Parquet 查看及查询工具的能力对比"
+            data-i18n-aria-label="compareTableAria"
+          >
+            <thead>
+              <tr>
+                <th scope="col">
+                  <span data-i18n="compareColDim">能力维度</span>
+                </th>
+                <th scope="col" class="compare-col-bamboo">
+                  <span data-i18n="compareColBamboo">Bamboo（原生桌面）</span>
+                </th>
+                <th scope="col">
+                  <span data-i18n="compareColWasm">浏览器 WASM 查看器</span>
+                </th>
+                <th scope="col">
+                  <span data-i18n="compareColCli">DuckDB CLI / Python</span>
+                </th>
+                <th scope="col">
+                  <span data-i18n="compareColIde">通用数据库 IDE</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">
+                  <span data-i18n="compareRowPreview"
+                    >免建库免驱动，拖入即看图形表格与结构</span
+                  >
+                </th>
+                <td class="compare-col-bamboo">
+                  <span class="compare-mark compare-mark-yes"
+                    ><svg aria-hidden="true"><use href="#i-check" /></svg></span
+                  ><span class="sr-only" data-i18n="compareYes">支持</span>
+                </td>
+                <td>
+                  <span class="compare-mark compare-mark-yes"
+                    ><svg aria-hidden="true"><use href="#i-check" /></svg></span
+                  ><span class="sr-only" data-i18n="compareYes">支持</span>
+                </td>
+                <td>
+                  <span class="compare-mark compare-mark-no"
+                    ><svg aria-hidden="true"><use href="#i-cross" /></svg></span
+                  ><span class="sr-only" data-i18n="compareNo">不支持</span>
+                </td>
+                <td>
+                  <span class="compare-mark compare-mark-no"
+                    ><svg aria-hidden="true"><use href="#i-cross" /></svg></span
+                  ><span class="sr-only" data-i18n="compareNo">不支持</span>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <span data-i18n="compareRowScale"
+                    >不受浏览器内存限制，原生按需读 GB 级文件</span
+                  >
+                </th>
+                <td class="compare-col-bamboo">
+                  <span class="compare-mark compare-mark-yes"
+                    ><svg aria-hidden="true"><use href="#i-check" /></svg></span
+                  ><span class="sr-only" data-i18n="compareYes">支持</span>
+                </td>
+                <td>
+                  <span class="compare-mark compare-mark-no"
+                    ><svg aria-hidden="true"><use href="#i-cross" /></svg></span
+                  ><span class="sr-only" data-i18n="compareNo">不支持</span>
+                </td>
+                <td>
+                  <span class="compare-mark compare-mark-yes"
+                    ><svg aria-hidden="true"><use href="#i-check" /></svg></span
+                  ><span class="sr-only" data-i18n="compareYes">支持</span>
+                </td>
+                <td>
+                  <span class="compare-mark compare-mark-yes"
+                    ><svg aria-hidden="true"><use href="#i-check" /></svg></span
+                  ><span class="sr-only" data-i18n="compareYes">支持</span>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <span data-i18n="compareRowCloud"
+                    >原生私有 S3 / R2 Parquet 直连（免配存储桶 CORS）</span
+                  >
+                </th>
+                <td class="compare-col-bamboo">
+                  <span class="compare-mark compare-mark-yes"
+                    ><svg aria-hidden="true"><use href="#i-check" /></svg></span
+                  ><span class="sr-only" data-i18n="compareYes">支持</span>
+                </td>
+                <td>
+                  <span class="compare-mark compare-mark-no"
+                    ><svg aria-hidden="true"><use href="#i-cross" /></svg></span
+                  ><span class="sr-only" data-i18n="compareNo">不支持</span>
+                </td>
+                <td>
+                  <span class="compare-mark compare-mark-yes"
+                    ><svg aria-hidden="true"><use href="#i-check" /></svg></span
+                  ><span class="sr-only" data-i18n="compareYes">支持</span>
+                </td>
+                <td>
+                  <span class="compare-mark compare-mark-no"
+                    ><svg aria-hidden="true"><use href="#i-cross" /></svg></span
+                  ><span class="sr-only" data-i18n="compareNo">不支持</span>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <span data-i18n="compareRowSecurity"
+                    >系统凭据库存密钥，且与 SQL / 查询引擎隔离</span
+                  >
+                </th>
+                <td class="compare-col-bamboo">
+                  <span class="compare-mark compare-mark-yes"
+                    ><svg aria-hidden="true"><use href="#i-check" /></svg></span
+                  ><span class="sr-only" data-i18n="compareYes">支持</span>
+                </td>
+                <td>
+                  <span class="compare-mark compare-mark-no"
+                    ><svg aria-hidden="true"><use href="#i-cross" /></svg></span
+                  ><span class="sr-only" data-i18n="compareNo">不支持</span>
+                </td>
+                <td>
+                  <span class="compare-mark compare-mark-no"
+                    ><svg aria-hidden="true"><use href="#i-cross" /></svg></span
+                  ><span class="sr-only" data-i18n="compareNo">不支持</span>
+                </td>
+                <td>
+                  <span class="compare-mark compare-mark-no"
+                    ><svg aria-hidden="true"><use href="#i-cross" /></svg></span
+                  ><span class="sr-only" data-i18n="compareNo">不支持</span>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <span data-i18n="compareRowExplore"
+                    >内置全量列统计、透视快照与完整结果流式导出</span
+                  >
+                </th>
+                <td class="compare-col-bamboo">
+                  <span class="compare-mark compare-mark-yes"
+                    ><svg aria-hidden="true"><use href="#i-check" /></svg></span
+                  ><span class="sr-only" data-i18n="compareYes">支持</span>
+                </td>
+                <td>
+                  <span class="compare-mark compare-mark-no"
+                    ><svg aria-hidden="true"><use href="#i-cross" /></svg></span
+                  ><span class="sr-only" data-i18n="compareNo">不支持</span>
+                </td>
+                <td>
+                  <span class="compare-mark compare-mark-no"
+                    ><svg aria-hidden="true"><use href="#i-cross" /></svg></span
+                  ><span class="sr-only" data-i18n="compareNo">不支持</span>
+                </td>
+                <td>
+                  <span class="compare-mark compare-mark-no"
+                    ><svg aria-hidden="true"><use href="#i-cross" /></svg></span
+                  ><span class="sr-only" data-i18n="compareNo">不支持</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="compare-note">
+          <span data-i18n="compareNote"
+            >按典型配置比较，✓ 表示该配置下直接满足整项能力，✕
+            表示不直接提供。</span
+          >
+        </p>
       </section>
       <section
         class="section install-section"
@@ -791,6 +992,28 @@
           </details>
           <details>
             <summary>
+              <span data-i18n="faqCloudDiffQuestion"
+                >用 Bamboo 查 S3 / R2，和网页版 Parquet 查看器或在 SQL 里写
+                DuckDB CREATE SECRET 有什么区别？</span
+              ><svg aria-hidden="true">
+                <use href="#i-plus" />
+              </svg>
+            </summary>
+            <p>
+              <span data-i18n="faqCloudDiffAnswer"
+                >主要有三点区别：第一，Bamboo 从本机直接发起签名 HTTPS
+                请求，无需在 S3 或 R2 存储桶配置浏览器
+                CORS；第二，访问凭据保存在系统凭据库（macOS 钥匙串、Windows
+                凭据管理器或 Linux Secret Service），不会出现在 SQL
+                文本或本地草稿中，DuckDB
+                仅通过本机短生命周期只读网关访问本次查询引用的对象；第三，通过带
+                ETag 校验的按需 HTTP Range
+                请求读取元数据与所需字节范围，不必先下载整包文件。</span
+              >
+            </p>
+          </details>
+          <details>
+            <summary>
               <span data-i18n="t73">打开文件后，第一条 SQL 怎么写？</span
               ><svg aria-hidden="true">
                 <use href="#i-plus" />
@@ -822,6 +1045,40 @@
                 文件，预览、筛选、排序和 SQL
                 查询都不会修改原文件。导出结果会创建新文件。</span
               >
+            </p>
+          </details>
+          <details>
+            <summary>
+              <span data-i18n="faqCompatQuestion"
+                >遇到旧版 Parquet 的 INT96 纳秒时间戳或 SAP 导出的省略 scale
+                DECIMAL 报错能打开吗？</span
+              ><svg aria-hidden="true">
+                <use href="#i-plus" />
+              </svg>
+            </summary>
+            <p>
+              <span data-i18n="faqCompatAnswer1"
+                >可以。对于省略 scale 的旧版 DECIMAL 标注（如常见 SAP
+                导出文件），Bamboo 按 Parquet 规范默认将省略的 scale 视为
+                0，在本地文件、文件夹工作区、S3 和 R2
+                中均可直接精确读取，并拒绝超过 38
+                位的精度而不静默退化为浮点数。对于旧版 INT96 时间戳，默认以
+                TIMESTAMP 兼容读取（保留微秒精度）；如需保留全部 9 位纳秒小数与
+                0001–9999 年完整日期范围，可对已打开的本地文件使用显式查询 </span
+              ><code>read_parquet(..., int96_as='struct')</code
+              ><span data-i18n="faqCompatAnswer2"
+                >（仅限本地文件，不提供云端精度开关）。详见文档中的</span
+              ><a class="inline-link" data-route="docs" href="/zh/docs/#int96"
+                ><span data-i18n="faqCompatLink">INT96 精度说明</span></a
+              ><span data-i18n="faqCompatAnd">与</span
+              ><a
+                class="inline-link"
+                data-route="docs"
+                href="/zh/docs/#legacy-decimal"
+                ><span data-i18n="faqCompatDecimalLink"
+                  >旧版 DECIMAL 兼容说明</span
+                ></a
+              ><span data-i18n="period">。</span>
             </p>
           </details>
           <details>

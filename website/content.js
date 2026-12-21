@@ -2,22 +2,38 @@
 export const siteOrigin = "https://getbamboo.app";
 export const pageMetadata = {
   en: {
-    title: "Bamboo — Open-source desktop Parquet viewer",
+    title: "Bamboo — Open-Source Desktop Parquet Viewer & DuckDB SQL Workbench",
     description:
-      "Inspect schemas and query local, Amazon S3 and Cloudflare R2 Parquet files with SQL. Available for macOS (Apple Silicon), Windows x64 and Linux x64.",
+      "Inspect schemas, profile columns, and run read-only DuckDB SQL within a local Parquet/CSV/TSV folder workspace or an Amazon S3 / Cloudflare R2 Parquet workspace. Free desktop app for macOS (Apple Silicon), Windows x64, and Linux x64.",
     locale: "en_US",
     image: `${siteOrigin}/assets/bamboo-en-light-f277933fc4b586f1.png`,
     imageAlt:
       "Bamboo SQL workbench showing a query on synthetic Parquet orders data",
   },
   zh: {
-    title: "Bamboo — 开源桌面 Parquet 查看器",
+    title: "Bamboo — 开源桌面 Parquet 查看器与 DuckDB SQL 工作台",
     description:
-      "查看本地、Amazon S3 和 Cloudflare R2 上的 Parquet 文件结构，并用 SQL 查询数据。支持搭载 Apple 芯片的 Mac、Windows x64 和 Linux x64。",
+      "免建库查看本地 Parquet/CSV/TSV 及 Amazon S3、Cloudflare R2 上的 Parquet 结构，在单个工作区内用只读 DuckDB SQL 跨文件查询，查看列统计并导出结果与透视。支持 macOS（Apple 芯片）、Windows x64 和 Linux x64。",
     locale: "zh_CN",
     image: `${siteOrigin}/assets/bamboo-zh-light-2a213558990ae26a.png`,
     imageAlt: "Bamboo SQL 工作台：查询合成的 Parquet 订单数据",
   },
+};
+export const softwareFeatures = {
+  en: [
+    "Inspect local Parquet, CSV, and TSV files and folder workspaces without database setup",
+    "Direct read-only Amazon S3 and Cloudflare R2 Parquet browsing with HTTP range reads",
+    "System credential vault storage and short-lived loopback read-only gateway isolation",
+    "Read-only DuckDB SQL queries including cross-file JOIN and UNION within a workspace",
+    "Full-query column statistics, pivots, and export to CSV, TSV, JSON, and JSONL",
+  ],
+  zh: [
+    "免建库预览本地 Parquet、CSV、TSV 文件与文件夹工作区",
+    "通过按需 HTTP Range 只读直连 Amazon S3 与 Cloudflare R2 上的 Parquet 文件",
+    "凭据保存在系统凭据库，DuckDB 仅通过本机短生命周期只读网关访问授权对象",
+    "使用只读 DuckDB SQL 进行同工作区跨文件 JOIN、UNION 与聚合查询",
+    "支持全量列统计、透视分析与 CSV、TSV、JSON、JSONL 导出",
+  ],
 };
 export const translations = {
   downloadChooseLabel: { zh: "查看所有下载", en: "View all downloads" },
@@ -29,8 +45,8 @@ export const translations = {
   t5: { zh: "开源桌面", en: "Open-source desktop" },
   t7: { zh: "Parquet 查看器", en: "Parquet viewer" },
   t8: {
-    zh: "查看本地、Amazon S3 和 Cloudflare R2 上的 Parquet 文件结构，并用 SQL 查询数据。",
-    en: "Inspect schemas and run SQL on Parquet files from your computer, Amazon S3 or Cloudflare R2.",
+    zh: "查看本地、Amazon S3 和 Cloudflare R2 上的 Parquet 文件结构，并用只读 DuckDB SQL 查询数据。",
+    en: "Inspect schemas and run read-only DuckDB SQL on Parquet files from your computer, Amazon S3 or Cloudflare R2.",
   },
   t9: {
     zh: "支持搭载 Apple 芯片的 Mac、Windows x64 和 Linux x64。",
@@ -55,8 +71,8 @@ export const translations = {
   },
   t21: { zh: "会写 SQL，就会用。", en: "Know SQL? You're ready." },
   t22: {
-    zh: "预览、筛选和排序，用 SQL 跨文件关联与聚合。导出可选当前页或完整结果，支持 CSV、TSV、JSON 和 JSONL，并可取消。",
-    en: "Preview, filter and sort. Join and aggregate across files with SQL. Export the current page or complete result as CSV, TSV, JSON or JSONL, with cancellation.",
+    zh: "预览、筛选和排序，用 DuckDB SQL 跨文件关联与聚合。导出可选当前页或完整结果，支持 CSV、TSV、JSON 和 JSONL，并可取消。",
+    en: "Preview, filter and sort. Join and aggregate across files with DuckDB SQL. Export the current page or complete result as CSV, TSV, JSON or JSONL, with cancellation.",
   },
   analysisFeature: {
     zh: "主动查看完整查询的列统计，生成并导出 COUNT/SUM/AVG/MIN/MAX 透视；不把当前页当作全量。",
@@ -215,6 +231,106 @@ export const translations = {
   t80: {
     zh: "不会。Bamboo 以只读方式打开和查询 Parquet 文件，预览、筛选、排序和 SQL 查询都不会修改原文件。导出结果会创建新文件。",
     en: "No. Bamboo opens and queries Parquet files in read-only mode. Previewing, filtering, sorting and SQL queries leave the original file unchanged. Exporting results creates a new file.",
+  },
+  faqCloudDiffQuestion: {
+    zh: "用 Bamboo 查 S3 / R2，和网页版 Parquet 查看器或在 SQL 里写 DuckDB CREATE SECRET 有什么区别？",
+    en: "How is querying S3 or R2 in Bamboo different from web Parquet viewers or DuckDB CREATE SECRET?",
+  },
+  faqCloudDiffAnswer: {
+    zh: "主要区别在跨域要求与凭据隔离模型：相比网页版查看器，Bamboo 从本机直接发起签名 HTTPS 请求，无需为 S3 / R2 存储桶配置浏览器 CORS，也不依赖中转代理（网页端即使用预签名 URL 跨域直连仍需配置桶 CORS）。相比 DuckDB CLI / Python 中的 CREATE SECRET（可手写密钥或使用 credential_chain），两者底层都支持免 CORS 的按需 HTTP Range 读取，但 Bamboo 不读取本机环境变量或 AWS Profile，也不把密钥写入 SQL 或草稿；访问凭据保存在系统凭据库（macOS 钥匙串、Windows 凭据管理器或 Linux Secret Service），DuckDB 本身拿不到云端密钥，只通过本机短生命周期只读网关按带 ETag 校验的 Range 读取本次查询引用的对象。",
+    en: "The differences are mainly cross-origin requirements and credential isolation. Compared with browser-based viewers, Bamboo sends signed HTTPS requests directly from your computer, so you do not need S3/R2 bucket CORS rules or a relay proxy (browser fetches to presigned URLs across origins still require bucket CORS). Compared with DuckDB CREATE SECRET (which can use inline keys or credential_chain), both Bamboo and native DuckDB httpfs perform on-demand HTTP Range reads without CORS; however, Bamboo never reads ambient AWS profiles or places keys in SQL or drafts—credentials stay in your OS vault (macOS Keychain, Windows Credential Manager, or Linux Secret Service), and DuckDB never receives cloud keys, reading only scoped objects through a short-lived loopback read-only gateway with ETag-checked Range requests.",
+  },
+  faqCompatQuestion: {
+    zh: "遇到旧版 Parquet 的 INT96 纳秒时间戳或 SAP 导出的省略 scale DECIMAL 报错能打开吗？",
+    en: "Can Bamboo open legacy INT96 nanosecond timestamps or SAP Parquet files with omitted DECIMAL scale?",
+  },
+  faqCompatAnswer1: {
+    zh: "可以。对于省略 scale 的旧版 DECIMAL 标注（如常见 SAP 导出文件），Bamboo 按 Parquet 规范默认将省略的 scale 视为 0，在本地文件、文件夹工作区、S3 和 R2 中均可直接精确读取，并拒绝超过 38 位的精度而不静默退化为浮点数。对于旧版 INT96 时间戳，默认以 TIMESTAMP 兼容读取（保留微秒精度）；如需保留全部 9 位纳秒小数与 0001–9999 年完整日期范围，可对已打开的本地文件使用显式查询 ",
+    en: "Yes. For legacy DECIMAL annotations that omit scale (such as SAP exports), Bamboo defaults omitted scale to 0 per the Parquet specification across local files, folder workspaces, S3, and R2, keeps supported values exact, and rejects precision above 38 instead of falling back to floating point. Legacy INT96 timestamps open by default as TIMESTAMP with microsecond precision; for an already-opened local file, you can preserve all 9 nanosecond digits and dates 0001–9999 with an explicit ",
+  },
+  faqCompatAnswer2: {
+    zh: "（仅限本地文件，不提供云端精度开关）。详见文档中的",
+    en: " query (local files only; no cloud precision switch). See ",
+  },
+  faqCompatLink: {
+    zh: "INT96 精度说明",
+    en: "the INT96 precision guide",
+  },
+  faqCompatAnd: {
+    zh: "与",
+    en: " and ",
+  },
+  faqCompatDecimalLink: {
+    zh: "旧版 DECIMAL 兼容说明",
+    en: "legacy DECIMAL compatibility notes in Docs",
+  },
+  compareKicker: {
+    zh: "选型参考",
+    en: "HOW IT COMPARES",
+  },
+  compareHeading: {
+    zh: "为什么选择 Bamboo",
+    en: "How Bamboo compares",
+  },
+  compareLead: {
+    zh: "专为本地与私有云端 Parquet 的只读桌面探索而建——免建库、凭据隔离、开箱即用。",
+    en: "Built for read-only desktop exploration of local and private cloud Parquet—zero database setup, isolated credentials, ready out of the box.",
+  },
+  compareTableAria: {
+    zh: "Bamboo 与其他 Parquet 查看及查询工具的能力对比",
+    en: "Capability comparison of Bamboo and alternative Parquet tools",
+  },
+  compareColDim: {
+    zh: "能力维度",
+    en: "Capability",
+  },
+  compareColBamboo: {
+    zh: "Bamboo（原生桌面）",
+    en: "Bamboo (Native desktop)",
+  },
+  compareColWasm: {
+    zh: "浏览器 WASM 查看器",
+    en: "Browser WASM viewer",
+  },
+  compareColCli: {
+    zh: "DuckDB CLI / Python",
+    en: "DuckDB CLI / Python",
+  },
+  compareColIde: {
+    zh: "通用数据库 IDE",
+    en: "General database IDE",
+  },
+  compareYes: {
+    zh: "支持",
+    en: "Supported",
+  },
+  compareNo: {
+    zh: "不支持",
+    en: "Not supported",
+  },
+  compareRowPreview: {
+    zh: "免建库免驱动，拖入即看图形表格与结构",
+    en: "Drag-and-drop visual table & schema preview with zero DB or driver setup",
+  },
+  compareRowScale: {
+    zh: "不受浏览器内存限制，原生按需读 GB 级文件",
+    en: "Native on-demand GB-scale local reads without browser memory limits",
+  },
+  compareRowCloud: {
+    zh: "原生私有 S3 / R2 Parquet 直连（免配存储桶 CORS）",
+    en: "Direct private S3 / R2 Parquet reads without bucket CORS",
+  },
+  compareRowSecurity: {
+    zh: "系统凭据库存密钥，且与 SQL / 查询引擎隔离",
+    en: "OS-vault credentials isolated from SQL & query engine",
+  },
+  compareRowExplore: {
+    zh: "内置全量列统计、透视快照与完整结果流式导出",
+    en: "Built-in full-query column stats, pivot snapshots & streaming full-result export",
+  },
+  compareNote: {
+    zh: "按典型配置比较，✓ 表示该配置下直接满足整项能力，✕ 表示不直接提供。其中通用数据库 IDE 按已配置本地 Parquet 读取驱动、未安装额外云存储插件的桌面环境计；DuckDB CLI / Python 包含按需自动加载的官方 httpfs。",
+    en: "Compares typical setups: check marks mean the full capability is directly available in that setup, and cross marks mean it is not. General database IDEs reflect a desktop setup with a local Parquet driver configured and no extra cloud-storage plugin; DuckDB CLI / Python includes official httpfs auto-loaded on demand.",
   },
   faqUpdateQuestion: {
     zh: "如何更新 Bamboo？",
@@ -514,13 +630,13 @@ export const docsMetadata = {
     ...pageMetadata.zh,
     title: "Bamboo 文档 — 安装、打开 Parquet 与 SQL 查询",
     description:
-      "Bamboo 的 macOS、Windows、Linux 安装指南，本地与 S3/R2 文件打开方法，以及只读 SQL、跨文件查询和 INT96 纳秒精度说明。",
+      "Bamboo 的 macOS、Windows 和 Linux 安装指南，涵盖 Amazon S3 与 Cloudflare R2 Parquet 直连、本地 Parquet 与 CSV/TSV 读取、同工作区 DuckDB 跨文件只读 SQL、全量列统计查看、查询与透视导出，以及 INT96 时间戳与旧版 DECIMAL 兼容说明。",
   },
   en: {
     ...pageMetadata.en,
     title: "Bamboo Docs — Install, open Parquet and query with SQL",
     description:
-      "Install Bamboo on macOS, Windows or Linux. Open local CSV/TSV and local or cloud Parquet, export full queries, analyze columns and pivots, and adjust display size.",
+      "Install Bamboo on macOS, Windows, or Linux. Connect directly to Amazon S3 and Cloudflare R2 Parquet, open local Parquet and CSV/TSV, run same-workspace DuckDB SQL, inspect full column statistics, export query results and pivots, and handle INT96 timestamps and legacy DECIMAL types.",
   },
 };
 
@@ -556,6 +672,10 @@ Object.assign(translations, {
   docsJumpINT96: {
     zh: "INT96 时间精度",
     en: "INT96 precision",
+  },
+  docsJumpDecimal: {
+    zh: "旧版 DECIMAL 兼容",
+    en: "Legacy DECIMAL",
   },
   docsStep1: {
     zh: "01 / 开始使用",
@@ -868,6 +988,14 @@ Object.assign(translations, {
   docsINT96Scope: {
     zh: "这一方法仅适用于已打开、获准读取的本地文件，不提供云端高精度开关，也不允许访问任意 URL。精确查询的结果页可直接导出。单独使用 int96_as='timestamp_ns' 不是全日期范围的替代方案，超出范围的日期可能变为 infinity。",
     en: "This recipe is for an already-opened, authorized local file. It does not add a cloud precision switch or allow arbitrary URLs. Export the explicit query’s result page to keep its precision. int96_as='timestamp_ns' is not a full-range alternative: out-of-range dates can become infinity.",
+  },
+  docsDecimalTitle: {
+    zh: "旧版 DECIMAL：省略 scale 兼容",
+    en: "Legacy DECIMAL: omitted scale compatibility",
+  },
+  docsDecimalBody: {
+    zh: "部分旧版 Parquet 文件（如常见 SAP 导出）的 DECIMAL 标注只指定了 precision 而省略了 scale。Bamboo 按 Parquet 规范将省略的 scale 视为 0，在本地文件、文件夹工作区、Amazon S3 和 Cloudflare R2 中均可直接精确读取；仍保留 precision/scale 与物理类型容量校验，拒绝超过 38 位的精度而不静默退化为浮点数。支持范围内的十进制数在引擎、IPC 与 JSON/JSONL 导出中保持精确字符串。",
+    en: "Some legacy Parquet files (such as SAP exports) declare DECIMAL with a precision while omitting scale. Following the Parquet specification, Bamboo defaults an omitted scale to 0 across local files, folder workspaces, Amazon S3, and Cloudflare R2, retains precision/scale and physical-type capacity validation, and rejects precision above 38 instead of silently falling back to floating point. Supported decimals remain exact strings through the engine, IPC, and JSON/JSONL export.",
   },
   docsDuckDB: {
     zh: "DuckDB SQL 参考 ↗",

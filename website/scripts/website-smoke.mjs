@@ -40,22 +40,28 @@ const macOSProvenance = JSON.parse(
 );
 assert.equal(provenance.mockedIPC, false);
 assert.equal(provenance.result.nativeIPC, true);
-for (const [mode, name] of [
-  ["light", "bamboo-sql.png"],
-  ["dark", "bamboo-sql-dark.png"],
+for (const [locale, file] of [
+  ["en", "index.html"],
+  ["zh", "zh/index.html"],
 ]) {
-  const image = html.match(
-    new RegExp(
-      `class="native-shot native-shot-${mode}"[\\s\\S]*?src="([^"]+)"`,
-    ),
-  );
-  assert(image, `Missing ${mode} native screenshot`);
-  const bytes = await readFile(join(site, image[1]));
-  assert.equal(
-    createHash("sha256").update(bytes).digest("hex"),
-    provenance.images[name],
-    "Screenshot bytes changed since native capture",
-  );
+  const pageHtml = await readFile(join(site, file), "utf8");
+  for (const [mode, name] of [
+    ["light", "bamboo-sql.png"],
+    ["dark", "bamboo-sql-dark.png"],
+  ]) {
+    const image = pageHtml.match(
+      new RegExp(
+        `class="native-shot native-shot-${mode}"[\\s\\S]*?src="([^"]+)"`,
+      ),
+    );
+    assert(image, `Missing ${mode} native screenshot in ${file}`);
+    const bytes = await readFile(join(site, image[1]));
+    assert.equal(
+      createHash("sha256").update(bytes).digest("hex"),
+      provenance.localizedCaptures[locale].images[name],
+      `Screenshot bytes changed since native capture (${file})`,
+    );
+  }
 }
 // Serve the actual Pages build, including its CSP, rather than a file:// mock.
 const headers = Object.fromEntries(
@@ -90,6 +96,8 @@ const server = createServer(async (request, response) => {
         ".css": "text/css; charset=utf-8",
         ".png": "image/png",
         ".svg": "image/svg+xml",
+        ".txt": "text/plain; charset=utf-8",
+        ".xml": "application/xml; charset=utf-8",
       }[extname(file)] || "application/octet-stream";
     response.writeHead(200, { ...headers, "Content-Type": mime }).end(bytes);
   } catch {
@@ -99,6 +107,18 @@ const server = createServer(async (request, response) => {
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
 server.unref();
 const origin = `http://127.0.0.1:${server.address().port}`;
+const llmsResponse = await fetch(`${origin}/llms.txt`);
+assert.equal(llmsResponse.status, 200, "llms.txt must be served");
+assert.match(
+  llmsResponse.headers.get("content-type") || "",
+  /^text\/plain/,
+  "llms.txt must be plain text",
+);
+const llmsText = await llmsResponse.text();
+const currentCatalog = JSON.parse(
+  await readFile(join(root, "website/downloads.json"), "utf8"),
+);
+if (currentCatalog.tag) assert(llmsText.includes(currentCatalog.tag));
 const assetBytes = async (url) => {
   assert.equal(new URL(url).origin, origin, "Screenshots must be local assets");
   const response = await fetch(url);
@@ -376,6 +396,36 @@ try {
         );
         assert.match(locale.heading, /Open-source desktop\s+Parquet viewer/);
       } else assert.match(locale.heading, /开源桌面\s+Parquet 查看器/);
+      const compare = await evaluate(`(() => {
+        const table = document.querySelector('.compare-table');
+        const matrix = [...table.querySelectorAll('tbody tr')].map(row => [...row.querySelectorAll('td')].map(cell => ({ icon: cell.querySelector('use')?.getAttribute('href'), sr: cell.querySelector('.sr-only')?.textContent })));
+        const badge = table.querySelector('.compare-col-bamboo .compare-mark-yes').getBoundingClientRect();
+        const cross = table.querySelector('.compare-mark-no svg').getBoundingClientRect();
+        return {
+          matrix,
+          emoji: /[\\u2705\\u274c]/.test(table.textContent),
+          badgeSize: [Math.round(badge.width), Math.round(badge.height)],
+          crossSize: [Math.round(cross.width), Math.round(cross.height)],
+        };
+      })()`);
+      const yesLabel = language === "en" ? "Supported" : "支持";
+      const noLabel = language === "en" ? "Not supported" : "不支持";
+      const expectedMatrix = ["1100", "1011", "1010", "1000", "1000"];
+      assert.deepEqual(
+        compare.matrix.map((row) =>
+          row.map((cell) => (cell.icon === "#i-check" ? "1" : "0")).join(""),
+        ),
+        expectedMatrix,
+      );
+      assert.deepEqual(
+        compare.matrix.map((row) => row.map((cell) => cell.sr)),
+        expectedMatrix.map((bits) =>
+          [...bits].map((bit) => (bit === "1" ? yesLabel : noLabel)),
+        ),
+      );
+      assert.equal(compare.emoji, false);
+      assert.deepEqual(compare.badgeSize, [22, 22]);
+      assert.deepEqual(compare.crossSize, [13, 13]);
     }
     const layout = await evaluate(`(() => {
       const ids = [...document.querySelectorAll('[id]')].map(item => item.id);

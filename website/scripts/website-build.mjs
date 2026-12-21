@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { renderPage, sitemap } from "./website-render.mjs";
+import { renderPage, sitemap, llmsTxt } from "./website-render.mjs";
 import { siteOrigin } from "../content.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -50,7 +50,7 @@ const entry = (await readFile(join(source, "site.js"), "utf8")).replace(
   JSON.stringify(catalog),
 );
 const importLine =
-  /^import\s*\{\s*translations,\s*pageMetadata,\s*docsMetadata,\s*siteOrigin\s*,?\s*\}\s*from "\.\/content\.js";\s*/;
+  /^import\s*\{\s*translations,\s*pageMetadata,\s*docsMetadata,\s*softwareFeatures,\s*siteOrigin\s*,?\s*\}\s*from "\.\/content\.js";\s*/;
 if (!importLine.test(entry)) throw Error("Unexpected website content import");
 const js = content + "\n" + entry.replace(importLine, "");
 const images = new Map();
@@ -73,14 +73,14 @@ const jsName = `assets/site-${hash(builtJS)}.js`;
 await writeFile(join(output, cssName), builtCSS);
 await writeFile(join(output, jsName), builtJS);
 for (const [language, path, file, page] of [
-  ["zh", "/", "index.html", template],
+  ["en", "/", "index.html", template],
   ["en", "/en/", "en/index.html", template],
   ["zh", "/zh/", "zh/index.html", template],
-  ["zh", "/docs/", "docs/index.html", docsTemplate],
+  ["en", "/docs/", "docs/index.html", docsTemplate],
   ["en", "/en/docs/", "en/docs/index.html", docsTemplate],
   ["zh", "/zh/docs/", "zh/docs/index.html", docsTemplate],
 ]) {
-  const html = renderPage(page, language, path)
+  const html = renderPage(page, language, path, catalog)
     .replace('href="styles.css"', `href="${cssName}"`)
     .replace('src="site.js"', `src="${jsName}"`)
     .replaceAll('="assets/', '="/assets/');
@@ -88,6 +88,7 @@ for (const [language, path, file, page] of [
   await writeFile(join(output, file), html);
 }
 await writeFile(join(output, "sitemap.xml"), sitemap());
+await writeFile(join(output, "llms.txt"), llmsTxt(catalog));
 await writeFile(
   join(output, "robots.txt"),
   `User-agent: *\nAllow: /\n\nSitemap: ${siteOrigin}/sitemap.xml\n`,
@@ -101,7 +102,7 @@ if (process.argv.includes("--standalone")) {
     [template, "/", "bamboo-website-preview.html"],
     [docsTemplate, "/docs/", "bamboo-docs-preview.html"],
   ]) {
-    let standalone = renderPage(page, "zh", path)
+    let standalone = renderPage(page, "en", path, catalog)
       .replace(
         '<link rel="stylesheet" href="styles.css" />',
         () => `<style>\n${css}</style>`,
