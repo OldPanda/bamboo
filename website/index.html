@@ -173,8 +173,8 @@
           </h1>
           <p class="hero-description">
             <span data-i18n="t8"
-              >查看本地、Amazon S3 和 Cloudflare R2 上的 Parquet 文件结构，并用
-              SQL 查询数据。</span
+              >查看本地、Amazon S3 和 Cloudflare R2 上的 Parquet
+              文件结构，并用只读 DuckDB SQL 查询数据。</span
             ><br /><span data-i18n="t9"
               >支持搭载 Apple 芯片的 Mac、Windows x64 和 Linux x64。</span
             >
@@ -304,9 +304,9 @@
               <div class="feature-description">
                 <p>
                   <span data-i18n="t22"
-                    >预览行、查看字段、筛选与排序。用熟悉的 SQL
-                    做关联和聚合，跨文件查询，再把完整结果导出为 CSV、TSV、JSON
-                    或 JSONL。</span
+                    >预览、筛选和排序，用 DuckDB SQL
+                    跨文件关联与聚合。导出可选当前页或完整结果，支持
+                    CSV、TSV、JSON 和 JSONL，并可取消。</span
                   >
                 </p>
                 <p data-i18n="analysisFeature">
@@ -458,6 +458,214 @@
               </p>
             </div>
           </article>
+        </div>
+      </section>
+      <section
+        class="section shell compare-section"
+        id="compare"
+        aria-labelledby="compare-heading"
+      >
+        <div class="section-heading center">
+          <p class="section-kicker">
+            <span data-i18n="compareKicker">选型参考</span>
+          </p>
+          <h2 id="compare-heading">
+            <span data-i18n="compareHeading">适用场景与方案对比</span>
+          </h2>
+          <p>
+            <span data-i18n="compareLead"
+              >不同工具各有侧重：如果你需要脚本批处理或写入数据，CLI 和 Python
+              更合适；如果只想临时看一个小文件，网页版免安装更快捷。Bamboo
+              专注于本地与私有云端 Parquet 的只读探索。</span
+            >
+          </p>
+        </div>
+        <div
+          class="compare-table-wrap"
+          role="region"
+          tabindex="0"
+          aria-labelledby="compare-heading"
+        >
+          <table
+            class="compare-table"
+            aria-label="Bamboo 与其他 Parquet 查看及查询工具的适用场景对比"
+            data-i18n-aria-label="compareTableAria"
+          >
+            <thead>
+              <tr>
+                <th scope="col">
+                  <span data-i18n="compareColDim">对比维度</span>
+                </th>
+                <th scope="col" class="compare-col-bamboo">
+                  <span data-i18n="compareColBamboo"
+                    >Bamboo（原生桌面工作台）</span
+                  >
+                </th>
+                <th scope="col">
+                  <span data-i18n="compareColWasm">浏览器 WASM 查看器</span>
+                </th>
+                <th scope="col">
+                  <span data-i18n="compareColCli">DuckDB CLI / Python</span>
+                </th>
+                <th scope="col">
+                  <span data-i18n="compareColIde">通用数据库 IDE</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">
+                  <span data-i18n="compareRowScale"
+                    >本地 GB 级文件与内存预算</span
+                  >
+                </th>
+                <td class="compare-col-bamboo">
+                  <span data-i18n="compareRowScaleBamboo"
+                    >原生引擎按需读取
+                    Parquet，支持在界面设置内存、临时磁盘溢出与超时预算，可随时取消查询。</span
+                  >
+                </td>
+                <td>
+                  <span data-i18n="compareRowScaleWasm"
+                    >免安装即开即用，适合中小文件；大文件受浏览器标签页内存与
+                    WASM 沙箱上限约束。</span
+                  >
+                </td>
+                <td>
+                  <span data-i18n="compareRowScaleCli"
+                    >原生引擎性能与扩展能力最强，可通过配置与脚本精细控制内存、溢出和批处理流水线。</span
+                  >
+                </td>
+                <td>
+                  <span data-i18n="compareRowScaleIde"
+                    >通常需先建连接或配置驱动，部分工具需先导入表或依赖 JVM
+                    内存配置。</span
+                  >
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <span data-i18n="compareRowCloud"
+                    >直连私有 S3 / R2（免配桶 CORS）</span
+                  >
+                </th>
+                <td class="compare-col-bamboo">
+                  <span data-i18n="compareRowCloudBamboo"
+                    >内置 S3 与 R2 只读工作区，从本机直连签名
+                    HTTPS，无需为存储桶配置浏览器 CORS，按需 Range 读取。</span
+                  >
+                </td>
+                <td>
+                  <span data-i18n="compareRowCloudWasm"
+                    >访问私有 S3 / R2 通常需配置存储桶 CORS、预签名 URL
+                    或代理服务。</span
+                  >
+                </td>
+                <td>
+                  <span data-i18n="compareRowCloudCli"
+                    >无需 CORS，支持 S3 / R2 与
+                    httpfs，但需自行配置密钥、Region、Endpoint
+                    或脚本环境。</span
+                  >
+                </td>
+                <td>
+                  <span data-i18n="compareRowCloudIde"
+                    >多数面向传统关系库，对 S3 / R2 对象存储浏览和 Parquet
+                    工作区支持依赖插件或额外配置。</span
+                  >
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <span data-i18n="compareRowSecurity">云端凭据安全模型</span>
+                </th>
+                <td class="compare-col-bamboo">
+                  <span data-i18n="compareRowSecurityBamboo"
+                    >凭据保存在系统凭据库（钥匙串 / 凭据管理器 / Secret
+                    Service），不入 SQL 或草稿；DuckDB
+                    仅经本机短生命周期只读网关读取。</span
+                  >
+                </td>
+                <td>
+                  <span data-i18n="compareRowSecurityWasm"
+                    >凭据或临时令牌需输入浏览器页面，生命周期与隔离性取决于浏览器会话及页面实现。</span
+                  >
+                </td>
+                <td>
+                  <span data-i18n="compareRowSecurityCli"
+                    >支持环境变量、AWS Profile 或 SQL CREATE
+                    SECRET，灵活但需自行防范脚本、历史记录或日志泄露。</span
+                  >
+                </td>
+                <td>
+                  <span data-i18n="compareRowSecurityIde"
+                    >通常通过 IDE
+                    凭据库管理数据库连接，但多数将完整凭据或读写权限直接交给底层驱动。</span
+                  >
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <span data-i18n="compareRowExplore"
+                    >开箱即用预览、列统计与透视导出</span
+                  >
+                </th>
+                <td class="compare-col-bamboo">
+                  <span data-i18n="compareRowExploreBamboo"
+                    >打开即看分页表格与
+                    Schema，按需执行完整查询列统计与透视，支持精确导出
+                    CSV/TSV/JSON/JSONL。</span
+                  >
+                </td>
+                <td>
+                  <span data-i18n="compareRowExploreWasm"
+                    >开箱即用的网页表格预览体验轻便，但全量统计与大结果导出受浏览器限制。</span
+                  >
+                </td>
+                <td>
+                  <span data-i18n="compareRowExploreCli"
+                    >需要手写 SQL 或借助 Notebook /
+                    绘图库实现表格浏览、列分布统计与交互筛选。</span
+                  >
+                </td>
+                <td>
+                  <span data-i18n="compareRowExploreIde"
+                    >具备成熟的 SQL 编辑器与结果网格，但针对 Parquet
+                    Schema、精确只读与轻量统计通常较重。</span
+                  >
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <span data-i18n="compareRowFit">适用场景</span>
+                </th>
+                <td class="compare-col-bamboo">
+                  <span data-i18n="compareRowFitBamboo"
+                    >日常交互式排查本地与 S3/R2 上的 Parquet（及本地
+                    CSV/TSV），强调只读安全、精确值与零建库。</span
+                  >
+                </td>
+                <td>
+                  <span data-i18n="compareRowFitWasm"
+                    >无法安装软件的受限环境，或快速查看公开/小型 Parquet
+                    文件。</span
+                  >
+                </td>
+                <td>
+                  <span data-i18n="compareRowFitCli"
+                    >自动化 ETL、定时批处理、数据转换写入
+                    Parquet，以及大规模编程分析。</span
+                  >
+                </td>
+                <td>
+                  <span data-i18n="compareRowFitIde"
+                    >同时管理多类在线关系型数据库（PostgreSQL、MySQL
+                    等）、表结构变更与日常运维。</span
+                  >
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </section>
       <section
@@ -791,6 +999,28 @@
           </details>
           <details>
             <summary>
+              <span data-i18n="faqCloudDiffQuestion"
+                >用 Bamboo 查 S3 / R2，和网页版 Parquet 查看器或在 SQL 里写
+                DuckDB CREATE SECRET 有什么区别？</span
+              ><svg aria-hidden="true">
+                <use href="#i-plus" />
+              </svg>
+            </summary>
+            <p>
+              <span data-i18n="faqCloudDiffAnswer"
+                >主要有三点区别：第一，Bamboo 从本机直接发起签名 HTTPS
+                请求，无需在 S3 或 R2 存储桶配置浏览器
+                CORS；第二，访问凭据保存在系统凭据库（macOS 钥匙串、Windows
+                凭据管理器或 Linux Secret Service），不会出现在 SQL
+                文本或本地草稿中，DuckDB
+                仅通过本机短生命周期只读网关访问本次查询引用的对象；第三，通过带
+                ETag 校验的按需 HTTP Range
+                请求读取元数据与所需字节范围，不必先下载整包文件。</span
+              >
+            </p>
+          </details>
+          <details>
+            <summary>
               <span data-i18n="t73">打开文件后，第一条 SQL 怎么写？</span
               ><svg aria-hidden="true">
                 <use href="#i-plus" />
@@ -822,6 +1052,34 @@
                 文件，预览、筛选、排序和 SQL
                 查询都不会修改原文件。导出结果会创建新文件。</span
               >
+            </p>
+          </details>
+          <details>
+            <summary>
+              <span data-i18n="faqCompatQuestion"
+                >遇到旧版 Parquet 的 INT96 纳秒时间戳或 SAP 导出的省略 scale
+                DECIMAL 报错能打开吗？</span
+              ><svg aria-hidden="true">
+                <use href="#i-plus" />
+              </svg>
+            </summary>
+            <p>
+              <span data-i18n="faqCompatAnswer1"
+                >可以。对于省略 scale 的旧版 DECIMAL 标注（如常见 SAP
+                导出文件），Bamboo 按 Parquet 规范默认将省略的 scale 视为
+                0，在本地文件、文件夹工作区、S3 和 R2
+                中均可直接精确读取，并拒绝超过 38
+                位的精度而不静默退化为浮点数。对于旧版 INT96 时间戳，默认以
+                TIMESTAMP 兼容读取（保留微秒精度）；如需保留全部 9 位纳秒小数与
+                0001–9999 年完整日期范围，可对已打开的本地文件使用显式查询 </span
+              ><code>read_parquet(..., int96_as='struct')</code
+              ><span data-i18n="faqCompatAnswer2"
+                >（仅限本地文件，不提供云端精度开关）。详见</span
+              ><a class="inline-link" data-route="docs" href="/zh/docs/#int96"
+                ><span data-i18n="faqCompatLink"
+                  >文档中的 INT96 精度说明</span
+                ></a
+              ><span data-i18n="period">。</span>
             </p>
           </details>
           <details>

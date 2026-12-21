@@ -2,6 +2,7 @@ import {
   translations,
   pageMetadata,
   docsMetadata,
+  softwareFeatures,
   siteOrigin,
 } from "./content.js";
 
@@ -106,6 +107,47 @@ import {
       description,
       inLanguage: document.documentElement.lang,
     });
+    const software = schema["@graph"].find(
+      (item) => item["@type"] === "SoftwareApplication",
+    );
+    if (software) software.featureList = softwareFeatures[language];
+    if (isDocs) {
+      page.mainEntity = { "@id": `${url}#article` };
+      page.breadcrumb = { "@id": `${url}#breadcrumb` };
+      const article = schema["@graph"].find(
+        (item) => item["@type"] === "TechArticle",
+      );
+      if (article) {
+        Object.assign(article, {
+          "@id": `${url}#article`,
+          url,
+          headline: title,
+          description,
+          inLanguage: document.documentElement.lang,
+          mainEntityOfPage: { "@id": `${url}#webpage` },
+        });
+      }
+      const breadcrumb = schema["@graph"].find(
+        (item) => item["@type"] === "BreadcrumbList",
+      );
+      if (breadcrumb) {
+        breadcrumb["@id"] = `${url}#breadcrumb`;
+        breadcrumb.itemListElement = [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Bamboo",
+            item: `${siteOrigin}/${language}/`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: translations.docsNav[language],
+            item: url,
+          },
+        ];
+      }
+    }
     schemaNode.textContent = JSON.stringify(schema);
     document.querySelectorAll("a[data-route]").forEach((link) => {
       const routeSuffix = link.dataset.route === "docs" ? "docs/" : "";
@@ -351,12 +393,7 @@ import {
     const requestedLanguage = new URLSearchParams(location.search).get("lang");
     if (["zh", "en"].includes(requestedLanguage))
       preferredLanguage = requestedLanguage;
-    setLanguage(
-      preferredLanguage,
-      !routeLanguage && !["zh", "en"].includes(requestedLanguage)
-        ? `/${suffix}`
-        : undefined,
-    );
+    setLanguage(preferredLanguage);
   };
   applyPreferredLanguage();
   window.addEventListener("popstate", applyPreferredLanguage);

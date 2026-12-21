@@ -21,13 +21,20 @@ export async function checkDocs({ send, evaluate, origin, screenshot }) {
     const ids = [...document.querySelectorAll('[id]')].map(n => n.id);
     const meta = name => document.querySelector('meta[property="'+name+'"],meta[name="'+name+'"]')?.content;
     const schema = JSON.parse(document.getElementById('structured-data').textContent);
+    const article = schema['@graph'].find(n => n['@type'] === 'TechArticle');
+    const breadcrumb = schema['@graph'].find(n => n['@type'] === 'BreadcrumbList');
+    const webPage = schema['@graph'].find(n => n['@type'] === 'WebPage');
     return {
       lang: document.documentElement.lang,
       heading: document.querySelector('h1').textContent,
       title: document.title,
       canonical: document.querySelector('link[rel="canonical"]').href,
       ogURL: meta('og:url'), ogTitle: meta('og:title'), twitterTitle: meta('twitter:title'),
-      schemaURL: schema['@graph'].find(n => n['@type'] === 'WebPage').url,
+      schemaURL: webPage.url,
+      mainEntityId: webPage.mainEntity?.['@id'] || null,
+      articleId: article?.['@id'] || null,
+      articleLang: article?.inLanguage || null,
+      breadcrumbs: breadcrumb?.itemListElement?.map(item => [item.position, item.name, item.item]) || [],
       copy: [...document.querySelectorAll('[data-i18n]')].map(n => n.textContent),
       missingAnchors: [...document.querySelectorAll('a[href^="#"]')].filter(n => !ids.includes(n.hash.slice(1))).map(n => n.hash),
       packages: [...document.querySelectorAll('[data-package]')].map(n => n.dataset.package),
@@ -66,6 +73,13 @@ export async function checkDocs({ send, evaluate, origin, screenshot }) {
     );
     for (const key of ["canonical", "ogURL", "schemaURL"])
       assert.equal(state[key], canonical, key);
+    assert.equal(state.mainEntityId, `${canonical}#article`);
+    assert.equal(state.articleId, `${canonical}#article`);
+    assert.equal(state.articleLang, language === "en" ? "en" : "zh-CN");
+    assert.deepEqual(state.breadcrumbs, [
+      [1, "Bamboo", `https://getbamboo.app/${language}/`],
+      [2, language === "en" ? "Docs" : "文档", canonical],
+    ]);
     assert.equal(state.ogTitle, state.title);
     assert.equal(state.twitterTitle, state.title);
     assert.equal(state.overflow, false, "No document-wide scrolling");
@@ -94,6 +108,11 @@ export async function checkDocs({ send, evaluate, origin, screenshot }) {
       for (const disabled of [true, false]) {
         await send("Emulation.setScriptExecutionDisabled", { value: disabled });
         try {
+          if (width === 1280 && language === "en" && disabled) {
+            // /docs/ statically defaults to English with canonical /en/docs/.
+            await navigate("/docs/", false);
+            assertLocale(await snapshot(), "en");
+          }
           await navigate(`/${language}/docs/`, !disabled);
           assertLocale(await snapshot(), language);
           if (!disabled) {
@@ -158,5 +177,17 @@ export async function checkDocs({ send, evaluate, origin, screenshot }) {
       }
     }
   }
+  await evaluate("localStorage.removeItem('bamboo-site-language')");
+  await send("Emulation.setUserAgentOverride", {
+    userAgent:
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36",
+    acceptLanguage: "zh-CN,zh",
+  });
+  await navigate("/docs/?check=zh-browser-auto", true);
+  assertLocale(await snapshot(), "zh");
+  await send("Emulation.setUserAgentOverride", {
+    userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
+    platform: "MacIntel",
+  });
   return results;
 }

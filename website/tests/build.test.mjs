@@ -15,7 +15,12 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { translations } from "../content.js";
+import {
+  pageMetadata,
+  docsMetadata,
+  softwareFeatures,
+  translations,
+} from "../content.js";
 import { renderPage } from "../scripts/website-render.mjs";
 
 const source = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -112,6 +117,7 @@ test("deployment includes only public files and removes stale build contents", a
       "en/docs/index.html",
       "en/index.html",
       "index.html",
+      "llms.txt",
       "robots.txt",
       "sitemap.xml",
       "zh/docs/index.html",
@@ -121,7 +127,7 @@ test("deployment includes only public files and removes stale build contents", a
   assert.equal(output.filter((path) => /\.(css|js)$/.test(path)).length, 2);
   assert.equal(
     output.length,
-    (await readdir(join(source, "assets"))).length + 11,
+    (await readdir(join(source, "assets"))).length + 12,
   );
   for (const path of output) {
     assert(!path.includes("private"));
@@ -239,14 +245,18 @@ test("unexpected files in the public asset directory fail the build", async (t) 
 test("both locale routes serve translated content and reciprocal SEO without JavaScript", async (t) => {
   const f = await fixture(t);
   success(f.build());
-  for (const [language, file, route] of [
+  const catalog = JSON.parse(
+    await readFile(join(source, "downloads.json"), "utf8"),
+  );
+  const expectedVersion = catalog.tag.slice(1);
+  for (const [language, file, canonicalRoute] of [
     ["en", "en/index.html", "/en/"],
     ["zh", "zh/index.html", "/zh/"],
-    ["zh", "index.html", "/"],
+    ["en", "index.html", "/en/"],
   ]) {
     const html = await readFile(join(f.site, file), "utf8");
     languageNavigation(html);
-    const canonical = `https://getbamboo.app${route}`;
+    const canonical = `https://getbamboo.app${canonicalRoute}`;
     assert(
       html.includes(`<html lang="${language === "en" ? "en" : "zh-CN"}">`),
     );
@@ -273,10 +283,23 @@ test("both locale routes serve translated content and reciprocal SEO without Jav
     assert.match(
       html,
       language === "en"
-        ? /Inspect schemas and run SQL/
-        : /文件结构，并用 SQL 查询数据/,
+        ? /Inspect schemas and run read-only DuckDB SQL/
+        : /文件结构，并用只读 DuckDB SQL 查询数据/,
     );
     assert(html.includes(language === "en" ? "Privacy Policy" : "隐私政策"));
+    assert(
+      html.includes(`data-route="docs" href="/${language}/docs/#int96"`),
+      "FAQ INT96 link must target the active locale docs anchor",
+    );
+    const compareTable = html.match(
+      /<table\b[^>]*class="compare-table"[\s\S]*?<\/table>/,
+    )?.[0];
+    assert(compareTable, `Missing comparison table: ${file}`);
+    assert.equal(
+      [...compareTable.matchAll(/<th scope="row">/g)].length,
+      5,
+      "Comparison table must cover all five dimensions",
+    );
     assert(
       !/noindex|nofollow|SEO_HEAD|undefined|\/Users\/|\/home\//.test(html),
     );
@@ -284,14 +307,19 @@ test("both locale routes serve translated content and reciprocal SEO without Jav
       html.match(
         new RegExp(`<meta (?:property|name)="${name}" content="([^"]+)"`),
       )?.[1];
+    const escapeHTML = (value) =>
+      String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
     assert.equal(meta("og:url"), canonical);
     assert.equal(meta("og:title"), html.match(/<title>([^<]+)<\/title>/)[1]);
     assert.equal(meta("twitter:title"), meta("og:title"));
-    assert.match(
-      meta("og:title"),
-      language === "en"
-        ? /Open-source desktop Parquet viewer/
-        : /开源桌面 Parquet 查看器/,
+    assert.equal(meta("og:title"), escapeHTML(pageMetadata[language].title));
+    assert.equal(
+      meta("description"),
+      escapeHTML(pageMetadata[language].description),
     );
     assert.equal(meta("description"), meta("og:description"));
     assert.equal(meta("twitter:description"), meta("description"));
@@ -310,8 +338,35 @@ test("both locale routes serve translated content and reciprocal SEO without Jav
       schema["@graph"].find((item) => item["@type"] === "WebPage").url,
       canonical,
     );
+    const software = schema["@graph"].find(
+      (item) => item["@type"] === "SoftwareApplication",
+    );
+    assert.equal(software.softwareVersion, expectedVersion);
+    assert.equal(
+      software.applicationSubCategory,
+      "Data Analytics / Database Workbench",
+    );
+    assert.deepEqual(software.operatingSystem, [
+      "macOS 12+ (Apple Silicon)",
+      "Windows 10/11 (x64)",
+      "Linux (Ubuntu 22.04+ x64)",
+    ]);
+    assert.equal(software.codeRepository, "https://github.com/OldPanda/bamboo");
+    assert.deepEqual(software.sameAs, ["https://github.com/OldPanda/bamboo"]);
+    assert.deepEqual(software.offers, {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+    });
+    assert.deepEqual(software.author, {
+      "@type": "Person",
+      name: "OldPanda",
+      url: "https://github.com/OldPanda",
+      sameAs: ["https://x.com/OldPanda"],
+    });
+    assert.deepEqual(software.featureList, softwareFeatures[language]);
     assert(
-      !/aggregateRating|reviewCount|ratingValue|downloadUrl|softwareVersion/.test(
+      !/aggregateRating|reviewCount|ratingValue|downloadUrl/.test(
         JSON.stringify(schema),
       ),
     );
@@ -322,10 +377,8 @@ test("both locale routes serve translated content and reciprocal SEO without Jav
   assert.deepEqual(
     [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]),
     [
-      "https://getbamboo.app/",
       "https://getbamboo.app/en/",
       "https://getbamboo.app/zh/",
-      "https://getbamboo.app/docs/",
       "https://getbamboo.app/en/docs/",
       "https://getbamboo.app/zh/docs/",
     ],
@@ -335,6 +388,77 @@ test("both locale routes serve translated content and reciprocal SEO without Jav
     await readFile(join(f.site, "robots.txt"), "utf8"),
     "User-agent: *\nAllow: /\n\nSitemap: https://getbamboo.app/sitemap.xml\n",
   );
+});
+
+test("llms.txt is generated deterministically from verified sources with valid routes", async (t) => {
+  const f = await fixture(t);
+  success(f.build());
+  const catalog = JSON.parse(
+    await readFile(join(source, "downloads.json"), "utf8"),
+  );
+  const text = await readFile(join(f.site, "llms.txt"), "utf8");
+  const lines = text.trimEnd().split("\n");
+  assert(
+    lines.length >= 45 && lines.length <= 90,
+    `Expected concise llms.txt (45-90 lines), got ${lines.length}`,
+  );
+  assert(text.includes(catalog.tag));
+  assert(text.includes(catalog.tag.slice(1)));
+  assert(text.includes("https://github.com/OldPanda/bamboo"));
+  assert(
+    !/aggregateRating|reviewCount|undefined|\/Users\/|\/home\//.test(text),
+  );
+  for (const asset of Object.values(catalog.packages)) {
+    if (asset) {
+      assert(text.includes(asset.name), asset.name);
+      assert(text.includes(asset.url), asset.url);
+    }
+  }
+  const siteUrls = [
+    ...text.matchAll(/https:\/\/getbamboo\.app(\/[a-z0-9/_-]*)/g),
+  ].map((match) => match[1]);
+  assert(siteUrls.includes("/en/"));
+  assert(siteUrls.includes("/zh/"));
+  assert(siteUrls.includes("/en/docs/"));
+  assert(siteUrls.includes("/zh/docs/"));
+  for (const route of new Set(siteUrls)) {
+    const target = route.endsWith("/")
+      ? join(f.site, route.slice(1), "index.html")
+      : join(f.site, route.slice(1));
+    assert(
+      (await readFile(target, "utf8")).length > 0,
+      `Broken link: ${route}`,
+    );
+  }
+  // Unpublished catalog omits softwareVersion and avoids broken download URLs.
+  const emptyCatalog = {
+    tag: null,
+    packages: Object.fromEntries(
+      Object.keys(catalog.packages).map((key) => [key, null]),
+    ),
+  };
+  await writeFile(
+    join(f.root, "website/downloads.json"),
+    JSON.stringify(emptyCatalog),
+  );
+  success(f.build());
+  const emptyText = await readFile(join(f.site, "llms.txt"), "utf8");
+  assert(emptyText.includes("Not published yet"));
+  assert(
+    !emptyText.includes(
+      "https://github.com/OldPanda/bamboo/releases/download/",
+    ),
+  );
+  const emptyHtml = await readFile(join(f.site, "en/index.html"), "utf8");
+  const emptySchema = JSON.parse(
+    emptyHtml.match(
+      /<script id="structured-data" type="application\/ld\+json">([^<]+)<\/script>/,
+    )[1],
+  );
+  const emptySoftware = emptySchema["@graph"].find(
+    (item) => item["@type"] === "SoftwareApplication",
+  );
+  assert(!Object.hasOwn(emptySoftware, "softwareVersion"));
 });
 
 test("static translations fail closed on missing copy or nested markup", () => {
@@ -387,21 +511,21 @@ test("invalid download targets stop the real build", async (t) => {
 test("documentation has static bilingual content, working routes and page-specific SEO", async (t) => {
   const f = await fixture(t);
   success(f.build());
-  for (const [language, route] of [
-    ["en", "/en/docs/"],
-    ["zh", "/zh/docs/"],
-    ["zh", "/docs/"],
+  const catalog = JSON.parse(
+    await readFile(join(source, "downloads.json"), "utf8"),
+  );
+  for (const [language, route, canonicalRoute] of [
+    ["en", "/en/docs/", "/en/docs/"],
+    ["zh", "/zh/docs/", "/zh/docs/"],
+    ["en", "/docs/", "/en/docs/"],
   ]) {
     const html = await readFile(join(f.site, route, "index.html"), "utf8");
     languageNavigation(html);
     assert(html.includes('data-page="docs"'));
     assert.equal([...html.matchAll(/<h1\b/g)].length, 1);
     assert(!html.includes('id="hero-heading"'));
-    assert(
-      html.includes(
-        `<link rel="canonical" href="https://getbamboo.app${route}"`,
-      ),
-    );
+    const canonical = `https://getbamboo.app${canonicalRoute}`;
+    assert(html.includes(`<link rel="canonical" href="${canonical}"`));
     for (const [code, path] of [
       ["en", "/en/docs/"],
       ["zh-CN", "/zh/docs/"],
@@ -411,6 +535,64 @@ test("documentation has static bilingual content, working routes and page-specif
         html.includes(`hreflang="${code}" href="https://getbamboo.app${path}"`),
       );
     }
+    const metaDesc = html.match(
+      /<meta name="description" content="([^"]+)"/,
+    )?.[1];
+    assert.equal(metaDesc, docsMetadata[language].description);
+    for (const token of [
+      "macOS",
+      "Windows",
+      "Linux",
+      "S3",
+      "R2",
+      "CSV/TSV",
+      "DuckDB",
+      "INT96",
+      "DECIMAL",
+    ]) {
+      assert(
+        metaDesc.includes(token),
+        `${language} docs description missing ${token}`,
+      );
+    }
+    const schema = JSON.parse(
+      html.match(
+        /<script id="structured-data" type="application\/ld\+json">([^<]+)<\/script>/,
+      )[1],
+    );
+    const webPage = schema["@graph"].find((n) => n["@type"] === "WebPage");
+    const article = schema["@graph"].find((n) => n["@type"] === "TechArticle");
+    const breadcrumb = schema["@graph"].find(
+      (n) => n["@type"] === "BreadcrumbList",
+    );
+    const software = schema["@graph"].find(
+      (n) => n["@type"] === "SoftwareApplication",
+    );
+    assert.equal(webPage.url, canonical);
+    assert.deepEqual(webPage.mainEntity, { "@id": `${canonical}#article` });
+    assert.deepEqual(webPage.breadcrumb, { "@id": `${canonical}#breadcrumb` });
+    assert.equal(article["@id"], `${canonical}#article`);
+    assert.equal(article.url, canonical);
+    assert.equal(article.headline, docsMetadata[language].title);
+    assert.equal(article.inLanguage, language === "en" ? "en" : "zh-CN");
+    assert.deepEqual(article.mainEntityOfPage, {
+      "@id": `${canonical}#webpage`,
+    });
+    assert.deepEqual(breadcrumb.itemListElement, [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Bamboo",
+        item: `https://getbamboo.app/${language}/`,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: language === "en" ? "Docs" : "文档",
+        item: canonical,
+      },
+    ]);
+    assert.equal(software.softwareVersion, catalog.tag.slice(1));
     for (const id of [
       "installation",
       "install-macos",

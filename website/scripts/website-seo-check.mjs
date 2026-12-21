@@ -1,5 +1,6 @@
 /** Check raw locale routes and browser metadata with and without JavaScript. */
 import assert from "node:assert/strict";
+import { pageMetadata, softwareFeatures } from "../content.js";
 
 export async function checkSEO({ send, evaluate, origin }) {
   const navigate = async (path) => {
@@ -20,6 +21,7 @@ export async function checkSEO({ send, evaluate, origin }) {
     evaluate(`(() => {
     const meta = (name) => document.querySelector('meta[property="' + name + '"],meta[name="' + name + '"]')?.content;
     const schema = JSON.parse(document.getElementById('structured-data').textContent);
+    const software = schema['@graph'].find(item => item['@type'] === 'SoftwareApplication');
     return {
       lang: document.documentElement.lang,
       title: document.title,
@@ -28,6 +30,10 @@ export async function checkSEO({ send, evaluate, origin }) {
       ogURL: meta('og:url'), ogTitle: meta('og:title'), twitterTitle: meta('twitter:title'),
       image: meta('og:image'), twitterImage: meta('twitter:image'),
       schemaURL: schema['@graph'].find(item => item['@type'] === 'WebPage').url,
+      softwareVersion: software?.softwareVersion || null,
+      featureList: software?.featureList || [],
+      faqCompatHref: document.querySelector('.faq-list a[data-route="docs"]')?.getAttribute('href') || null,
+      compareRows: document.querySelectorAll('.compare-table tbody tr').length,
       translatedText: [...document.querySelectorAll('[data-i18n]')].map(node => node.textContent),
       alternates: [...document.querySelectorAll('head link[rel="alternate"][hreflang]')].map(node => new URL(node.href).pathname),
       language: document.getElementById('language-select').value,
@@ -50,7 +56,11 @@ export async function checkSEO({ send, evaluate, origin }) {
         ? "Open-source desktop Parquet viewer"
         : "开源桌面 Parquet 查看器";
     assert.equal(state.heading.trim().replace(/\s+/g, " "), heading);
-    assert.equal(state.title, `Bamboo — ${heading}`);
+    assert.equal(state.title, pageMetadata[language].title);
+    assert.match(state.softwareVersion || "", /^\d+\.\d+\.\d+$/);
+    assert.deepEqual(state.featureList, softwareFeatures[language]);
+    assert.equal(state.faqCompatHref, `/${language}/docs/#int96`);
+    assert.equal(state.compareRows, 5);
     assert.deepEqual(state.alternates, ["/en/", "/zh/", "/"]);
     assert.equal(state.language, language);
     assert.deepEqual(state.languageOptions, ["en", "zh"]);
@@ -70,6 +80,11 @@ export async function checkSEO({ send, evaluate, origin }) {
   for (const disabled of [true, false]) {
     await send("Emulation.setScriptExecutionDisabled", { value: disabled });
     try {
+      if (disabled) {
+        // Root "/" defaults statically to English with canonical pointing to /en/.
+        await navigate("/");
+        assertLocale(await snapshot(), "en");
+      }
       for (const language of ["en", "zh"]) {
         await navigate(`/${language}/`);
         assertLocale(await snapshot(), language);
@@ -108,8 +123,21 @@ export async function checkSEO({ send, evaluate, origin }) {
   assertLocale(await snapshot(), "zh");
   assert.equal(await evaluate("document.getElementById('privacy').open"), true);
   await evaluate("localStorage.removeItem('bamboo-site-language')");
+  await send("Emulation.setUserAgentOverride", {
+    userAgent:
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36",
+    acceptLanguage: "zh-CN,zh",
+  });
+  await navigate("/?check=zh-browser-auto");
+  assertLocale(await snapshot(), "zh");
+  await send("Emulation.setUserAgentOverride", {
+    userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
+    platform: "MacIntel",
+  });
   return [
     "locale-html-without-javascript",
+    "root-default-english-canonical",
+    "zh-browser-root-autoswitch",
     "route-precedence",
     "locale-switch-and-reload",
     "legacy-query-links",
