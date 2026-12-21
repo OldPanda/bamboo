@@ -287,9 +287,17 @@ test("both locale routes serve translated content and reciprocal SEO without Jav
         : /文件结构，并用只读 DuckDB SQL 查询数据/,
     );
     assert(html.includes(language === "en" ? "Privacy Policy" : "隐私政策"));
-    assert(
-      html.includes(`data-route="docs" href="/${language}/docs/#int96"`),
+    assert.match(
+      html,
+      new RegExp(`data-route="docs"\\s+href="/${language}/docs/#int96"`),
       "FAQ INT96 link must target the active locale docs anchor",
+    );
+    assert.match(
+      html,
+      new RegExp(
+        `data-route="docs"\\s+href="/${language}/docs/#legacy-decimal"`,
+      ),
+      "FAQ DECIMAL link must target the active locale docs anchor",
     );
     const compareTable = html.match(
       /<table\b[^>]*class="compare-table"[\s\S]*?<\/table>/,
@@ -299,6 +307,10 @@ test("both locale routes serve translated content and reciprocal SEO without Jav
       [...compareTable.matchAll(/<th scope="row">/g)].length,
       5,
       "Comparison table must cover all five dimensions",
+    );
+    assert(
+      !/exact CSV|精确导出 CSV/.test(compareTable),
+      "Only JSON/JSONL promise exact export preservation",
     );
     assert(
       !/noindex|nofollow|SEO_HEAD|undefined|\/Users\/|\/home\//.test(html),
@@ -341,6 +353,9 @@ test("both locale routes serve translated content and reciprocal SEO without Jav
     const software = schema["@graph"].find(
       (item) => item["@type"] === "SoftwareApplication",
     );
+    const sourceCode = schema["@graph"].find(
+      (item) => item["@type"] === "SoftwareSourceCode",
+    );
     assert.equal(software.softwareVersion, expectedVersion);
     assert.equal(
       software.applicationSubCategory,
@@ -351,7 +366,10 @@ test("both locale routes serve translated content and reciprocal SEO without Jav
       "Windows 10/11 (x64)",
       "Linux (Ubuntu 22.04+ x64)",
     ]);
-    assert.equal(software.codeRepository, "https://github.com/OldPanda/bamboo");
+    assert(
+      !Object.hasOwn(software, "codeRepository"),
+      "codeRepository belongs on SoftwareSourceCode per Schema.org",
+    );
     assert.deepEqual(software.sameAs, ["https://github.com/OldPanda/bamboo"]);
     assert.deepEqual(software.offers, {
       "@type": "Offer",
@@ -365,6 +383,15 @@ test("both locale routes serve translated content and reciprocal SEO without Jav
       sameAs: ["https://x.com/OldPanda"],
     });
     assert.deepEqual(software.featureList, softwareFeatures[language]);
+    assert.deepEqual(sourceCode, {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://getbamboo.app/#source",
+      name: "Bamboo",
+      codeRepository: "https://github.com/OldPanda/bamboo",
+      license: "https://github.com/OldPanda/bamboo/blob/main/LICENSE",
+      author: software.author,
+      targetProduct: { "@id": "https://getbamboo.app/#software" },
+    });
     assert(
       !/aggregateRating|reviewCount|ratingValue|downloadUrl/.test(
         JSON.stringify(schema),
@@ -405,6 +432,9 @@ test("llms.txt is generated deterministically from verified sources with valid r
   assert(text.includes(catalog.tag));
   assert(text.includes(catalog.tag.slice(1)));
   assert(text.includes("https://github.com/OldPanda/bamboo"));
+  assert(text.includes("Unverified platforms:"));
+  assert(text.includes("Platforms without packages:"));
+  assert(!text.includes("Unsupported platforms:"));
   assert(
     !/aggregateRating|reviewCount|undefined|\/Users\/|\/home\//.test(text),
   );
@@ -568,6 +598,9 @@ test("documentation has static bilingual content, working routes and page-specif
     const software = schema["@graph"].find(
       (n) => n["@type"] === "SoftwareApplication",
     );
+    const sourceCode = schema["@graph"].find(
+      (n) => n["@type"] === "SoftwareSourceCode",
+    );
     assert.equal(webPage.url, canonical);
     assert.deepEqual(webPage.mainEntity, { "@id": `${canonical}#article` });
     assert.deepEqual(webPage.breadcrumb, { "@id": `${canonical}#breadcrumb` });
@@ -593,6 +626,14 @@ test("documentation has static bilingual content, working routes and page-specif
       },
     ]);
     assert.equal(software.softwareVersion, catalog.tag.slice(1));
+    assert(!Object.hasOwn(software, "codeRepository"));
+    assert.equal(
+      sourceCode.codeRepository,
+      "https://github.com/OldPanda/bamboo",
+    );
+    assert.deepEqual(sourceCode.targetProduct, {
+      "@id": "https://getbamboo.app/#software",
+    });
     for (const id of [
       "installation",
       "install-macos",
@@ -603,6 +644,7 @@ test("documentation has static bilingual content, working routes and page-specif
       "cloudflare-r2",
       "sql",
       "int96",
+      "legacy-decimal",
       "text-files",
       "analysis",
       "display",
@@ -638,6 +680,20 @@ test("documentation has static bilingual content, working routes and page-specif
         language === "en"
           ? "does not add a cloud precision switch"
           : "不提供云端高精度开关",
+      ),
+    );
+    assert(
+      html.includes(
+        language === "en"
+          ? "defaults an omitted scale to 0"
+          : "将省略的 scale 视为 0",
+      ),
+    );
+    assert(
+      html.includes(
+        language === "en"
+          ? "rejects precision above 38"
+          : "拒绝超过 38 位的精度",
       ),
     );
     const home = await readFile(join(f.site, language, "index.html"), "utf8");

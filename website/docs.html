@@ -36,6 +36,9 @@
       <a href="#int96" class="docs-toc-extra"
         ><span data-i18n="docsJumpINT96">INT96 时间精度</span></a
       >
+      <a href="#legacy-decimal" class="docs-toc-extra"
+        ><span data-i18n="docsJumpDecimal">旧版 DECIMAL 兼容</span></a
+      >
     </nav>
     <div class="docs-content">
       <section
@@ -427,6 +430,19 @@
             URL。精确查询的结果页可直接导出。单独使用
             int96_as=&#x27;timestamp_ns&#x27;
             不是全日期范围的替代方案，超出范围的日期可能变为 infinity。
+          </p>
+        </section>
+        <section
+          class="docs-int96"
+          id="legacy-decimal"
+          tabindex="-1"
+          aria-labelledby="legacy-decimal-title"
+        >
+          <h3 data-i18n="docsDecimalTitle" id="legacy-decimal-title">
+            旧版 DECIMAL：省略 scale 兼容
+          </h3>
+          <p data-i18n="docsDecimalBody">
+            默认将省略的 scale 视为 0，拒绝超过 38 位的精度。
           </p>
         </section>
         <div class="docs-further">

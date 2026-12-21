@@ -4,7 +4,7 @@ export const pageMetadata = {
   en: {
     title: "Bamboo — Open-Source Desktop Parquet Viewer & DuckDB SQL Workbench",
     description:
-      "Inspect schemas, profile columns, and run read-only DuckDB SQL across local Parquet, CSV/TSV, Amazon S3, and Cloudflare R2 files. Free desktop app for macOS (Apple Silicon), Windows x64, and Linux x64.",
+      "Inspect schemas, profile columns, and run read-only DuckDB SQL within a local Parquet/CSV/TSV folder workspace or an Amazon S3 / Cloudflare R2 Parquet workspace. Free desktop app for macOS (Apple Silicon), Windows x64, and Linux x64.",
     locale: "en_US",
     image: `${siteOrigin}/assets/bamboo-en-light-f277933fc4b586f1.png`,
     imageAlt:
@@ -13,7 +13,7 @@ export const pageMetadata = {
   zh: {
     title: "Bamboo — 开源桌面 Parquet 查看器与 DuckDB SQL 工作台",
     description:
-      "免建库查看本地、Amazon S3 与 Cloudflare R2 上的 Parquet 及本地 CSV/TSV 文件结构，用只读 DuckDB SQL 跨文件查询、统计透视与导出。支持 macOS（Apple 芯片）、Windows x64 和 Linux x64。",
+      "免建库查看本地 Parquet/CSV/TSV 及 Amazon S3、Cloudflare R2 上的 Parquet 结构，在单个工作区内用只读 DuckDB SQL 跨文件查询，查看列统计并导出结果与透视。支持 macOS（Apple 芯片）、Windows x64 和 Linux x64。",
     locale: "zh_CN",
     image: `${siteOrigin}/assets/bamboo-zh-light-2a213558990ae26a.png`,
     imageAlt: "Bamboo SQL 工作台：查询合成的 Parquet 订单数据",
@@ -237,8 +237,8 @@ export const translations = {
     en: "How is querying S3 or R2 in Bamboo different from web Parquet viewers or DuckDB CREATE SECRET?",
   },
   faqCloudDiffAnswer: {
-    zh: "主要有三点区别：第一，Bamboo 从本机直接发起签名 HTTPS 请求，无需在 S3 或 R2 存储桶配置浏览器 CORS；第二，访问凭据保存在系统凭据库（macOS 钥匙串、Windows 凭据管理器或 Linux Secret Service），不会出现在 SQL 文本或本地草稿中，DuckDB 仅通过本机短生命周期只读网关访问本次查询引用的对象；第三，通过带 ETag 校验的按需 HTTP Range 请求读取元数据与所需字节范围，不必先下载整包文件。",
-    en: "Three main differences: first, Bamboo sends signed HTTPS requests directly from your computer, so you do not need to configure browser CORS on your S3 or R2 bucket; second, credentials stay in your system vault (macOS Keychain, Windows Credential Manager, or Linux Secret Service) instead of SQL text or drafts, and DuckDB only sees short-lived loopback read-only gateway URLs scoped to the queried objects; third, Bamboo uses ETag-checked HTTP Range reads to fetch needed metadata and byte ranges on demand rather than downloading entire files first.",
+    zh: "主要区别在跨域要求与凭据隔离模型：相比网页版查看器，Bamboo 从本机直接发起签名 HTTPS 请求，无需为 S3 / R2 存储桶配置浏览器 CORS，也不依赖中转代理（网页端即使用预签名 URL 跨域直连仍需配置桶 CORS）。相比 DuckDB CLI / Python 中的 CREATE SECRET（可手写密钥或使用 credential_chain），两者底层都支持免 CORS 的按需 HTTP Range 读取，但 Bamboo 不读取本机环境变量或 AWS Profile，也不把密钥写入 SQL 或草稿；访问凭据保存在系统凭据库（macOS 钥匙串、Windows 凭据管理器或 Linux Secret Service），DuckDB 本身拿不到云端密钥，只通过本机短生命周期只读网关按带 ETag 校验的 Range 读取本次查询引用的对象。",
+    en: "The differences are mainly cross-origin requirements and credential isolation. Compared with browser-based viewers, Bamboo sends signed HTTPS requests directly from your computer, so you do not need S3/R2 bucket CORS rules or a relay proxy (browser fetches to presigned URLs across origins still require bucket CORS). Compared with DuckDB CREATE SECRET (which can use inline keys or credential_chain), both Bamboo and native DuckDB httpfs perform on-demand HTTP Range reads without CORS; however, Bamboo never reads ambient AWS profiles or places keys in SQL or drafts—credentials stay in your OS vault (macOS Keychain, Windows Credential Manager, or Linux Secret Service), and DuckDB never receives cloud keys, reading only scoped objects through a short-lived loopback read-only gateway with ETag-checked Range requests.",
   },
   faqCompatQuestion: {
     zh: "遇到旧版 Parquet 的 INT96 纳秒时间戳或 SAP 导出的省略 scale DECIMAL 报错能打开吗？",
@@ -249,12 +249,20 @@ export const translations = {
     en: "Yes. For legacy DECIMAL annotations that omit scale (such as SAP exports), Bamboo defaults omitted scale to 0 per the Parquet specification across local files, folder workspaces, S3, and R2, keeps supported values exact, and rejects precision above 38 instead of falling back to floating point. Legacy INT96 timestamps open by default as TIMESTAMP with microsecond precision; for an already-opened local file, you can preserve all 9 nanosecond digits and dates 0001–9999 with an explicit ",
   },
   faqCompatAnswer2: {
-    zh: "（仅限本地文件，不提供云端精度开关）。详见",
+    zh: "（仅限本地文件，不提供云端精度开关）。详见文档中的",
     en: " query (local files only; no cloud precision switch). See ",
   },
   faqCompatLink: {
-    zh: "文档中的 INT96 精度说明",
-    en: "the INT96 precision guide in Docs",
+    zh: "INT96 精度说明",
+    en: "the INT96 precision guide",
+  },
+  faqCompatAnd: {
+    zh: "与",
+    en: " and ",
+  },
+  faqCompatDecimalLink: {
+    zh: "旧版 DECIMAL 兼容说明",
+    en: "legacy DECIMAL compatibility notes in Docs",
   },
   compareKicker: {
     zh: "选型参考",
@@ -305,8 +313,8 @@ export const translations = {
     en: "Zero install for small-to-medium files; larger files are constrained by browser tab memory and WASM limits.",
   },
   compareRowScaleCli: {
-    zh: "原生引擎性能与扩展能力最强，可通过配置与脚本精细控制内存、溢出和批处理流水线。",
-    en: "Full native engine performance and scripting control over memory, spilling, and automated pipelines.",
+    zh: "原生引擎直接运行，可通过配置与脚本灵活控制内存、磁盘溢出、扩展和批处理流水线。",
+    en: "Runs the native engine directly with flexible script and configuration control over memory, spilling, extensions, and batch pipelines.",
   },
   compareRowScaleIde: {
     zh: "通常需先建连接或配置驱动，部分工具需先导入表或依赖 JVM 内存配置。",
@@ -321,12 +329,12 @@ export const translations = {
     en: "Built-in read-only S3 and R2 workspaces with direct signed HTTPS and HTTP Range reads; no bucket CORS needed.",
   },
   compareRowCloudWasm: {
-    zh: "访问私有 S3 / R2 通常需配置存储桶 CORS、预签名 URL 或代理服务。",
-    en: "Private S3 or R2 access typically requires bucket CORS rules, presigned URLs, or a proxy.",
+    zh: "浏览器直连私有 S3 / R2（含预签名 URL）仍需为存储桶配置 CORS；若不配 CORS，通常需要经由代理服务转发请求。",
+    en: "Direct browser access to private S3 or R2 (even with presigned URLs) still requires bucket CORS; avoiding CORS typically requires a backend proxy.",
   },
   compareRowCloudCli: {
-    zh: "无需 CORS，支持 S3 / R2 与 httpfs，但需自行配置密钥、Region、Endpoint 或脚本环境。",
-    en: "No CORS needed via httpfs, but requires managing credentials, endpoints, and query setup in CLI or code.",
+    zh: "同样无需 CORS，通过原生 httpfs 支持 S3 / R2 与按需 Range 读取，但需自行配置密钥、Region、Endpoint 或脚本环境。",
+    en: "Also needs no CORS and supports S3/R2 HTTP Range reads via native httpfs, though credentials, endpoints, and setup are managed in CLI or code.",
   },
   compareRowCloudIde: {
     zh: "多数面向传统关系库，对 S3 / R2 对象存储浏览和 Parquet 工作区支持依赖插件或额外配置。",
@@ -341,32 +349,32 @@ export const translations = {
     en: "Credentials stay in the OS vault (Keychain / Credential Manager / Secret Service), never in SQL; DuckDB only accesses a short-lived loopback read-only gateway.",
   },
   compareRowSecurityWasm: {
-    zh: "凭据或临时令牌需输入浏览器页面，生命周期与隔离性取决于浏览器会话及页面实现。",
-    en: "Keys or temporary tokens enter browser memory, with isolation depending on the page and browser session.",
+    zh: "直连模式下密钥或预签名 URL 需进入浏览器会话；若改由代理保管凭据，则引入额外服务端信任与数据中转边界。",
+    en: "Direct access puts keys or presigned URLs in the browser session; holding credentials in a proxy avoids that but adds a server trust and data-relay boundary.",
   },
   compareRowSecurityCli: {
-    zh: "支持环境变量、AWS Profile 或 SQL CREATE SECRET，灵活但需自行防范脚本、历史记录或日志泄露。",
-    en: "Flexible via env vars, AWS profiles, or CREATE SECRET, though avoiding leaks in scripts or shell history is up to you.",
+    zh: "支持环境变量、AWS Profile 或 DuckDB CREATE SECRET（含 credential_chain），灵活且可复用现有凭据链，但凭据直接提供给 DuckDB 进程，需自行控制权限范围与脚本/历史泄露风险。",
+    en: "Supports env vars, AWS profiles, and DuckDB CREATE SECRET (including credential_chain); flexible for existing credential chains, though credentials live in the DuckDB session and scoping/leak hygiene is up to you.",
   },
   compareRowSecurityIde: {
-    zh: "通常通过 IDE 凭据库管理数据库连接，但多数将完整凭据或读写权限直接交给底层驱动。",
-    en: "Typically stores connection secrets in the IDE keychain, though drivers often hold full connection credentials.",
+    zh: "通常通过 IDE 凭据库保存连接配置，凭据一般由对应数据库驱动或插件使用，只读限制取决于账号权限与工具配置。",
+    en: "Typically stores connection profiles in the IDE keychain; credentials are used by the underlying driver or plugin, and read-only enforcement depends on account permissions and tool settings.",
   },
   compareRowExplore: {
     zh: "开箱即用预览、列统计与透视导出",
     en: "Built-in preview, column stats & pivot export",
   },
   compareRowExploreBamboo: {
-    zh: "打开即看分页表格与 Schema，按需执行完整查询列统计与透视，支持精确导出 CSV/TSV/JSON/JSONL。",
-    en: "Immediate table preview and schema, on-demand full-query column stats and pivots, and exact CSV/TSV/JSON/JSONL export.",
+    zh: "打开即看分页表格与 Schema，按需查看完整查询列统计并构建透视，支持导出 CSV/TSV/JSON/JSONL（JSON/JSONL 精确保留值与 NULL）。",
+    en: "Immediate table preview and schema, on-demand full-query column stats and pivots, and CSV/TSV/JSON/JSONL export (JSON/JSONL preserve exact values and NULL).",
   },
   compareRowExploreWasm: {
     zh: "开箱即用的网页表格预览体验轻便，但全量统计与大结果导出受浏览器限制。",
     en: "Lightweight browser preview out of the box, though full-dataset profiling and large exports are browser-limited.",
   },
   compareRowExploreCli: {
-    zh: "需要手写 SQL 或借助 Notebook / 绘图库实现表格浏览、列分布统计与交互筛选。",
-    en: "Requires writing SQL or pairing with notebooks and libraries for interactive browsing, profiling, and filtering.",
+    zh: "以 SQL 与脚本为主，也可配合 duckdb -ui、Notebook 或生态库进行交互浏览与统计，但不自带面向只读工作区的桌面侧栏与透视导出流。",
+    en: "Centered on SQL and scripts—optionally paired with duckdb -ui, notebooks, or libraries—rather than a dedicated read-only desktop sidebar, profiling, and pivot export workflow.",
   },
   compareRowExploreIde: {
     zh: "具备成熟的 SQL 编辑器与结果网格，但针对 Parquet Schema、精确只读与轻量统计通常较重。",
@@ -690,13 +698,13 @@ export const docsMetadata = {
     ...pageMetadata.zh,
     title: "Bamboo 文档 — 安装、打开 Parquet 与 SQL 查询",
     description:
-      "Bamboo 的 macOS、Windows 和 Linux 安装指南，涵盖 Amazon S3 与 Cloudflare R2 直连、本地 Parquet 与 CSV/TSV 读取、DuckDB 跨文件只读 SQL、全量列统计透视导出，以及 INT96 时间戳与旧版 DECIMAL 兼容说明。",
+      "Bamboo 的 macOS、Windows 和 Linux 安装指南，涵盖 Amazon S3 与 Cloudflare R2 Parquet 直连、本地 Parquet 与 CSV/TSV 读取、同工作区 DuckDB 跨文件只读 SQL、全量列统计查看、查询与透视导出，以及 INT96 时间戳与旧版 DECIMAL 兼容说明。",
   },
   en: {
     ...pageMetadata.en,
     title: "Bamboo Docs — Install, open Parquet and query with SQL",
     description:
-      "Install Bamboo on macOS, Windows, or Linux. Connect directly to Amazon S3 and Cloudflare R2, open local Parquet and CSV/TSV, run cross-file DuckDB SQL, export full column statistics and pivots, and handle INT96 timestamps and legacy DECIMAL types.",
+      "Install Bamboo on macOS, Windows, or Linux. Connect directly to Amazon S3 and Cloudflare R2 Parquet, open local Parquet and CSV/TSV, run same-workspace DuckDB SQL, inspect full column statistics, export query results and pivots, and handle INT96 timestamps and legacy DECIMAL types.",
   },
 };
 
@@ -732,6 +740,10 @@ Object.assign(translations, {
   docsJumpINT96: {
     zh: "INT96 时间精度",
     en: "INT96 precision",
+  },
+  docsJumpDecimal: {
+    zh: "旧版 DECIMAL 兼容",
+    en: "Legacy DECIMAL",
   },
   docsStep1: {
     zh: "01 / 开始使用",
@@ -1044,6 +1056,14 @@ Object.assign(translations, {
   docsINT96Scope: {
     zh: "这一方法仅适用于已打开、获准读取的本地文件，不提供云端高精度开关，也不允许访问任意 URL。精确查询的结果页可直接导出。单独使用 int96_as='timestamp_ns' 不是全日期范围的替代方案，超出范围的日期可能变为 infinity。",
     en: "This recipe is for an already-opened, authorized local file. It does not add a cloud precision switch or allow arbitrary URLs. Export the explicit query’s result page to keep its precision. int96_as='timestamp_ns' is not a full-range alternative: out-of-range dates can become infinity.",
+  },
+  docsDecimalTitle: {
+    zh: "旧版 DECIMAL：省略 scale 兼容",
+    en: "Legacy DECIMAL: omitted scale compatibility",
+  },
+  docsDecimalBody: {
+    zh: "部分旧版 Parquet 文件（如常见 SAP 导出）的 DECIMAL 标注只指定了 precision 而省略了 scale。Bamboo 按 Parquet 规范将省略的 scale 视为 0，在本地文件、文件夹工作区、Amazon S3 和 Cloudflare R2 中均可直接精确读取；仍保留 precision/scale 与物理类型容量校验，拒绝超过 38 位的精度而不静默退化为浮点数。支持范围内的十进制数在引擎、IPC 与 JSON/JSONL 导出中保持精确字符串。",
+    en: "Some legacy Parquet files (such as SAP exports) declare DECIMAL with a precision while omitting scale. Following the Parquet specification, Bamboo defaults an omitted scale to 0 across local files, folder workspaces, Amazon S3, and Cloudflare R2, retains precision/scale and physical-type capacity validation, and rejects precision above 38 instead of silently falling back to floating point. Supported decimals remain exact strings through the engine, IPC, and JSON/JSONL export.",
   },
   docsDuckDB: {
     zh: "DuckDB SQL 参考 ↗",

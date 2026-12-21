@@ -22,6 +22,7 @@ export async function checkSEO({ send, evaluate, origin }) {
     const meta = (name) => document.querySelector('meta[property="' + name + '"],meta[name="' + name + '"]')?.content;
     const schema = JSON.parse(document.getElementById('structured-data').textContent);
     const software = schema['@graph'].find(item => item['@type'] === 'SoftwareApplication');
+    const sourceCode = schema['@graph'].find(item => item['@type'] === 'SoftwareSourceCode');
     return {
       lang: document.documentElement.lang,
       title: document.title,
@@ -31,8 +32,10 @@ export async function checkSEO({ send, evaluate, origin }) {
       image: meta('og:image'), twitterImage: meta('twitter:image'),
       schemaURL: schema['@graph'].find(item => item['@type'] === 'WebPage').url,
       softwareVersion: software?.softwareVersion || null,
+      softwareHasCodeRepo: Boolean(software && Object.hasOwn(software, 'codeRepository')),
+      sourceCodeRepo: sourceCode?.codeRepository || null,
       featureList: software?.featureList || [],
-      faqCompatHref: document.querySelector('.faq-list a[data-route="docs"]')?.getAttribute('href') || null,
+      faqCompatHrefs: [...document.querySelectorAll('.faq-list a[data-route="docs"]')].map(node => node.getAttribute('href')),
       compareRows: document.querySelectorAll('.compare-table tbody tr').length,
       translatedText: [...document.querySelectorAll('[data-i18n]')].map(node => node.textContent),
       alternates: [...document.querySelectorAll('head link[rel="alternate"][hreflang]')].map(node => new URL(node.href).pathname),
@@ -58,8 +61,13 @@ export async function checkSEO({ send, evaluate, origin }) {
     assert.equal(state.heading.trim().replace(/\s+/g, " "), heading);
     assert.equal(state.title, pageMetadata[language].title);
     assert.match(state.softwareVersion || "", /^\d+\.\d+\.\d+$/);
+    assert.equal(state.softwareHasCodeRepo, false);
+    assert.equal(state.sourceCodeRepo, "https://github.com/OldPanda/bamboo");
     assert.deepEqual(state.featureList, softwareFeatures[language]);
-    assert.equal(state.faqCompatHref, `/${language}/docs/#int96`);
+    assert.deepEqual(state.faqCompatHrefs, [
+      `/${language}/docs/#int96`,
+      `/${language}/docs/#legacy-decimal`,
+    ]);
     assert.equal(state.compareRows, 5);
     assert.deepEqual(state.alternates, ["/en/", "/zh/", "/"]);
     assert.equal(state.language, language);

@@ -24,6 +24,7 @@ export async function checkDocs({ send, evaluate, origin, screenshot }) {
     const article = schema['@graph'].find(n => n['@type'] === 'TechArticle');
     const breadcrumb = schema['@graph'].find(n => n['@type'] === 'BreadcrumbList');
     const webPage = schema['@graph'].find(n => n['@type'] === 'WebPage');
+    const sourceCode = schema['@graph'].find(n => n['@type'] === 'SoftwareSourceCode');
     return {
       lang: document.documentElement.lang,
       heading: document.querySelector('h1').textContent,
@@ -34,6 +35,8 @@ export async function checkDocs({ send, evaluate, origin, screenshot }) {
       mainEntityId: webPage.mainEntity?.['@id'] || null,
       articleId: article?.['@id'] || null,
       articleLang: article?.inLanguage || null,
+      sourceCodeRepo: sourceCode?.codeRepository || null,
+      hasLegacyDecimal: Boolean(document.getElementById('legacy-decimal')),
       breadcrumbs: breadcrumb?.itemListElement?.map(item => [item.position, item.name, item.item]) || [],
       copy: [...document.querySelectorAll('[data-i18n]')].map(n => n.textContent),
       missingAnchors: [...document.querySelectorAll('a[href^="#"]')].filter(n => !ids.includes(n.hash.slice(1))).map(n => n.hash),
@@ -76,6 +79,8 @@ export async function checkDocs({ send, evaluate, origin, screenshot }) {
     assert.equal(state.mainEntityId, `${canonical}#article`);
     assert.equal(state.articleId, `${canonical}#article`);
     assert.equal(state.articleLang, language === "en" ? "en" : "zh-CN");
+    assert.equal(state.sourceCodeRepo, "https://github.com/OldPanda/bamboo");
+    assert.equal(state.hasLegacyDecimal, true);
     assert.deepEqual(state.breadcrumbs, [
       [1, "Bamboo", `https://getbamboo.app/${language}/`],
       [2, language === "en" ? "Docs" : "文档", canonical],

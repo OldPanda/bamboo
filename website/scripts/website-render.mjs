@@ -124,11 +124,19 @@ export function renderPage(template, language, _path, catalog = null) {
       priceCurrency: "USD",
     },
     license: "https://github.com/OldPanda/bamboo/blob/main/LICENSE",
-    codeRepository: "https://github.com/OldPanda/bamboo",
     sameAs: ["https://github.com/OldPanda/bamboo"],
     author,
     featureList: softwareFeatures[language],
     ...(version ? { softwareVersion: version } : {}),
+  };
+  const sourceCode = {
+    "@type": "SoftwareSourceCode",
+    "@id": `${siteOrigin}/#source`,
+    name: "Bamboo",
+    codeRepository: "https://github.com/OldPanda/bamboo",
+    license: "https://github.com/OldPanda/bamboo/blob/main/LICENSE",
+    author,
+    targetProduct: { "@id": `${siteOrigin}/#software` },
   };
   const graph = {
     "@context": "https://schema.org",
@@ -143,6 +151,7 @@ export function renderPage(template, language, _path, catalog = null) {
       webPage,
       ...docsEntities,
       software,
+      sourceCode,
     ],
   };
   const tags = [
@@ -302,8 +311,9 @@ export function llmsTxt(catalog) {
     "",
     "## Supported and Unsupported Boundaries",
     "",
-    "- Supported platforms: macOS 12+ (Apple Silicon), Windows 10/11 (x64, requires WebView2 Runtime), Linux x64 (validated on Ubuntu 22.04 with GTK 3, WebKitGTK 4.1, and libsecret).",
-    "- Unsupported platforms: Intel Macs, Windows ARM64/32-bit, Linux ARM64, and unvalidated Linux distributions.",
+    "- Supported platforms: macOS 12+ (Apple Silicon), Windows 10/11 (x64, requires WebView2 Runtime), Linux x64 (validated on Ubuntu 22.04; Debian-compatible desktops need GTK 3, WebKitGTK 4.1, and libsecret).",
+    "- Unverified platforms: Other Linux x64 distributions have not been validated.",
+    "- Platforms without packages: Intel Macs, Windows ARM64/32-bit, and Linux ARM64.",
     "- Supported input formats: Local Parquet, UTF-8 CSV, and UTF-8 TSV; Amazon S3 and Cloudflare R2 Parquet only. Excel and JSON input are not supported.",
     "- Export formats: CSV, TSV, JSON, and JSONL (current page, complete query result, or pivot snapshot). Existing files are never overwritten.",
     "- Parquet compatibility: Legacy DECIMAL annotations with omitted scale default to scale 0 (precision above 38 is rejected rather than approximated). Legacy INT96 timestamps open as TIMESTAMP with microsecond precision by default; local files support explicit `read_parquet(..., int96_as='struct')` for full 9-digit nanosecond precision.",
