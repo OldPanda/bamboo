@@ -305,46 +305,54 @@ test("both locale routes serve translated content and reciprocal SEO without Jav
     assert(compareTable, `Missing comparison table: ${file}`);
     assert(html.includes('<symbol id="i-check"'));
     assert(html.includes('<symbol id="i-cross"'));
+    const compareBody = compareTable.match(/<tbody>([\s\S]*?)<\/tbody>/)?.[1];
+    assert(compareBody, "Comparison table must have a tbody");
+    const yesLabel = language === "en" ? "Supported" : "支持";
+    const noLabel = language === "en" ? "Not supported" : "不支持";
+    const expectedMatrix = ["1100", "1011", "1010", "1000", "1000"];
+    const rows = [...compareBody.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map(
+      (match) => match[1],
+    );
     assert.equal(
-      [...compareTable.matchAll(/<th scope="row">/g)].length,
+      rows.length,
       5,
       "Comparison table must cover all five capability rows",
     );
-    assert.equal(
-      [...compareTable.matchAll(/<use href="#i-check"/g)].length,
-      9,
-      "Comparison matrix must render nine linear check icons",
-    );
-    assert.equal(
-      [...compareTable.matchAll(/<use href="#i-cross"/g)].length,
-      11,
-      "Comparison matrix must render eleven linear cross icons",
-    );
-    const yesLabel = language === "en" ? "Supported" : "支持";
-    const noLabel = language === "en" ? "Not supported" : "不支持";
-    assert.equal(
-      [
-        ...compareTable.matchAll(
-          new RegExp(
-            `<span class="sr-only" data-i18n="compareYes">${yesLabel}</span>`,
-            "g",
-          ),
-        ),
-      ].length,
-      9,
-      "Comparison matrix must provide localized sr-only text for supported cells",
-    );
-    assert.equal(
-      [
-        ...compareTable.matchAll(
-          new RegExp(
-            `<span class="sr-only" data-i18n="compareNo">${noLabel}</span>`,
-            "g",
-          ),
-        ),
-      ].length,
-      11,
-      "Comparison matrix must provide localized sr-only text for unsupported cells",
+    const actualMatrix = rows.map((row, rowIndex) => {
+      assert.equal(
+        [...row.matchAll(/<th scope="row">/g)].length,
+        1,
+        `Row ${rowIndex + 1} must have one row header`,
+      );
+      const cells = [...row.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)].map(
+        (match) => match[1],
+      );
+      assert.equal(cells.length, 4, `Row ${rowIndex + 1} must have four cells`);
+      return cells
+        .map((cell) => {
+          const icon = cell.match(/<use href="#(i-check|i-cross)"/)?.[1];
+          const sr = cell.match(
+            /<span class="sr-only" data-i18n="(compareYes|compareNo)">([^<]+)<\/span>/,
+          );
+          assert(
+            icon && sr,
+            `Missing icon or sr-only label in row ${rowIndex + 1}`,
+          );
+          if (icon === "i-check") {
+            assert.equal(sr[1], "compareYes");
+            assert.equal(sr[2], yesLabel);
+            return "1";
+          }
+          assert.equal(sr[1], "compareNo");
+          assert.equal(sr[2], noLabel);
+          return "0";
+        })
+        .join("");
+    });
+    assert.deepEqual(
+      actualMatrix,
+      expectedMatrix,
+      "Comparison matrix rows must match 1100/1011/1010/1000/1000",
     );
     assert(
       !/[\u2705\u274c]/.test(html),
@@ -356,7 +364,7 @@ test("both locale routes serve translated content and reciprocal SEO without Jav
     );
     assert(
       html.includes('class="compare-note"'),
-      "Comparison section must include the default-workflow scope note",
+      "Comparison section must include the typical-setup scope note",
     );
     assert(
       !/noindex|nofollow|SEO_HEAD|undefined|\/Users\/|\/home\//.test(html),

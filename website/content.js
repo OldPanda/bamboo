@@ -314,7 +314,7 @@ export const translations = {
   },
   compareRowScale: {
     zh: "不受浏览器内存限制，原生按需读 GB 级文件",
-    en: "Native GB-scale local reads without browser memory limits",
+    en: "Native on-demand GB-scale local reads without browser memory limits",
   },
   compareRowCloud: {
     zh: "原生私有 S3 / R2 Parquet 直连（免配存储桶 CORS）",
@@ -329,8 +329,8 @@ export const translations = {
     en: "Built-in full-query column stats, pivot snapshots & streaming full-result export",
   },
   compareNote: {
-    zh: "按默认开箱体验对比：✓ 表示整项能力在默认工作流中直接满足；✕ 不代表无法借助额外插件、扩展或脚本实现（例如 DuckDB 官方 httpfs 可按需自动加载，数据库 IDE 的本地大文件与云存储能力取决于所用驱动与插件）。",
-    en: "Compares typical out-of-the-box workflows: check marks mean the full capability works in the default setup; cross marks do not mean it is impossible with extra plugins, extensions, or scripts (for example, DuckDB's official httpfs auto-loads on demand, and IDE local/cloud capabilities depend on installed drivers and plugins).",
+    zh: "按典型配置比较，✓ 表示该配置下直接满足整项能力，✕ 表示不直接提供。其中通用数据库 IDE 按已配置本地 Parquet 读取驱动、未安装额外云存储插件的桌面环境计；DuckDB CLI / Python 包含按需自动加载的官方 httpfs。",
+    en: "Compares typical setups: check marks mean the full capability is directly available in that setup, and cross marks mean it is not. General database IDEs reflect a desktop setup with a local Parquet driver configured and no extra cloud-storage plugin; DuckDB CLI / Python includes official httpfs auto-loaded on demand.",
   },
   faqUpdateQuestion: {
     zh: "如何更新 Bamboo？",
