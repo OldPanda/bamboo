@@ -396,6 +396,37 @@ try {
         );
         assert.match(locale.heading, /Open-source desktop\s+Parquet viewer/);
       } else assert.match(locale.heading, /开源桌面\s+Parquet 查看器/);
+      const compare = await evaluate(`(() => {
+        const table = document.querySelector('.compare-table');
+        const yes = [...table.querySelectorAll('.sr-only[data-i18n="compareYes"]')].map(node => node.textContent);
+        const no = [...table.querySelectorAll('.sr-only[data-i18n="compareNo"]')].map(node => node.textContent);
+        const badge = table.querySelector('.compare-col-bamboo .compare-mark-yes').getBoundingClientRect();
+        const cross = table.querySelector('.compare-mark-no svg').getBoundingClientRect();
+        return {
+          rows: table.querySelectorAll('tbody tr').length,
+          checks: table.querySelectorAll('use[href="#i-check"]').length,
+          crosses: table.querySelectorAll('use[href="#i-cross"]').length,
+          yes,
+          no,
+          emoji: /[\\u2705\\u274c]/.test(table.textContent),
+          badgeSize: [Math.round(badge.width), Math.round(badge.height)],
+          crossSize: [Math.round(cross.width), Math.round(cross.height)],
+        };
+      })()`);
+      assert.equal(compare.rows, 5);
+      assert.equal(compare.checks, 9);
+      assert.equal(compare.crosses, 11);
+      assert.equal(compare.emoji, false);
+      assert.deepEqual(compare.badgeSize, [22, 22]);
+      assert.deepEqual(compare.crossSize, [13, 13]);
+      assert.deepEqual(
+        compare.yes,
+        Array(9).fill(language === "en" ? "Supported" : "支持"),
+      );
+      assert.deepEqual(
+        compare.no,
+        Array(11).fill(language === "en" ? "Not supported" : "不支持"),
+      );
     }
     const layout = await evaluate(`(() => {
       const ids = [...document.querySelectorAll('[id]')].map(item => item.id);

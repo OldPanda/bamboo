@@ -269,23 +269,23 @@ export const translations = {
     en: "HOW IT COMPARES",
   },
   compareHeading: {
-    zh: "适用场景与方案对比",
-    en: "When to use Bamboo",
+    zh: "为什么选择 Bamboo",
+    en: "How Bamboo compares",
   },
   compareLead: {
-    zh: "不同工具各有侧重：如果你需要脚本批处理或写入数据，CLI 和 Python 更合适；如果只想临时看一个小文件，网页版免安装更快捷。Bamboo 专注于本地与私有云端 Parquet 的只读探索。",
-    en: "Different tools fit different workflows: CLI and Python excel at batch scripts and writes, while browser tools need no install for quick peeks. Bamboo focuses on read-only desktop exploration of local and private cloud Parquet.",
+    zh: "专为本地与私有云端 Parquet 的只读桌面探索而建——免建库、凭据隔离、开箱即用。",
+    en: "Built for read-only desktop exploration of local and private cloud Parquet—zero database setup, isolated credentials, ready out of the box.",
   },
   compareTableAria: {
-    zh: "Bamboo 与其他 Parquet 查看及查询工具的适用场景对比",
-    en: "Comparison of Bamboo and alternative Parquet viewing and querying tools",
+    zh: "Bamboo 与其他 Parquet 查看及查询工具的能力对比",
+    en: "Capability comparison of Bamboo and alternative Parquet tools",
   },
   compareColDim: {
-    zh: "对比维度",
-    en: "Dimension",
+    zh: "能力维度",
+    en: "Capability",
   },
   compareColBamboo: {
-    zh: "Bamboo（原生桌面工作台）",
+    zh: "Bamboo（原生桌面）",
     en: "Bamboo (Native desktop)",
   },
   compareColWasm: {
@@ -300,105 +300,37 @@ export const translations = {
     zh: "通用数据库 IDE",
     en: "General database IDE",
   },
+  compareYes: {
+    zh: "支持",
+    en: "Supported",
+  },
+  compareNo: {
+    zh: "不支持",
+    en: "Not supported",
+  },
+  compareRowPreview: {
+    zh: "免建库免驱动，拖入即看图形表格与结构",
+    en: "Drag-and-drop visual table & schema preview with zero DB or driver setup",
+  },
   compareRowScale: {
-    zh: "本地 GB 级文件与内存预算",
-    en: "Local GB-scale files & memory budget",
-  },
-  compareRowScaleBamboo: {
-    zh: "原生引擎按需读取 Parquet，支持在界面设置内存、临时磁盘溢出与超时预算，可随时取消查询。",
-    en: "Native engine reads Parquet on demand with configurable memory, temp-disk spill, and timeout budgets plus query cancellation.",
-  },
-  compareRowScaleWasm: {
-    zh: "免安装即开即用，适合中小文件；大文件受浏览器标签页内存与 WASM 沙箱上限约束。",
-    en: "Zero install for small-to-medium files; larger files are constrained by browser tab memory and WASM limits.",
-  },
-  compareRowScaleCli: {
-    zh: "原生引擎直接运行，可通过配置与脚本灵活控制内存、磁盘溢出、扩展和批处理流水线。",
-    en: "Runs the native engine directly with flexible script and configuration control over memory, spilling, extensions, and batch pipelines.",
-  },
-  compareRowScaleIde: {
-    zh: "通常需先建连接或配置驱动，部分工具需先导入表或依赖 JVM 内存配置。",
-    en: "Often requires driver setup or creating a database connection first, and may rely on JVM memory tuning.",
+    zh: "不受浏览器内存限制，原生按需读 GB 级文件",
+    en: "Native GB-scale local reads without browser memory limits",
   },
   compareRowCloud: {
-    zh: "直连私有 S3 / R2（免配桶 CORS）",
-    en: "Direct private S3 / R2 (no bucket CORS)",
-  },
-  compareRowCloudBamboo: {
-    zh: "内置 S3 与 R2 只读工作区，从本机直连签名 HTTPS，无需为存储桶配置浏览器 CORS，按需 Range 读取。",
-    en: "Built-in read-only S3 and R2 workspaces with direct signed HTTPS and HTTP Range reads; no bucket CORS needed.",
-  },
-  compareRowCloudWasm: {
-    zh: "浏览器直连私有 S3 / R2（含预签名 URL）仍需为存储桶配置 CORS；若不配 CORS，通常需要经由代理服务转发请求。",
-    en: "Direct browser access to private S3 or R2 (even with presigned URLs) still requires bucket CORS; avoiding CORS typically requires a backend proxy.",
-  },
-  compareRowCloudCli: {
-    zh: "同样无需 CORS，通过原生 httpfs 支持 S3 / R2 与按需 Range 读取，但需自行配置密钥、Region、Endpoint 或脚本环境。",
-    en: "Also needs no CORS and supports S3/R2 HTTP Range reads via native httpfs, though credentials, endpoints, and setup are managed in CLI or code.",
-  },
-  compareRowCloudIde: {
-    zh: "多数面向传统关系库，对 S3 / R2 对象存储浏览和 Parquet 工作区支持依赖插件或额外配置。",
-    en: "Primarily built for relational databases; S3/R2 browsing and Parquet workflows often need plugins or extra setup.",
+    zh: "原生私有 S3 / R2 Parquet 直连（免配存储桶 CORS）",
+    en: "Direct private S3 / R2 Parquet reads without bucket CORS",
   },
   compareRowSecurity: {
-    zh: "云端凭据安全模型",
-    en: "Cloud credential security model",
-  },
-  compareRowSecurityBamboo: {
-    zh: "凭据保存在系统凭据库（钥匙串 / 凭据管理器 / Secret Service），不入 SQL 或草稿；DuckDB 仅经本机短生命周期只读网关读取。",
-    en: "Credentials stay in the OS vault (Keychain / Credential Manager / Secret Service), never in SQL; DuckDB only accesses a short-lived loopback read-only gateway.",
-  },
-  compareRowSecurityWasm: {
-    zh: "直连模式下密钥或预签名 URL 需进入浏览器会话；若改由代理保管凭据，则引入额外服务端信任与数据中转边界。",
-    en: "Direct access puts keys or presigned URLs in the browser session; holding credentials in a proxy avoids that but adds a server trust and data-relay boundary.",
-  },
-  compareRowSecurityCli: {
-    zh: "支持环境变量、AWS Profile 或 DuckDB CREATE SECRET（含 credential_chain），灵活且可复用现有凭据链，但凭据直接提供给 DuckDB 进程，需自行控制权限范围与脚本/历史泄露风险。",
-    en: "Supports env vars, AWS profiles, and DuckDB CREATE SECRET (including credential_chain); flexible for existing credential chains, though credentials live in the DuckDB session and scoping/leak hygiene is up to you.",
-  },
-  compareRowSecurityIde: {
-    zh: "通常通过 IDE 凭据库保存连接配置，凭据一般由对应数据库驱动或插件使用，只读限制取决于账号权限与工具配置。",
-    en: "Typically stores connection profiles in the IDE keychain; credentials are used by the underlying driver or plugin, and read-only enforcement depends on account permissions and tool settings.",
+    zh: "系统凭据库存密钥，且与 SQL / 查询引擎隔离",
+    en: "OS-vault credentials isolated from SQL & query engine",
   },
   compareRowExplore: {
-    zh: "开箱即用预览、列统计与透视导出",
-    en: "Built-in preview, column stats & pivot export",
+    zh: "内置全量列统计、透视快照与完整结果流式导出",
+    en: "Built-in full-query column stats, pivot snapshots & streaming full-result export",
   },
-  compareRowExploreBamboo: {
-    zh: "打开即看分页表格与 Schema，按需查看完整查询列统计并构建透视，支持导出 CSV/TSV/JSON/JSONL（JSON/JSONL 精确保留值与 NULL）。",
-    en: "Immediate table preview and schema, on-demand full-query column stats and pivots, and CSV/TSV/JSON/JSONL export (JSON/JSONL preserve exact values and NULL).",
-  },
-  compareRowExploreWasm: {
-    zh: "开箱即用的网页表格预览体验轻便，但全量统计与大结果导出受浏览器限制。",
-    en: "Lightweight browser preview out of the box, though full-dataset profiling and large exports are browser-limited.",
-  },
-  compareRowExploreCli: {
-    zh: "以 SQL 与脚本为主，也可配合 duckdb -ui、Notebook 或生态库进行交互浏览与统计，但不自带面向只读工作区的桌面侧栏与透视导出流。",
-    en: "Centered on SQL and scripts—optionally paired with duckdb -ui, notebooks, or libraries—rather than a dedicated read-only desktop sidebar, profiling, and pivot export workflow.",
-  },
-  compareRowExploreIde: {
-    zh: "具备成熟的 SQL 编辑器与结果网格，但针对 Parquet Schema、精确只读与轻量统计通常较重。",
-    en: "Mature SQL editors and result grids, though heavier for quick Parquet inspection and dedicated read-only analysis.",
-  },
-  compareRowFit: {
-    zh: "适用场景",
-    en: "Best fit",
-  },
-  compareRowFitBamboo: {
-    zh: "日常交互式排查本地与 S3/R2 上的 Parquet（及本地 CSV/TSV），强调只读安全、精确值与零建库。",
-    en: "Day-to-day interactive read-only inspection of local and S3/R2 Parquet (plus local CSV/TSV) with exact values and no setup.",
-  },
-  compareRowFitWasm: {
-    zh: "无法安装软件的受限环境，或快速查看公开/小型 Parquet 文件。",
-    en: "Zero-install environments or quick peeks at small or public Parquet files.",
-  },
-  compareRowFitCli: {
-    zh: "自动化 ETL、定时批处理、数据转换写入 Parquet，以及大规模编程分析。",
-    en: "Automated ETL, batch pipelines, writing or transforming Parquet files, and programmatic analysis.",
-  },
-  compareRowFitIde: {
-    zh: "同时管理多类在线关系型数据库（PostgreSQL、MySQL 等）、表结构变更与日常运维。",
-    en: "Managing live relational databases (PostgreSQL, MySQL, etc.), schema migrations, and read-write operations.",
+  compareNote: {
+    zh: "按默认开箱体验对比：✓ 表示整项能力在默认工作流中直接满足；✕ 不代表无法借助额外插件、扩展或脚本实现（例如 DuckDB 官方 httpfs 可按需自动加载，数据库 IDE 的本地大文件与云存储能力取决于所用驱动与插件）。",
+    en: "Compares typical out-of-the-box workflows: check marks mean the full capability works in the default setup; cross marks do not mean it is impossible with extra plugins, extensions, or scripts (for example, DuckDB's official httpfs auto-loads on demand, and IDE local/cloud capabilities depend on installed drivers and plugins).",
   },
   faqUpdateQuestion: {
     zh: "如何更新 Bamboo？",

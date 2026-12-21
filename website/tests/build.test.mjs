@@ -303,14 +303,60 @@ test("both locale routes serve translated content and reciprocal SEO without Jav
       /<table\b[^>]*class="compare-table"[\s\S]*?<\/table>/,
     )?.[0];
     assert(compareTable, `Missing comparison table: ${file}`);
+    assert(html.includes('<symbol id="i-check"'));
+    assert(html.includes('<symbol id="i-cross"'));
     assert.equal(
       [...compareTable.matchAll(/<th scope="row">/g)].length,
       5,
-      "Comparison table must cover all five dimensions",
+      "Comparison table must cover all five capability rows",
+    );
+    assert.equal(
+      [...compareTable.matchAll(/<use href="#i-check"/g)].length,
+      9,
+      "Comparison matrix must render nine linear check icons",
+    );
+    assert.equal(
+      [...compareTable.matchAll(/<use href="#i-cross"/g)].length,
+      11,
+      "Comparison matrix must render eleven linear cross icons",
+    );
+    const yesLabel = language === "en" ? "Supported" : "支持";
+    const noLabel = language === "en" ? "Not supported" : "不支持";
+    assert.equal(
+      [
+        ...compareTable.matchAll(
+          new RegExp(
+            `<span class="sr-only" data-i18n="compareYes">${yesLabel}</span>`,
+            "g",
+          ),
+        ),
+      ].length,
+      9,
+      "Comparison matrix must provide localized sr-only text for supported cells",
+    );
+    assert.equal(
+      [
+        ...compareTable.matchAll(
+          new RegExp(
+            `<span class="sr-only" data-i18n="compareNo">${noLabel}</span>`,
+            "g",
+          ),
+        ),
+      ].length,
+      11,
+      "Comparison matrix must provide localized sr-only text for unsupported cells",
     );
     assert(
-      !/exact CSV|精确导出 CSV/.test(compareTable),
-      "Only JSON/JSONL promise exact export preservation",
+      !/[\u2705\u274c]/.test(html),
+      "Rendered HTML must not use native check/cross emojis",
+    );
+    assert(
+      !/1-click|一键/.test(compareTable),
+      "Comparison table must not overclaim 1-click stats/export workflows",
+    );
+    assert(
+      html.includes('class="compare-note"'),
+      "Comparison section must include the default-workflow scope note",
     );
     assert(
       !/noindex|nofollow|SEO_HEAD|undefined|\/Users\/|\/home\//.test(html),

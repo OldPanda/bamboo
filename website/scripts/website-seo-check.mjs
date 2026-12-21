@@ -37,6 +37,11 @@ export async function checkSEO({ send, evaluate, origin }) {
       featureList: software?.featureList || [],
       faqCompatHrefs: [...document.querySelectorAll('.faq-list a[data-route="docs"]')].map(node => node.getAttribute('href')),
       compareRows: document.querySelectorAll('.compare-table tbody tr').length,
+      compareChecks: document.querySelectorAll('.compare-table use[href="#i-check"]').length,
+      compareCrosses: document.querySelectorAll('.compare-table use[href="#i-cross"]').length,
+      compareSrYes: [...document.querySelectorAll('.compare-table .sr-only[data-i18n="compareYes"]')].map(node => node.textContent),
+      compareSrNo: [...document.querySelectorAll('.compare-table .sr-only[data-i18n="compareNo"]')].map(node => node.textContent),
+      compareEmoji: /[\u2705\u274c]/.test(document.querySelector('.compare-table')?.textContent || ''),
       translatedText: [...document.querySelectorAll('[data-i18n]')].map(node => node.textContent),
       alternates: [...document.querySelectorAll('head link[rel="alternate"][hreflang]')].map(node => new URL(node.href).pathname),
       language: document.getElementById('language-select').value,
@@ -69,6 +74,17 @@ export async function checkSEO({ send, evaluate, origin }) {
       `/${language}/docs/#legacy-decimal`,
     ]);
     assert.equal(state.compareRows, 5);
+    assert.equal(state.compareChecks, 9);
+    assert.equal(state.compareCrosses, 11);
+    assert.equal(state.compareEmoji, false);
+    assert.deepEqual(
+      state.compareSrYes,
+      Array(9).fill(language === "en" ? "Supported" : "支持"),
+    );
+    assert.deepEqual(
+      state.compareSrNo,
+      Array(11).fill(language === "en" ? "Not supported" : "不支持"),
+    );
     assert.deepEqual(state.alternates, ["/en/", "/zh/", "/"]);
     assert.equal(state.language, language);
     assert.deepEqual(state.languageOptions, ["en", "zh"]);
