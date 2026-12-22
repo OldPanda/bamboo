@@ -1,0 +1,249 @@
+<main id="main" class="docs-page">
+  <div class="shell docs-intro">
+    <nav
+      class="docs-breadcrumb"
+      aria-label="面包屑导航"
+      data-i18n-aria-label="docsBreadcrumbAria"
+    >
+      <ol>
+        <li><a data-route="home" href="/zh/">Bamboo</a></li>
+        <li>
+          <a data-route="docs" href="/zh/docs/"
+            ><span data-i18n="docsNav">文档</span></a
+          >
+        </li>
+        <li>
+          <span aria-current="page" data-i18n="topicCloudNav"
+            >Amazon S3 与 Cloudflare R2</span
+          >
+        </li>
+      </ol>
+    </nav>
+    <p data-i18n="cloudEyebrow" class="eyebrow">文档 / 云端工作区</p>
+    <h1 data-i18n="cloudTitle">
+      连接 Amazon S3 与 Cloudflare R2 只读 Parquet 工作区
+    </h1>
+    <p data-i18n="cloudLede" class="docs-lede">
+      在桌面端直接按需读取私有 Amazon S3 与 Cloudflare R2 存储桶中的 Parquet
+      文件，无需配置浏览器 CORS，也不把云端密钥交给 DuckDB。
+    </p>
+  </div>
+  <div class="shell docs-layout">
+    <nav
+      class="docs-toc"
+      aria-label="文档目录"
+      data-i18n-aria-label="docsContents"
+    >
+      <p data-i18n="docsContents" class="docs-toc-title">文档目录</p>
+      <ol>
+        <li>
+          <a href="#scope"
+            ><span aria-hidden="true">01</span
+            ><span data-i18n="cloudTocScope">只读与格式边界</span></a
+          >
+        </li>
+        <li>
+          <a href="#amazon-s3"
+            ><span aria-hidden="true">02</span
+            ><span data-i18n="cloudTocS3">Amazon S3 与 IAM 策略</span></a
+          >
+        </li>
+        <li>
+          <a href="#cloudflare-r2"
+            ><span aria-hidden="true">03</span
+            ><span data-i18n="cloudTocR2">Cloudflare R2 与司法辖区</span></a
+          >
+        </li>
+        <li>
+          <a href="#no-cors"
+            ><span aria-hidden="true">04</span
+            ><span data-i18n="cloudTocCors">为什么无需配置 CORS</span></a
+          >
+        </li>
+        <li>
+          <a href="#security-and-cache"
+            ><span aria-hidden="true">05</span
+            ><span data-i18n="cloudTocSecurity">凭据隔离、网关与缓存</span></a
+          >
+        </li>
+      </ol>
+      <div class="docs-toc-group">
+        <p data-i18n="docsAllGuides" class="docs-toc-title">所有专题</p>
+        <a data-route="docs" href="/zh/docs/" class="docs-toc-topic"
+          ><span data-i18n="docsOverviewLink">文档总览（快速开始）</span></a
+        >
+        <a
+          data-route="docs/install"
+          href="/zh/docs/install/"
+          class="docs-toc-topic"
+          ><span data-i18n="topicInstallNav">三平台安装与校验</span></a
+        >
+        <a
+          data-route="docs/cloud-s3-r2"
+          href="/zh/docs/cloud-s3-r2/"
+          class="docs-toc-topic"
+          aria-current="page"
+          ><span data-i18n="topicCloudNav">Amazon S3 与 Cloudflare R2</span></a
+        >
+        <a
+          data-route="docs/sql-analysis"
+          href="/zh/docs/sql-analysis/"
+          class="docs-toc-topic"
+          ><span data-i18n="topicSqlNav">工作区 SQL、分析与导出</span></a
+        >
+        <a
+          data-route="docs/parquet-compatibility"
+          href="/zh/docs/parquet-compatibility/"
+          class="docs-toc-topic"
+          ><span data-i18n="topicCompatNav">Parquet 兼容性与精确数值</span></a
+        >
+      </div>
+    </nav>
+    <div class="docs-content">
+      <section id="scope" tabindex="-1" aria-labelledby="scope-title">
+        <h2 data-i18n="cloudScopeHeading" id="scope-title">
+          只读能力与格式边界
+        </h2>
+        <p data-i18n="cloudScopeBody1">
+          云端工作区目前仅支持 Parquet 文件，并且严格为只读。
+        </p>
+        <p data-i18n="cloudScopeBody2">
+          最多保存 32 个云连接，单条 SQL 限定在同一工作区且最多引用 32 个文件。
+        </p>
+      </section>
+      <section id="amazon-s3" tabindex="-1" aria-labelledby="s3-title">
+        <h2 data-i18n="cloudS3Heading" id="s3-title">
+          Amazon S3 配置与最小权限只读 IAM Policy
+        </h2>
+        <p data-i18n="cloudS3Intro">
+          填写 AWS Region、Bucket、可选 Prefix 与访问密钥。
+        </p>
+        <p data-i18n="cloudS3PolicyLead">
+          建议使用限定到目标存储桶与前缀的最小权限只读 IAM 策略：
+        </p>
+        <pre
+          tabindex="0"
+          aria-label="Amazon S3 read-only IAM Policy JSON"
+          data-code-example="s3-iam-policy"
+        ><code>{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::example-analytics-bucket",
+      "Condition": { "StringLike": { "s3:prefix": ["data/*"] } }
+    },
+    {
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::example-analytics-bucket/data/*"
+    }
+  ]
+}</code></pre>
+        <p data-i18n="cloudS3Protocol" class="docs-note">
+          支持通用存储桶与区域 SigV4 签名，拒绝任意自定义 Endpoint 与重定向。
+        </p>
+        <p>
+          <a
+            href="https://docs.aws.amazon.com/AmazonS3/latest/developerguide/sig-v4-authenticating-requests.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><span data-i18n="cloudS3DocsLink"
+              >AWS S3 SigV4 与权限参考 ↗</span
+            ></a
+          >
+        </p>
+      </section>
+      <section id="cloudflare-r2" tabindex="-1" aria-labelledby="r2-title">
+        <h2 data-i18n="cloudR2Heading" id="r2-title">
+          Cloudflare R2 Object Read 密钥与司法辖区 Endpoint
+        </h2>
+        <ol>
+          <li data-i18n="cloudR2Step1">
+            创建 Object Read only 的 R2 S3 访问密钥。
+          </li>
+          <li data-i18n="cloudR2Step2">
+            使用控制台提供的 HTTPS S3 Endpoint（含司法辖区后缀）。
+          </li>
+          <li data-i18n="cloudR2Step3">可在 Bamboo 中配置可选 Prefix。</li>
+        </ol>
+        <p>
+          <a
+            href="https://developers.cloudflare.com/r2/api/tokens/"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><span data-i18n="docsR2Help">Cloudflare R2 凭据说明 ↗</span></a
+          >
+        </p>
+      </section>
+      <section id="no-cors" tabindex="-1" aria-labelledby="no-cors-title">
+        <h2 data-i18n="cloudCorsHeading" id="no-cors-title">
+          为何桌面直连私有 S3 / R2 无需配置浏览器 CORS
+        </h2>
+        <p data-i18n="cloudCorsBody1">
+          浏览器查看器受同源策略限制，需要存储桶 CORS 或中转代理。
+        </p>
+        <p data-i18n="cloudCorsBody2">
+          Bamboo 从本机直接发起签名 HTTPS 请求，不受浏览器 CORS 约束。
+        </p>
+      </section>
+      <section
+        id="security-and-cache"
+        tabindex="-1"
+        aria-labelledby="security-title"
+      >
+        <h2 data-i18n="cloudSecHeading" id="security-title">
+          系统凭据库、本机只读网关与 64 MiB 分块缓存
+        </h2>
+        <h3 data-i18n="cloudSecVaultTitle">系统凭据库存储与生命周期管理</h3>
+        <p data-i18n="cloudSecVaultBody">
+          密钥保存在系统凭据库中，绝不写入 JSON、SQL 或日志。
+        </p>
+        <h3 data-i18n="cloudSecGatewayTitle">
+          引擎侧零云端密钥：本机短生命周期只读网关
+        </h3>
+        <p data-i18n="cloudSecGatewayBody">
+          DuckDB 仅通过本机短生命周期回环只读网关访问本次查询引用的精确对象。
+        </p>
+        <h3 data-i18n="cloudSecCacheTitle">64 MiB 全应用分块缓存与刷新校验</h3>
+        <p data-i18n="cloudSecCacheBody">
+          所有读取器共享 64 MiB 保留分块缓存与 32 MiB 在途拉取预算。
+        </p>
+      </section>
+      <nav
+        class="docs-related"
+        aria-label="相关专题文档"
+        data-i18n-aria-label="docsRelatedTitle"
+      >
+        <h2 data-i18n="docsRelatedTitle">相关专题文档</h2>
+        <div class="docs-related-grid">
+          <a
+            class="docs-topic-card"
+            data-route="docs/install"
+            href="/zh/docs/install/"
+          >
+            <strong data-i18n="topicInstallNav">三平台安装与校验</strong>
+            <span data-i18n="topicInstallCardDesc">安装与校验指南</span>
+          </a>
+          <a
+            class="docs-topic-card"
+            data-route="docs/sql-analysis"
+            href="/zh/docs/sql-analysis/"
+          >
+            <strong data-i18n="topicSqlNav">工作区 SQL、分析与导出</strong>
+            <span data-i18n="topicSqlCardDesc">工作区 SQL 与导出指南</span>
+          </a>
+          <a
+            class="docs-topic-card"
+            data-route="docs/parquet-compatibility"
+            href="/zh/docs/parquet-compatibility/"
+          >
+            <strong data-i18n="topicCompatNav">Parquet 兼容性与精确数值</strong>
+            <span data-i18n="topicCompatCardDesc">兼容性与精度指南</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+  </div>
+</main>

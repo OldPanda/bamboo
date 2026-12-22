@@ -5,7 +5,7 @@ import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderPage, sitemap, llmsTxt } from "./website-render.mjs";
-import { siteOrigin } from "../content.js";
+import { docsTopics, siteOrigin } from "../content.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const source = join(root, "website");
@@ -23,23 +23,51 @@ const catalog = validateCatalog(
   JSON.parse(await readFile(join(source, "downloads.json"), "utf8")),
 );
 const template = renderPackages(sourceTemplate, catalog);
+const replacePackageNames = (html) =>
+  html
+    .replaceAll(
+      "<!-- MACOS_DMG_NAME -->",
+      catalog.packages.macosDmg?.name ||
+        "Bamboo-&lt;version&gt;-macOS-arm64.dmg",
+    )
+    .replaceAll(
+      "<!-- WINDOWS_SETUP_NAME -->",
+      catalog.packages.windowsSetup?.name ||
+        "Bamboo-&lt;version&gt;-windows-x64-setup.exe",
+    )
+    .replaceAll(
+      "<!-- LINUX_DEB_NAME -->",
+      catalog.packages.linuxDeb?.name || "Bamboo-&lt;version&gt;-linux-x64.deb",
+    );
 // Share the actual header, footer and preference controls with the homepage.
-const docsMain = await readFile(join(source, "docs.html"), "utf8");
-const docsTemplate = renderPackages(
-  sourceTemplate
-    .replace("<body>", '<body data-page="docs">')
-    .replace(/<main id="main">[\s\S]*?<\/main>/, () => docsMain)
+const buildDocsTemplate = (mainHtml, topicSlug = "") => {
+  const navMarker = topicSlug
+    ? 'data-docs-active="true" data-route="docs"'
+    : 'aria-current="page" data-route="docs"';
+  const bodyTag = topicSlug
+    ? `<body data-page="docs" data-docs-topic="${topicSlug}">`
+    : '<body data-page="docs">';
+  const shell = sourceTemplate
+    .replace("<body>", bodyTag)
     .replaceAll('href="#"', 'data-route="home" href="/zh/"')
     .replace(
       /href="#(features|install|faq|download)"/g,
       'data-route="home" href="/zh/#$1"',
     )
-    .replaceAll('data-route="docs"', 'aria-current="page" data-route="docs"'),
-  catalog,
-).replace(
-  "<!-- LINUX_DEB_NAME -->",
-  catalog.packages.linuxDeb?.name || "Bamboo-&lt;version&gt;-linux-x64.deb",
-);
+    .replaceAll('data-route="docs"', navMarker)
+    .replace(/<main id="main">[\s\S]*?<\/main>/, () => mainHtml);
+  return replacePackageNames(renderPackages(shell, catalog));
+};
+const docsMain = await readFile(join(source, "docs.html"), "utf8");
+const docsTemplate = buildDocsTemplate(docsMain);
+const topicTemplates = new Map();
+for (const topic of docsTopics) {
+  const topicMain = await readFile(
+    join(source, "docs", `${topic.slug}.html`),
+    "utf8",
+  );
+  topicTemplates.set(topic.slug, buildDocsTemplate(topicMain, topic.slug));
+}
 // Bundle shared copy and the verified catalog without runtime network requests.
 const content = (await readFile(join(source, "content.js"), "utf8")).replaceAll(
   "export const ",
@@ -50,7 +78,7 @@ const entry = (await readFile(join(source, "site.js"), "utf8")).replace(
   JSON.stringify(catalog),
 );
 const importLine =
-  /^import\s*\{\s*translations,\s*pageMetadata,\s*docsMetadata,\s*softwareFeatures,\s*siteOrigin\s*,?\s*\}\s*from "\.\/content\.js";\s*/;
+  /^import\s*\{\s*translations,\s*pageMetadata,\s*docsMetadata,\s*docsTopics,\s*softwareFeatures,\s*siteOrigin\s*,?\s*\}\s*from "\.\/content\.js";\s*/;
 if (!importLine.test(entry)) throw Error("Unexpected website content import");
 const js = content + "\n" + entry.replace(importLine, "");
 const images = new Map();
@@ -72,14 +100,33 @@ const builtJS =
 const jsName = `assets/site-${hash(builtJS)}.js`;
 await writeFile(join(output, cssName), builtCSS);
 await writeFile(join(output, jsName), builtJS);
-for (const [language, path, file, page] of [
+const pages = [
   ["en", "/", "index.html", template],
   ["en", "/en/", "en/index.html", template],
   ["zh", "/zh/", "zh/index.html", template],
   ["en", "/docs/", "docs/index.html", docsTemplate],
   ["en", "/en/docs/", "en/docs/index.html", docsTemplate],
   ["zh", "/zh/docs/", "zh/docs/index.html", docsTemplate],
-]) {
+  ...docsTopics.flatMap((topic) => {
+    const page = topicTemplates.get(topic.slug);
+    return [
+      ["en", `/docs/${topic.slug}/`, `docs/${topic.slug}/index.html`, page],
+      [
+        "en",
+        `/en/docs/${topic.slug}/`,
+        `en/docs/${topic.slug}/index.html`,
+        page,
+      ],
+      [
+        "zh",
+        `/zh/docs/${topic.slug}/`,
+        `zh/docs/${topic.slug}/index.html`,
+        page,
+      ],
+    ];
+  }),
+];
+for (const [language, path, file, page] of pages) {
   const html = renderPage(page, language, path, catalog)
     .replace('href="styles.css"', `href="${cssName}"`)
     .replace('src="site.js"', `src="${jsName}"`)

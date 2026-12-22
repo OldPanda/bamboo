@@ -237,8 +237,12 @@ export const translations = {
     en: "How is querying S3 or R2 in Bamboo different from web Parquet viewers or DuckDB CREATE SECRET?",
   },
   faqCloudDiffAnswer: {
-    zh: "主要区别在跨域要求与凭据隔离模型：相比网页版查看器，Bamboo 从本机直接发起签名 HTTPS 请求，无需为 S3 / R2 存储桶配置浏览器 CORS，也不依赖中转代理（网页端即使用预签名 URL 跨域直连仍需配置桶 CORS）。相比 DuckDB CLI / Python 中的 CREATE SECRET（可手写密钥或使用 credential_chain），两者底层都支持免 CORS 的按需 HTTP Range 读取，但 Bamboo 不读取本机环境变量或 AWS Profile，也不把密钥写入 SQL 或草稿；访问凭据保存在系统凭据库（macOS 钥匙串、Windows 凭据管理器或 Linux Secret Service），DuckDB 本身拿不到云端密钥，只通过本机短生命周期只读网关按带 ETag 校验的 Range 读取本次查询引用的对象。",
-    en: "The differences are mainly cross-origin requirements and credential isolation. Compared with browser-based viewers, Bamboo sends signed HTTPS requests directly from your computer, so you do not need S3/R2 bucket CORS rules or a relay proxy (browser fetches to presigned URLs across origins still require bucket CORS). Compared with DuckDB CREATE SECRET (which can use inline keys or credential_chain), both Bamboo and native DuckDB httpfs perform on-demand HTTP Range reads without CORS; however, Bamboo never reads ambient AWS profiles or places keys in SQL or drafts—credentials stay in your OS vault (macOS Keychain, Windows Credential Manager, or Linux Secret Service), and DuckDB never receives cloud keys, reading only scoped objects through a short-lived loopback read-only gateway with ETag-checked Range requests.",
+    zh: "主要区别在跨域要求与凭据隔离模型：相比网页版查看器，Bamboo 从本机直接发起签名 HTTPS 请求，无需为 S3 / R2 存储桶配置浏览器 CORS，也不依赖中转代理（网页端即使用预签名 URL 跨域直连仍需配置桶 CORS）。相比 DuckDB CLI / Python 中的 CREATE SECRET（可手写密钥或使用 credential_chain），两者底层都支持免 CORS 的按需 HTTP Range 读取，但 Bamboo 不读取本机环境变量或 AWS Profile，也不把密钥写入 SQL 或草稿；访问凭据保存在系统凭据库（macOS 钥匙串、Windows 凭据管理器或 Linux Secret Service），DuckDB 本身拿不到云端密钥，只通过本机短生命周期只读网关按带 ETag 校验的 Range 读取本次查询引用的对象。详见",
+    en: "The differences are mainly cross-origin requirements and credential isolation. Compared with browser-based viewers, Bamboo sends signed HTTPS requests directly from your computer, so you do not need S3/R2 bucket CORS rules or a relay proxy (browser fetches to presigned URLs across origins still require bucket CORS). Compared with DuckDB CREATE SECRET (which can use inline keys or credential_chain), both Bamboo and native DuckDB httpfs perform on-demand HTTP Range reads without CORS; however, Bamboo never reads ambient AWS profiles or places keys in SQL or drafts—credentials stay in your OS vault (macOS Keychain, Windows Credential Manager, or Linux Secret Service), and DuckDB never receives cloud keys, reading only scoped objects through a short-lived loopback read-only gateway with ETag-checked Range requests. See ",
+  },
+  faqCloudDiffLink: {
+    zh: "Amazon S3 与 Cloudflare R2 工作区专题指南",
+    en: "the Amazon S3 and Cloudflare R2 workspaces guide",
   },
   faqCompatQuestion: {
     zh: "遇到旧版 Parquet 的 INT96 纳秒时间戳或 SAP 导出的省略 scale DECIMAL 报错能打开吗？",
@@ -640,6 +644,95 @@ export const docsMetadata = {
   },
 };
 
+/** Topic subpages under /[en|zh]/docs/<slug>/ with dedicated SEO metadata and llms.txt summaries. */
+export const docsTopics = [
+  {
+    slug: "install",
+    navKey: "topicInstallNav",
+    summaryKey: "topicInstallCardDesc",
+    llmsSummary:
+      "Installers, SHA-256 checksums, macOS Apple Silicon Gatekeeper steps, Windows SmartScreen/WebView2, and Linux DEB/tar.gz with libsecret/D-Bus.",
+    metadata: {
+      en: {
+        ...pageMetadata.en,
+        title: "Install Bamboo — macOS, Windows x64 & Linux x64 Guide",
+        description:
+          "Download and verify Bamboo packages for macOS Apple Silicon, Windows x64 (setup EXE and portable ZIP), and Linux x64 (DEB and tar.gz), including SHA-256 checksums, Gatekeeper, SmartScreen, WebView2, and libsecret/D-Bus credential requirements.",
+      },
+      zh: {
+        ...pageMetadata.zh,
+        title: "安装 Bamboo — macOS、Windows x64 与 Linux x64 安装指南",
+        description:
+          "下载并校验 macOS Apple Silicon、Windows x64（EXE 安装包与便携 ZIP）和 Linux x64（DEB 与 tar.gz）安装包，含 SHA-256 校验方法、macOS Gatekeeper 首次打开、Windows SmartScreen/WebView2 及 Linux libsecret/D-Bus 说明。",
+      },
+    },
+  },
+  {
+    slug: "cloud-s3-r2",
+    navKey: "topicCloudNav",
+    summaryKey: "topicCloudCardDesc",
+    llmsSummary:
+      "Read-only Amazon S3 IAM policy template, Cloudflare R2 Object Read keys and jurisdiction endpoints, CORS-free desktop direct access, OS vault isolation, loopback gateway, and 64 MiB range cache.",
+    metadata: {
+      en: {
+        ...pageMetadata.en,
+        title: "Amazon S3 & Cloudflare R2 Parquet Workspaces — Bamboo Docs",
+        description:
+          "Connect read-only Amazon S3 and Cloudflare R2 Parquet workspaces in Bamboo with a least-privilege IAM policy template, R2 Object Read keys and jurisdiction endpoints, CORS-free desktop direct reads, OS credential vault isolation, loopback gateway, and 64 MiB range caching.",
+      },
+      zh: {
+        ...pageMetadata.zh,
+        title: "Amazon S3 与 Cloudflare R2 Parquet 工作区 — Bamboo 文档",
+        description:
+          "在 Bamboo 中配置只读 Amazon S3 与 Cloudflare R2 Parquet 工作区，含最小权限只读 IAM Policy JSON 模板、R2 Object Read 密钥与司法辖区 Endpoint、免 CORS 桌面直连架构、系统凭据库与本机只读网关隔离及 64 MiB 分块缓存机制。",
+      },
+    },
+  },
+  {
+    slug: "sql-analysis",
+    navKey: "topicSqlNav",
+    summaryKey: "topicSqlCardDesc",
+    llmsSummary:
+      "Same-workspace DuckDB SQL (data vs workspace refs up to 32 files, local Parquet/CSV/TSV joins), exact full-query column statistics and pivots, streaming atomic CSV/TSV/JSON/JSONL exports, and local query history.",
+    metadata: {
+      en: {
+        ...pageMetadata.en,
+        title: "DuckDB SQL, Column Stats, Pivots & Export — Bamboo Docs",
+        description:
+          "Run read-only DuckDB SQL across up to 32 files per workspace (Parquet and local CSV/TSV), compute unsampled full-query column statistics and exportable pivots, stream atomic CSV/TSV/JSON/JSONL exports, and organize private local query history.",
+      },
+      zh: {
+        ...pageMetadata.zh,
+        title: "DuckDB SQL、列统计、透视与导出 — Bamboo 文档",
+        description:
+          "在单个工作区内用只读 DuckDB SQL 跨最多 32 个文件查询（支持 Parquet 与本地 CSV/TSV 联合），运行不采样的全量列统计与可导出透视快照，支持 CSV/TSV/JSON/JSONL 流式原子导出及本地私有查询记录。",
+      },
+    },
+  },
+  {
+    slug: "parquet-compatibility",
+    navKey: "topicCompatNav",
+    summaryKey: "topicCompatCardDesc",
+    llmsSummary:
+      "Native compatibility fix for SAP Parquet files omitting DECIMAL scale, INT96 default microseconds vs local int96_as='struct' nanoseconds (0001–9999), exact 64-bit integers, and rejecting DECIMAL precision above 38.",
+    metadata: {
+      en: {
+        ...pageMetadata.en,
+        title:
+          "Parquet Compatibility: SAP DECIMAL & INT96 Timestamps — Bamboo Docs",
+        description:
+          "How Bamboo handles SAP Parquet exports with omitted DECIMAL scale, legacy INT96 timestamps (default microseconds vs explicit local int96_as='struct' nanoseconds for 0001–9999), exact 64-bit integers, and rejecting DECIMAL precision above 38.",
+      },
+      zh: {
+        ...pageMetadata.zh,
+        title: "Parquet 兼容性：SAP DECIMAL 与 INT96 时间戳 — Bamboo 文档",
+        description:
+          "了解 Bamboo 对 SAP 导出 Parquet 省略 DECIMAL scale 的原生兼容修复、INT96 默认微秒与本地 int96_as='struct'（0001–9999 年全纳秒）方案、64 位整数与 38 位以内 DECIMAL 精确处理，以及超过 38 位精度时的拒绝边界。",
+      },
+    },
+  },
+];
+
 Object.assign(translations, {
   docsLabel: {
     zh: "使用文档",
@@ -1008,5 +1101,545 @@ Object.assign(translations, {
   docsNav: {
     zh: "文档",
     en: "Docs",
+  },
+  docsTopicsEyebrow: {
+    zh: "专题文档",
+    en: "TOPIC GUIDES",
+  },
+  docsTopicsHeading: {
+    zh: "按专题深入查看",
+    en: "Explore by topic",
+  },
+  docsTopicsLead: {
+    zh: "下方保留快速开始全文；需要完整策略模板、架构边界或排障细节时，可直接进入对应专题页。",
+    en: "The quick-start reference stays below; open a dedicated guide for full policy templates, architecture details, and compatibility boundaries.",
+  },
+  docsReadTopic: {
+    zh: "阅读专题指南 →",
+    en: "Read guide →",
+  },
+  docsBreadcrumbAria: {
+    zh: "面包屑导航",
+    en: "Breadcrumb",
+  },
+  docsAllGuides: {
+    zh: "所有专题",
+    en: "All guides",
+  },
+  docsOverviewLink: {
+    zh: "文档总览（快速开始）",
+    en: "Docs overview (Quick start)",
+  },
+  docsRelatedTitle: {
+    zh: "相关专题文档",
+    en: "Related topic guides",
+  },
+  topicInstallNav: {
+    zh: "三平台安装与校验",
+    en: "Installation & Verification",
+  },
+  topicInstallCardDesc: {
+    zh: "macOS Apple Silicon、Windows x64 与 Linux x64 安装包、SHA-256 校验、Gatekeeper、SmartScreen、WebView2 与 libsecret 说明。",
+    en: "Packages for macOS Apple Silicon, Windows x64, and Linux x64, SHA-256 verification, Gatekeeper, SmartScreen, WebView2, and libsecret/D-Bus.",
+  },
+  topicCloudNav: {
+    zh: "Amazon S3 与 Cloudflare R2",
+    en: "Amazon S3 & Cloudflare R2",
+  },
+  topicCloudCardDesc: {
+    zh: "最小权限只读 IAM Policy JSON 模板、R2 Object Read 密钥与司法辖区 Endpoint、免 CORS 架构、本机只读网关与 64 MiB 分块缓存。",
+    en: "Least-privilege read-only IAM policy JSON, R2 Object Read keys and jurisdiction endpoints, CORS-free desktop reads, loopback gateway, and 64 MiB range cache.",
+  },
+  topicSqlNav: {
+    zh: "工作区 SQL、分析与导出",
+    en: "Workspace SQL, Analysis & Export",
+  },
+  topicSqlCardDesc: {
+    zh: "data 与 workspace 跨文件查询（最多 32 个文件）、不采样列统计与透视快照、四格式流式原子导出及本地私有查询记录。",
+    en: "data vs workspace queries (up to 32 files), unsampled column stats and pivots, streaming atomic CSV/TSV/JSON/JSONL exports, and local query history.",
+  },
+  topicCompatNav: {
+    zh: "Parquet 兼容性与精确数值",
+    en: "Parquet Compatibility & Exact Values",
+  },
+  topicCompatCardDesc: {
+    zh: "SAP 导出省略 scale DECIMAL 原生兼容修复、INT96 微秒与 int96_as='struct' 全纳秒方案、64 位整数与超过 38 位精度拒绝边界。",
+    en: "Native fix for SAP Parquet omitted DECIMAL scale, INT96 microseconds vs int96_as='struct' nanoseconds (0001–9999), exact 64-bit integers, and >38 precision rejection.",
+  },
+
+  // --- Topic 1: Install ---
+  instEyebrow: {
+    zh: "文档 / 安装与校验",
+    en: "DOCS / INSTALLATION",
+  },
+  instTitle: {
+    zh: "在 macOS、Windows x64 与 Linux x64 上安装 Bamboo",
+    en: "Install Bamboo on macOS, Windows x64, and Linux x64",
+  },
+  instLede: {
+    zh: "三平台共 5 种正式安装包，全部来自 GitHub Releases 同一份已验证清单。支持 SHA-256 校验，无 Intel Mac 或 Windows/Linux ARM64 包。",
+    en: "Five official packages across three desktop platforms, built from the same verified GitHub Releases catalog. Verify every download with SHA-256; Intel Macs and Windows/Linux ARM64 builds are not provided.",
+  },
+  instTocPackages: {
+    zh: "安装包与系统要求",
+    en: "Packages & requirements",
+  },
+  instTocChecksums: {
+    zh: "SHA-256 校验和验证",
+    en: "Verify SHA-256 checksums",
+  },
+  instTocMacos: {
+    zh: "macOS 与 Gatekeeper",
+    en: "macOS & Gatekeeper",
+  },
+  instTocWindows: {
+    zh: "Windows、SmartScreen 与 WebView2",
+    en: "Windows, SmartScreen & WebView2",
+  },
+  instTocLinux: {
+    zh: "Linux 与 libsecret 凭据库",
+    en: "Linux & libsecret vault",
+  },
+  instPkgHeading: {
+    zh: "支持平台与安装包清单",
+    en: "Supported platforms and packages",
+  },
+  instPkgLead: {
+    zh: "请按目标设备的操作系统与 CPU 架构选择对应安装包。所有下载链接与体积均在构建期从当前稳定版本清单自动同步；预览构建不视为正式发布。",
+    en: "Choose the package that matches your computer’s operating system and CPU architecture. Links and sizes stay synchronized with the current verified stable release catalog; CI preview builds are not stable releases.",
+  },
+  instPkgBoundary: {
+    zh: "架构边界：macOS 仅支持 Apple Silicon（M1/M2/M3/M4 等，macOS 12+）；Windows 仅支持 Windows 10/11 x64；Linux 已在 Ubuntu 22.04+ x64 验证，其他 Linux x64 发行版尚未验证。不提供 Intel Mac、Windows ARM64/32 位或 Linux ARM64 安装包。",
+    en: "Architecture boundaries: macOS supports Apple Silicon only (M1/M2/M3/M4+, macOS 12+); Windows supports Windows 10/11 x64 only; Linux is validated on Ubuntu 22.04+ x64, and other Linux x64 distributions have not been validated. No Intel Mac, Windows ARM64/32-bit, or Linux ARM64 packages are provided.",
+  },
+  instChecksumHeading: {
+    zh: "验证 SHA-256 校验和",
+    en: "Verify SHA-256 checksums",
+  },
+  instChecksumLead: {
+    zh: "官方 GitHub Release 中的每个安装包都附带同名的 .sha256 校验文件。安装或放行未公证/未签名提示前，建议先核对文件来自官方 Release 并校验 SHA-256 摘要。",
+    en: "Every release package on GitHub Releases ships with a matching .sha256 checksum file. Before installing or approving a Gatekeeper or SmartScreen prompt, confirm the download came from the official Release and verify its SHA-256 digest.",
+  },
+  instChecksumCmdLabel: {
+    zh: "在下载目录分别使用各平台自带命令核对摘要（把文件名替换为实际下载的版本）：",
+    en: "Run your platform’s built-in checksum tool in the download folder (compare against the matching .sha256 file from the release):",
+  },
+  instChecksumMacLabel: {
+    zh: "macOS（终端）：",
+    en: "macOS (Terminal):",
+  },
+  instChecksumWinLabel: {
+    zh: "Windows（PowerShell）：",
+    en: "Windows (PowerShell):",
+  },
+  instChecksumLinuxLabel: {
+    zh: "Linux（终端）：",
+    en: "Linux (Terminal):",
+  },
+  instMacHeading: {
+    zh: "macOS（Apple Silicon）安装与 Gatekeeper 首次打开",
+    en: "macOS (Apple Silicon) installation and Gatekeeper",
+  },
+  instMacStep1: {
+    zh: "在  →「关于本机」确认芯片为 Apple Silicon 且系统为 macOS 12 或更新版本，然后下载 .dmg 文件（不要下载 Source code）。",
+    en: "Check  → About This Mac to confirm Apple Silicon and macOS 12 or later, then download the .dmg asset (not Source code).",
+  },
+  instMacStep2: {
+    zh: "双击 DMG，将 Bamboo 图标拖入 Applications（应用程序）文件夹，等待复制完成后在 Finder 侧栏推出安装磁盘。",
+    en: "Double-click the DMG, drag Bamboo into Applications, wait for copying to finish, and eject the installer disk from Finder.",
+  },
+  instMacStep3: {
+    zh: "从「应用程序」打开 Bamboo。若系统提示“无法验证开发者”或“Apple 无法检查其是否包含恶意软件”，先关闭提示，再按下方 Gatekeeper 放行步骤操作。",
+    en: "Open Bamboo from Applications. If macOS says the developer cannot be verified or Apple cannot check it for malicious software, dismiss the alert and follow the Gatekeeper steps below.",
+  },
+  instMacGateTitle: {
+    zh: "当前版本尚未经过 Apple 公证：首次打开步骤",
+    en: "Current releases are not Apple-notarized: first-launch steps",
+  },
+  instMacGateStep1: {
+    zh: "确认先从「应用程序」尝试打开过一次 Bamboo，并关闭弹出的验证提示。",
+    en: "Make sure you just attempted to open Bamboo from Applications once and dismissed the alert.",
+  },
+  instMacGateStep2: {
+    zh: "打开「系统设置 → 隐私与安全性」，向下滚动到“安全性”（较旧的 macOS 为「系统偏好设置 → 安全性与隐私 → 通用」）。",
+    en: "Open System Settings → Privacy & Security and scroll to Security (on older macOS versions, open System Preferences → Security & Privacy → General).",
+  },
+  instMacGateStep3: {
+    zh: "找到关于 Bamboo 的提示，点击「仍要打开（Open Anyway）」，按提示使用 Touch ID 或登录密码验证身份，再在确认窗口点击「打开（Open）」。",
+    en: "Find the message about Bamboo, click Open Anyway, authenticate with Touch ID or your login password, and click Open in the confirmation dialog.",
+  },
+  instMacGateNote: {
+    zh: "以上操作仅为你选定的 Bamboo 应用添加例外，无需关闭 Gatekeeper，也不需要在终端执行命令；请勿将登录密码发到 GitHub 或聊天中。如果提示“文件已损坏”或“会损坏你的电脑”，请不要套用上述步骤，应重新从官方 Release 下载并在持续复现时提交 Issue。",
+    en: "This adds an exception only for Bamboo—you do not need to disable Gatekeeper or run Terminal commands, and you should never share your password online. If macOS reports that the app is damaged or will damage your computer, stop, redownload from official Releases, and report persistent issues on GitHub.",
+  },
+  instMacUpdate: {
+    zh: "更新策略：macOS 版内置经过校验和固定的 Sparkle 框架，可在后台检查新版本并在左下角提示，或在「设置 → 通用」手动检查。安装包和更新源经过 Ed25519 签名校验；安装和重启始终需要你明确确认，不会在工作途中静默升级。",
+    en: "Updates: macOS builds bundle checksum-pinned Sparkle with Ed25519 signature verification to check for updates in the background or manually in Settings → General. Installation and relaunch always require your explicit confirmation—Bamboo never silently upgrades an active session.",
+  },
+  instWinHeading: {
+    zh: "Windows x64 安装、SmartScreen 与 WebView2",
+    en: "Windows x64 setup, SmartScreen, and WebView2",
+  },
+  instWinStep1: {
+    zh: "确认系统为 Windows 10/11 x64，并已安装 Microsoft Edge WebView2 Evergreen x64 Runtime（多数 Windows 11 设备已预装；如缺少请先从下方 Microsoft 官方页面安装）。",
+    en: "Confirm Windows 10/11 x64 and install Microsoft Edge WebView2 Evergreen x64 Runtime if it is not already present (official Microsoft link below).",
+  },
+  instWinStep2: {
+    zh: "运行 windows-x64-setup.exe 安装包为当前用户安装；若使用 windows-x64.zip 便携包，请先完整解压再运行 Bamboo/bamboo.exe，并保留同目录的 extensions 与 licenses 文件夹。",
+    en: "Run windows-x64-setup.exe to install for the current user, or fully extract windows-x64.zip and launch Bamboo/bamboo.exe while keeping the adjacent extensions and licenses folders.",
+  },
+  instWinStep3: {
+    zh: "本地凭据保存在 Windows 凭据管理器（Credential Manager）中，临时溢出与私有配置文件使用受保护的 Windows ACL。检查更新会打开官方 Releases 页面，由你手动下载安装。",
+    en: "Cloud credentials stay in Windows Credential Manager, and private settings and spill directories use protected native Windows ACLs. Check for updates opens GitHub Releases for manual download and installation.",
+  },
+  instWinSmartScreen: {
+    zh: "SmartScreen 说明：当前 Windows 安装包和便携包尚未进行代码签名，首次运行可能出现 Windows SmartScreen 提示。请核对官方 GitHub Release 来源与 SHA-256 校验和后再决定继续，不要关闭系统保护；企业或学校管理的设备请联系管理员。",
+    en: "SmartScreen notice: Windows installers and portable archives are currently unsigned and may trigger Windows SmartScreen. Verify the official GitHub Release source and SHA-256 digest before continuing; keep system protection enabled, and contact your administrator on managed machines.",
+  },
+  instLinuxHeading: {
+    zh: "Linux x64（.deb / .tar.gz）与 libsecret / D-Bus 凭据库",
+    en: "Linux x64 (.deb / .tar.gz) and libsecret / D-Bus vault",
+  },
+  instLinuxCompat: {
+    zh: "已在 Ubuntu 22.04+ x64 桌面环境验证，兼容 Debian 的 x64 桌面系统需要 GTK 3、WebKitGTK 4.1、libsecret、libstdc++、glibc 2.35+ 和 xdg-utils。其他 Linux x64 发行版尚未验证（并非宣称不可运行，但未纳入正式验证矩阵）。",
+    en: "Validated on Ubuntu 22.04+ x64 desktops. Debian-compatible x64 desktops require GTK 3, WebKitGTK 4.1, libsecret, libstdc++, glibc 2.35+, and xdg-utils. Other Linux x64 distributions have not been validated yet.",
+  },
+  instLinuxDebStep: {
+    zh: "推荐在 Ubuntu / 兼容 Debian 的系统下载 .deb 后，在下载目录使用 apt 安装，以自动解析可用的系统依赖：",
+    en: "On Ubuntu and Debian-compatible desktops, install the downloaded .deb with apt so the package manager resolves available system dependencies:",
+  },
+  instLinuxTarStep: {
+    zh: "便携 .tar.gz 需完整解压后运行 Bamboo/bamboo，保留同目录的 extensions 与 licenses 文件夹，并手动确保系统已安装上述桌面库。检查更新会打开官方 Releases 页面由你手动升级。",
+    en: "For the portable .tar.gz archive, fully extract it and run Bamboo/bamboo, keeping the extensions and licenses folders beside the binary and ensuring the required desktop libraries are installed. Check for updates opens GitHub Releases for manual updates.",
+  },
+  instLinuxVaultTitle: {
+    zh: "云存储凭据与 Secret Service 要求",
+    en: "Cloud credentials and Secret Service requirements",
+  },
+  instLinuxVaultBody: {
+    zh: "在 Linux 上保存 Amazon S3 或 Cloudflare R2 密钥时，需要活动的用户 D-Bus 会话以及已解锁的 Secret Service（例如 GNOME Keyring，通过 libsecret 访问）。若当前会话缺少或未解锁 Secret Service，云连接凭据读写会明确报错，绝不降级为明文文件；此时本地 Parquet/CSV/TSV 文件和文件夹工作区仍可正常使用。",
+    en: "Saving Amazon S3 or Cloudflare R2 credentials on Linux requires an active user D-Bus session and an unlocked Secret Service (such as GNOME Keyring via libsecret). If Secret Service is unavailable or locked, cloud credential operations fail visibly and never fall back to plaintext; local Parquet, CSV, and TSV files remain usable.",
+  },
+
+  // --- Topic 2: Cloud S3 & R2 ---
+  cloudEyebrow: {
+    zh: "文档 / 云端工作区",
+    en: "DOCS / CLOUD WORKSPACES",
+  },
+  cloudTitle: {
+    zh: "连接 Amazon S3 与 Cloudflare R2 只读 Parquet 工作区",
+    en: "Connect Amazon S3 and Cloudflare R2 Parquet Workspaces",
+  },
+  cloudLede: {
+    zh: "在桌面端直接按需读取私有 Amazon S3 与 Cloudflare R2 存储桶中的 Parquet 文件，无需为存储桶配置浏览器 CORS，也不把云端密钥交给 DuckDB。",
+    en: "Read private Parquet objects directly from Amazon S3 and Cloudflare R2 on your desktop—without configuring browser CORS on your bucket or exposing cloud keys to DuckDB.",
+  },
+  cloudTocScope: {
+    zh: "只读与格式边界",
+    en: "Read-only & format scope",
+  },
+  cloudTocS3: {
+    zh: "Amazon S3 与 IAM 策略",
+    en: "Amazon S3 & IAM policy",
+  },
+  cloudTocR2: {
+    zh: "Cloudflare R2 与司法辖区",
+    en: "Cloudflare R2 & jurisdictions",
+  },
+  cloudTocCors: {
+    zh: "为什么无需配置 CORS",
+    en: "Why no bucket CORS is needed",
+  },
+  cloudTocSecurity: {
+    zh: "凭据隔离、网关与缓存",
+    en: "Vault, gateway & 64 MiB cache",
+  },
+  cloudScopeHeading: {
+    zh: "只读能力与格式边界",
+    en: "Read-only capabilities and format scope",
+  },
+  cloudScopeBody1: {
+    zh: "云端工作区目前仅支持 Parquet 文件（本地 CSV / TSV 仅限本机文件与本地文件夹工作区），并且严格为只读：Bamboo 只发起列举、HEAD 与按字节范围的 GET 请求，不实现任何远程上传、覆盖、重命名、删除或修改存储桶策略的操作。",
+    en: "Cloud workspaces currently support Parquet files only (CSV and TSV are local-only) and are strictly read-only. Bamboo sends only listing, HEAD, and ranged GET requests—it implements no remote upload, overwrite, rename, delete, or bucket policy change.",
+  },
+  cloudScopeBody2: {
+    zh: "最多可保存 32 个云连接（通过「设置 → 云连接」统一管理，与「打开数据 → 云存储」打开工作区相分离）。侧栏目录按需延迟列举（每次最多 200 条原始 S3 条目）；单条 SQL 查询限定在当前单个工作区内，最多引用 32 个不同 Parquet 对象。请注意：排序、JOIN 或全表聚合仍可能扫描大量远程数据，并产生云服务商的请求或流量费用。",
+    en: "You can save up to 32 cloud connections (managed under Settings → Cloud connections separately from opening workspaces under Open data → Cloud storage). Directories list lazily in pages of up to 200 raw S3 entries, and each SQL query stays within one workspace referencing up to 32 distinct Parquet objects. Sorting, joins, and full aggregations can still scan substantial remote data and incur provider request or transfer charges.",
+  },
+  cloudS3Heading: {
+    zh: "Amazon S3 配置与最小权限只读 IAM Policy",
+    en: "Amazon S3 setup and least-privilege read-only IAM policy",
+  },
+  cloudS3Intro: {
+    zh: "在「打开数据 → 云存储 → Amazon S3」或「设置 → 云连接 → 添加连接」中，填写存储桶所在 AWS Region、Bucket、可选的桶内目录 Prefix（不是完整的 s3:// 地址）、Access Key ID 和 Secret Access Key；使用临时 STS 凭据时，同时填写对应的 Session Token（过期后需手动更新，不会自动刷新）。",
+    en: "In Open data → Cloud storage → Amazon S3 (or Settings → Cloud connections → Add connection), enter the bucket’s AWS Region, Bucket name, optional folder Prefix (inside the bucket, not a full s3:// URL), Access Key ID, and Secret Access Key. For temporary STS credentials, also enter the matching Session Token (update manually when it expires; automatic renewal is not performed).",
+  },
+  cloudS3PolicyLead: {
+    zh: "建议为 Bamboo 单独创建限定到目标存储桶或前缀的最小权限只读凭据，仅授予 s3:ListBucket 与 s3:GetObject（KMS 加密对象还可能需要对应的 KMS 解密权限）。以下模板将只读范围限定在示例桶的 data/ 前缀下，请替换为你的存储桶名与前缀：",
+    en: "Use least-privilege read-only credentials scoped to the intended bucket or prefix, granting only s3:ListBucket and s3:GetObject (KMS-encrypted objects may also need key permissions). This template restricts ordinary read access to the data/ prefix of an example bucket—replace the bucket name and prefix for your deployment:",
+  },
+  cloudS3Protocol: {
+    zh: "协议与范围说明：Bamboo 根据所填 Region 自动构造 HTTPS 区域 S3 Endpoint 并使用 SigV4 签名，支持普通通用存储桶（General Purpose Buckets）及含点号桶名的路径样式 TLS 验证，覆盖商业区、中国区与 GovCloud 的区域端点规则；拒绝任意自定义 Endpoint 与 HTTP 重定向，也不会自动读取本机环境变量、AWS CLI Profile、SSO 缓存或实例元数据。S3 Express 目录桶、Access Points、Requester Pays、SSE-C 与对象版本选择不在当前版本支持范围内。",
+    en: "Protocol and limits: Bamboo derives the regional HTTPS S3 endpoint from the selected AWS Region and signs every request with SigV4. General purpose buckets are supported—including regional path-style TLS for bucket names containing dots across commercial, China, and GovCloud endpoint rules. Arbitrary custom endpoints and HTTP redirects are rejected, and Bamboo never discovers ambient environment variables, AWS CLI profiles, SSO caches, or instance metadata. S3 Express directory buckets, access points, requester-pays, SSE-C, and object version selection are outside this version.",
+  },
+  cloudS3DocsLink: {
+    zh: "AWS S3 SigV4 与权限参考 ↗",
+    en: "AWS S3 SigV4 & permissions reference ↗",
+  },
+  cloudR2Heading: {
+    zh: "Cloudflare R2 Object Read 密钥与司法辖区 Endpoint",
+    en: "Cloudflare R2 Object Read keys and jurisdiction endpoints",
+  },
+  cloudR2Step1: {
+    zh: "在 Cloudflare 控制台为目标 R2 存储桶创建「Object Read only」权限的 S3 API 凭据，复制 Access Key ID、Secret Access Key 以及该存储桶对应的 HTTPS S3 Endpoint。这里需要的是 R2 的 S3 访问密钥，而不是 Cloudflare 通用 API Token。",
+    en: "In the Cloudflare dashboard, create R2 Object Read only S3 credentials scoped to the target bucket and copy its Access Key ID, Secret Access Key, and HTTPS S3 endpoint. Use R2 S3 access keys here, not a general Cloudflare API token.",
+  },
+  cloudR2Step2: {
+    zh: "如果存储桶启用了特定司法辖区（Jurisdiction，例如欧盟或 FedRAMP 专属辖区），请直接复制控制台显示的带司法辖区后缀的 HTTPS S3 Endpoint——所填 Endpoint 必须与存储桶实际所在辖区匹配。Bamboo 仅接受合规的 HTTPS Cloudflare R2 S3 Endpoint，并拒绝重定向。",
+    en: "If your bucket uses a jurisdiction (such as EU or FedRAMP), copy the jurisdiction-specific HTTPS S3 endpoint shown in the Cloudflare dashboard—it must match the bucket’s jurisdiction. Bamboo accepts only valid HTTPS Cloudflare R2 S3 endpoints and rejects HTTP redirects.",
+  },
+  cloudR2Step3: {
+    zh: "Cloudflare 的 Object Read 凭据按存储桶作用域生效；如果只需要访问某个子目录，可在 Bamboo 连接配置中填写可选的 Prefix，由 Bamboo 强制限制列举与查询都在该前缀范围内。",
+    en: "Cloudflare Object Read credentials are scoped to buckets; to narrow browsing and SQL queries to a subfolder, configure the optional Prefix in Bamboo, which enforces prefix containment on every listing and query.",
+  },
+  cloudCorsHeading: {
+    zh: "为何桌面直连私有 S3 / R2 无需配置浏览器 CORS",
+    en: "Why desktop direct access to S3 and R2 needs no bucket CORS",
+  },
+  cloudCorsBody1: {
+    zh: "网页版或浏览器 WASM Parquet 查看器运行在浏览器的同源安全模型下，即使使用预签名 URL 发起跨域直连，也必须先在目标 S3 / R2 存储桶上配置允许对应来源的浏览器 CORS 规则，或通过服务端中转代理转发数据。",
+    en: "Browser-based and WASM Parquet viewers run inside a web page’s origin sandbox: even when fetching presigned URLs directly, the browser enforces Cross-Origin Resource Sharing, so you must configure CORS rules on the S3/R2 bucket or route traffic through a relay proxy.",
+  },
+  cloudCorsBody2: {
+    zh: "Bamboo 是运行在你本机的原生桌面应用，直接由本机向 Amazon S3 或 Cloudflare R2 发起 SigV4 签名 HTTPS 请求，不受浏览器跨域策略约束，也没有中转数据服务器。与本机运行 DuckDB CLI / Python httpfs 一样，桌面直连本身无需改动存储桶 CORS；同时，Bamboo 进一步将云端密钥隔离在系统凭据库中，不需要在 SQL 中写 CREATE SECRET 或依赖本机全局 AWS Profile。",
+    en: "Bamboo runs natively on your computer and sends SigV4-signed HTTPS requests directly to Amazon S3 or Cloudflare R2 outside browser CORS enforcement, with no relay server. Like native DuckDB CLI or Python httpfs, direct desktop reads do not require bucket CORS changes—while Bamboo additionally keeps keys inside your OS credential vault instead of SQL CREATE SECRET statements or ambient AWS profiles.",
+  },
+  cloudSecHeading: {
+    zh: "系统凭据库、本机只读网关与 64 MiB 分块缓存",
+    en: "OS credential vault, loopback read-only gateway, and 64 MiB range cache",
+  },
+  cloudSecVaultTitle: {
+    zh: "系统凭据库存储与生命周期管理",
+    en: "System credential vault and connection lifecycle",
+  },
+  cloudSecVaultBody: {
+    zh: "S3 和 R2 密钥保存在平台原生凭据库中：macOS 钥匙串、Windows 凭据管理器或 Linux Secret Service（libsecret / D-Bus），绝不写入工作区 JSON、SQL 草稿、localStorage 或日志。编辑连接时不会将已保存密钥回填到界面：全部留空即保留现有密钥，填写完整新密钥（含所需 Session Token）则整体替换。关闭工作区会保留连接与 SQL；修改 Region、Endpoint、Bucket 或 Prefix 前须先关闭工作区（更改位置会清空已保存 SQL）；删除连接需要确认，仅清除本机元数据与凭据，不影响云端对象。",
+    en: "S3 and R2 keys live in your platform vault—macOS Keychain, Windows Credential Manager, or Linux Secret Service (libsecret / D-Bus)—never in workspace JSON, SQL drafts, localStorage, or logs. Saved secrets are never returned to the UI during editing: leave all credential fields blank to retain them, or enter a complete replacement set. Closing a workspace keeps the connection and SQL; close the workspace before changing Region, Endpoint, Bucket, or Prefix (changing location clears saved SQL); deleting requires confirmation and removes only local metadata and credentials without touching cloud objects.",
+  },
+  cloudSecGatewayTitle: {
+    zh: "引擎侧零云端密钥：本机短生命周期只读网关",
+    en: "Zero cloud keys in DuckDB: short-lived loopback read-only gateway",
+  },
+  cloudSecGatewayBody: {
+    zh: "查询在你的电脑本地执行。每次查询都会创建一个带随机令牌的短生命周期本机回环（loopback）只读能力网关，仅暴露本次 SQL 显式引用的精确对象 URL。DuckDB 本身拿不到任何 AWS 或 R2 凭据，且外部访问、配置修改与持久化 Secret 加载均被锁定关闭。网关仅允许 HEAD 和按字节范围的 GET，上游传输分块上限为 8 MiB，每次读取校验 ETag / If-Match 及精确字节范围，不静默回退为整文件下载。",
+    en: "Queries execute locally. For each query, Bamboo creates a random, short-lived loopback read-only capability gateway exposing only the exact objects explicitly referenced in SQL. DuckDB never receives AWS or R2 credentials, and external access, configuration edits, and persistent secret loading stay locked off. The gateway permits only HEAD and ranged GET (upstream chunks up to 8 MiB), verifies ETag/If-Match and exact byte ranges, and never silently falls back to downloading an entire object.",
+  },
+  cloudSecCacheTitle: {
+    zh: "64 MiB 全应用分块缓存与刷新校验",
+    en: "64 MiB shared range cache and per-scope validation",
+  },
+  cloudSecCacheBody: {
+    zh: "同一工作区的连续预览与翻页可在空闲 30 秒内复用已验证的对象字节块：所有读取器共享 64 MiB 保留分块缓存预算（每个缓存最多 256 个条目）以及独立的 32 MiB 在途拉取预算。每次新查询范围仍会重新发送签名 HEAD 请求，验证当前访问权限以及对象 Key、大小和 ETag，并分配全新的随机网关 URL 与 DuckDB 连接。遇到权限拒绝、凭据或位置变更、关闭或删除连接时，相关分块会立即清理。上述预算不代表应用总 RSS 内存上限，也不提供跨对象的事务快照。",
+    en: "Repeated previews and pagination in a workspace can reuse validated byte ranges for up to 30 idle seconds across an application-wide 64 MiB retained-payload cache budget (up to 256 entries per cache) plus a separate 32 MiB in-flight-fetch budget. Every new query scope still performs signed HEAD checks for current access, object key, size, and ETag, and uses fresh random gateway URLs and a new DuckDB connection. Access denial, credential or location edits, workspace closure, or connection deletion clears retained blocks. These budgets do not cap total process RSS and do not provide cross-object transactional snapshots.",
+  },
+
+  // --- Topic 3: SQL, Analysis & Export ---
+  sqlEyebrow: {
+    zh: "文档 / SQL、分析与导出",
+    en: "DOCS / SQL, ANALYSIS & EXPORT",
+  },
+  sqlTitle: {
+    zh: "工作区 SQL、全量分析、流式导出与查询记录",
+    en: "Workspace SQL, Column Analysis, Exports, and Query History",
+  },
+  sqlLede: {
+    zh: "在单个工作区内用只读 DuckDB SQL 跨文件查询，对完整查询结果运行不采样列统计与透视快照，支持四格式流式原子导出及本地私有查询记录。",
+    en: "Run read-only DuckDB SQL across files in one workspace, compute unsampled full-query column statistics and pivots, stream atomic four-format exports, and keep private local query history.",
+  },
+  sqlTocWorkspace: {
+    zh: "data 与 workspace 跨文件 SQL",
+    en: "data vs workspace SQL",
+  },
+  sqlTocAnalysis: {
+    zh: "全量列统计与透视快照",
+    en: "Column stats & pivots",
+  },
+  sqlTocExport: {
+    zh: "四格式流式原子导出",
+    en: "Four-format atomic export",
+  },
+  sqlTocHistory: {
+    zh: "本地私有查询记录",
+    en: "Local query history",
+  },
+  sqlWsHeading: {
+    zh: 'data 与 workspace."…" 跨文件查询',
+    en: 'data vs workspace."…" cross-file SQL',
+  },
+  sqlWsAlias: {
+    zh: '打开单个文件后，data 指向当前活动文件；打开文件夹或云端工作区时，点击工作区名称即可进入独立 SQL 编辑器（独立工作区编辑器没有隐式 data 别名），直接用 workspace."相对路径" 引用同工作区内的文件，无需先在侧栏逐个打开。文件名中含有双引号时写两个双引号，例如 workspace."a""b.parquet"。',
+    en: 'When a file is open, data refers to that active file. In an independent workspace editor (local folder, S3, or R2), there is no implicit data alias—reference files by exact relative path using workspace."relative/path.parquet" without opening them in the sidebar first. Double any quotation marks inside filenames, such as workspace."a""b.parquet".',
+  },
+  sqlWsLimits: {
+    zh: "跨文件与格式规则：单条查询最多引用同一工作区内的 32 个不同文件；本地文件夹工作区支持 Parquet、UTF-8 CSV 与 TSV 混合 JOIN 或 UNION ALL BY NAME（云端工作区仅支持 Parquet）。使用编辑器上方的「工作区表」可将已发现的表名安全插入光标处，不会自动运行查询。",
+    en: "Cross-file and format rules: a single query can reference up to 32 distinct files within one workspace. Local folder workspaces can JOIN or UNION ALL BY NAME across Parquet, UTF-8 CSV, and TSV (cloud workspaces are Parquet-only). Use Workspace tables above the editor to insert quoted references at the cursor without executing SQL.",
+  },
+  sqlWsBoundary: {
+    zh: "作用域与只读边界：单条查询不能跨越两个独立工作区，也不允许 ../ 路径穿越、逃逸符号链接、通配符文件名、目录或任意 URL。所有用户 SQL 在进入驱动准备或 DESCRIBE 前都会经过词法闸门与 DuckDB 独立解析器双重校验，仅允许单条 SELECT / WITH 只读查询，禁止写入、DDL、COPY、PRAGMA、安装扩展与多语句执行。请注意，SQL 校验属于应用层边界，不是操作系统级沙盒。",
+    en: "Scope and read-only boundaries: a query cannot cross independent workspaces, and ../ traversal, escaping symlinks, wildcards, directories, arbitrary paths, and remote URLs are rejected. Before driver preparation or DESCRIBE, user SQL passes both a lexical gate and DuckDB’s independent parser to permit only one read-only SELECT or WITH statement—blocking writes, DDL, COPY, PRAGMA, extension installs, and multi-statement SQL. SQL validation is an application boundary, not an OS sandbox.",
+  },
+  sqlWsCsvNote: {
+    zh: "本地 CSV / TSV 读取说明：仅支持 UTF-8（含 BOM），支持双引号多行字段与转义引号；默认首条记录为表头、所有列保持文本（保护前导零、精确小数与时间戳），可在「读取选项」调整分隔符、关闭表头或对最多 20,480 条记录开启布尔/整数/日期推断（小数与时间戳仍保持文本，需运算时请用 SQL CAST 如 amount::DECIMAL(38,9)）。读取选项按规范路径私有保存（最多 256 个文件），同样作用于工作区跨文件查询。",
+    en: "Local CSV/TSV reading options: UTF-8 only (including BOM), with quoted multiline fields and escaped quotes. By default the first record is treated as headers and all values remain text (preserving leading zeros, decimals, and timestamps). Use Reading options to pick a delimiter, disable headers, or infer booleans, integers, and dates from up to 20,480 records (decimals and timestamps stay text; cast explicitly in SQL, such as amount::DECIMAL(38,9)). Options persist privately per canonical path (up to 256 files) and apply to workspace queries.",
+  },
+  sqlAnaHeading: {
+    zh: "不采样全量列统计与透视快照",
+    en: "Unsampled full-query column statistics and pivots",
+  },
+  sqlAnaIntro: {
+    zh: "在查询成功后点击「分析」，列统计与透视都基于最后一次成功查询的完整结果计算——保留列投影、SQL LIMIT 与当前包含筛选，不受预览页码、每页行数或展示排序限制，且绝不进行采样。编辑 SQL 草稿或执行失败的查询不会覆盖已捕获的成功查询；分析会重新读取数据源（外部修改可能影响结果），资源预算与取消（Cancel / Escape）继续生效。",
+    en: "Choose Analyze after a successful query. Both Column statistics and Pivot run on the complete last successful query—retaining its column projection, SQL LIMIT, and current contains filter—without sampling and independently of preview pagination or presentation sorting. Editing SQL or a failed run never replaces the captured query. Sources are read again (external edits may affect results), and resource budgets and Cancel/Escape remain active.",
+  },
+  sqlAnaProfileTitle: {
+    zh: "列统计（Column statistics）",
+    en: "Column statistics",
+  },
+  sqlAnaProfileBody: {
+    zh: "针对所选列精确计算总行数、NULL 行数、不同非 NULL 值数量、最小值、最大值以及频次最高的 20 个值（包含 NULL）。计数与值均以精确字符串或 null 跨 IPC 传递。当不同非 NULL 值超过 10,000 个时，Bamboo 会明确报错而非返回不完整统计；可先在查询中筛选后再分析。列统计用于在分析弹窗中交互查看，不单独提供导出操作。",
+    en: "Reports exact total rows, NULL rows, distinct non-NULL values, minimum, maximum, and the 20 most frequent values (including NULL) for the selected column. Counts and values cross IPC as exact strings or null. Exceeding 10,000 distinct non-NULL values returns an error rather than a partial profile—filter the query or select a lower-cardinality column. Column statistics are viewed inside the Analysis dialog and do not have a separate export button.",
+  },
+  sqlAnaPivotTitle: {
+    zh: "透视（Pivot）与独立透视快照导出",
+    en: "Pivot and independent pivot snapshot export",
+  },
+  sqlAnaPivotBody: {
+    zh: "按一个分组列计算 COUNT、SUM、AVG、MIN 或 MAX，完整结果上限为 1,000 个分组与 4 MiB 值文本；超出任一上限会直接拒绝，绝不静默截断。COUNT 统计包含 NULL 指标在内的所有行，其他聚合遵循 DuckDB 的类型与 NULL 规则（注意 AVG 可能返回浮点 DOUBLE；文本数字请先在源查询中显式 CAST）。生成透视后，点击「导出透视结果」即可把该完整透视快照直接导出为 JSON、JSONL、CSV 或 TSV，不重新执行查询，也不影响主查询预览与主导出目标；新的成功查询或切换数据源会使旧透视导出失效。",
+    en: "Group by one column and compute COUNT, SUM, AVG, MIN, or MAX up to 1,000 groups and 4 MiB of value text; exceeding either limit rejects the result without silent truncation. COUNT counts every row including NULL metric values, while other aggregates follow DuckDB NULL and numeric rules (AVG can return floating-point DOUBLE; explicitly CAST text numbers in the source query first). Click Export pivot to save that captured complete pivot snapshot directly as JSON, JSONL, CSV, or TSV without re-running the query and without affecting the main preview or its export target. A new successful query or source switch invalidates the previous pivot export.",
+  },
+  sqlExpHeading: {
+    zh: "四格式流式原子导出与精度保护",
+    en: "Four-format streaming atomic export and precision contracts",
+  },
+  sqlExpStream: {
+    zh: "主查询的「导出」弹窗提供「当前页」（内存中的当前预览快照）或「完整结果」（在原本地或云端工作区重新执行最后成功 SQL 及其投影、筛选与排序，去掉预览翻页限制，保留显式 SQL LIMIT）。完整导出通过独立的单线程连接与原生标量接收器把结果流式写入目标文件旁的私有临时文件，保持行顺序，不把整份结果累积到引擎结果集、WebView 或 Go 切片中，支持实时已写行数进度与取消。现有文件绝不被覆盖；完整导出仅在流式写入、落盘 sync 并关闭全部成功后，通过独占硬链接原子发布到目标文件名（不支持硬链接的文件系统会报错，不会产生半成品目标文件）。",
+    en: "The main Export dialog offers Current page (the in-memory visible snapshot) or Complete result (re-executing the last successful SQL with its projection, filter, and sort in the original local or cloud workspace without preview paging, while keeping any explicit SQL LIMIT). Complete exports stream rows on a private single-threaded connection through a native scalar sink into a private temporary file beside the destination—preserving row order without accumulating the full dataset in native result storage, the WebView, or a Go slice—with written-row progress and cancellation. Existing files are never overwritten; complete exports publish atomically via an exclusive hard link only after streaming, sync, and close succeed (filesystems without hard-link support are rejected rather than publishing a partial file).",
+  },
+  sqlExpFormatsLead: {
+    zh: "四种导出格式同时适用于当前页、完整结果与透视快照，但精度与电子表格保护契约不同：",
+    en: "All four formats are available for current-page, complete-result, and pivot exports, with distinct precision and spreadsheet-safety contracts:",
+  },
+  sqlExpJson: {
+    zh: "JSON：输出包含 columns（列名与类型元数据）、rows（字符串或 null 数组）、more 与 offset 的对象。所有 64 位整数、精确小数、时间戳与嵌套值均按精确字符串输出，不经 JavaScript 浮点数转换，完整区分 NULL 与空字符串。",
+    en: "JSON: writes an object with columns (name/type metadata), rows (arrays of exact strings or null), more, and offset. Preserves 64-bit integers, exact decimals, timestamps, nested values, and the distinction between NULL and empty text without JavaScript floating-point conversion.",
+  },
+  sqlExpJsonl: {
+    zh: 'JSONL：首行为 {"columns":[...]} 元数据行，其后每行为一条 {"row":[...]} 记录（空结果也保留首行元数据）。与 JSON 一样以精确字符串/null 保护大整数与高精度小数，并按位置数组保留重复列名，适合逐行流式消费大结果。',
+    en: 'JSONL: writes {"columns":[...]} on the first line followed by one {"row":[...]} record per line (retaining the metadata line even for empty results). Uses the same exact string/null representation to protect 64-bit integers and exact decimals while preserving duplicate column positions for line-by-line streaming.',
+  },
+  sqlExpCsvTsv: {
+    zh: "CSV / TSV：包含表头及标准双引号转义的逗号/制表符记录（含多行字段）。为降低电子表格公式注入风险，表头与公式样式文本（含前导空白/控制字符及全角公式符号）会自动加前导单引号，严格校验的合法数值（含负整数与小数）保持原拼写。请注意：CSV / TSV 中 NULL 与空文本均输出为空字段，且公式样式文本会被改写——需要原始无损值、大整数无损语义或区分 NULL 与空字符串时，请使用 JSON 或 JSONL。",
+    en: "CSV / TSV: writes a header and standard double-quoted comma- or tab-delimited records (including multiline fields). To reduce spreadsheet formula injection, headers and formula-like text (including leading whitespace/control characters and full-width formula markers) receive a leading apostrophe, while strictly validated numeric values (including negative integers and decimals) keep their spelling. Because NULL and empty text both become empty fields and formula-like text is prefixed, use JSON or JSONL whenever exact unmodified values or NULL-vs-empty preservation are required.",
+  },
+  sqlHistHeading: {
+    zh: "本地私有查询记录与已保存查询",
+    en: "Private local query history and saved queries",
+  },
+  sqlHistBody1: {
+    zh: "点击编辑器右侧边缘的「查询记录」按钮可按需打开支持搜索的弹窗，不占用编辑区空间。弹窗分为「历史」与「已保存」两个页签：只有主动点击「运行查询」且成功执行后才会记入历史（自动预览、会话恢复、翻页、排序、筛选、分析与导出均不会新增记录）；点击「保存查询」可直接保存当前编辑器草稿（单行名称最多 200 个 UTF-8 字节）而无需先执行，已保存查询支持重命名。",
+    en: "The right-edge Query history button opens a searchable dialog without reserving editor space, split into History and Saved tabs. Only an explicit, successful Run query adds to History (automatic previews, session restore, paging, sorting, filtering, analysis, and exports never add entries). Save query captures the current draft without executing it (single-line name up to 200 UTF-8 bytes), and saved entries can be renamed.",
+  },
+  sqlHistBody2: {
+    zh: "默认仅显示当前数据源的记录，取消勾选后可浏览其他文件或工作区的历史；但「打开到编辑器」仅对原文件或原工作区启用，会聚焦 SQL 而不自动执行，也不会主动打开文件或重连云存储（若编辑器有未运行修改，会先提示替换或保留草稿）。「清空历史」需二次点击确认，作用于所有数据源但会保留已保存查询。",
+    en: "By default the dialog filters to the current source; uncheck Current source only to browse other sources. Open in editor is enabled only for the original file or workspace, focuses the SQL without executing it, prompts before replacing unsaved editor changes, and never opens files or reconnects cloud storage. Clear history requires a second confirmation click and retains saved queries.",
+  },
+  sqlHistStorage: {
+    zh: "存储与容量：记录以原子替换方式保存在本机应用配置目录的私有文件 query-library.json 中（不使用浏览器 localStorage），仅存精确 SQL、名称、数据源标识与时间，不含结果行或云连接凭据；该文件为本机私有但未加密，请勿在 SQL 中写入密钥。最多保留 100 条历史与 100 条已保存查询（单条 SQL 上限 32 KiB，总文件上限 8 MiB）；历史轮换不会静默删除已保存查询，无法读取的配置文件会报错并原样保留、不被覆盖。",
+    en: "Storage and limits: entries live in a private, atomically replaced query-library.json file in the app configuration directory—never in browser localStorage—storing exact SQL, names, source identities, and timestamps with no result rows or cloud credentials. Because this private local file is unencrypted, never place secrets in SQL. Up to 100 recent history entries and 100 saved queries are retained (32 KiB per SQL, 8 MiB total file limit); history eviction never deletes saved queries, and unreadable state is reported and preserved rather than overwritten.",
+  },
+
+  // --- Topic 4: Parquet Compatibility ---
+  compatEyebrow: {
+    zh: "文档 / Parquet 兼容性",
+    en: "DOCS / PARQUET COMPATIBILITY",
+  },
+  compatTitle: {
+    zh: "Parquet 兼容性：SAP 省略 scale DECIMAL、INT96 纳秒与精确数值",
+    en: "Parquet Compatibility: Legacy SAP DECIMAL, INT96 Timestamps, and Exact Numbers",
+  },
+  compatLede: {
+    zh: "原生兼容 SAP 等系统导出的省略 scale 旧版 DECIMAL，清晰区分 INT96 默认微秒与本地全纳秒方案，并诚实说明超过 38 位十进制精度时的拒绝边界。",
+    en: "Native compatibility for legacy SAP Parquet exports that omit DECIMAL scale, clear separation between default INT96 microseconds and local nanosecond reads, and an honest rejection boundary above 38 decimal digits.",
+  },
+  compatTocDecimal: {
+    zh: "SAP 省略 scale DECIMAL",
+    en: "SAP omitted DECIMAL scale",
+  },
+  compatTocInt96: {
+    zh: "INT96 纳秒精度方案",
+    en: "INT96 nanosecond precision",
+  },
+  compatTocExact: {
+    zh: "精确 64 位整数与 >38 位边界",
+    en: "Exact numbers & >38-digit limit",
+  },
+  compatDecHeading: {
+    zh: "旧版 DECIMAL：原生兼容 SAP 导出省略 scale（如 TCURR）",
+    en: "Legacy DECIMAL: native compatibility for SAP exports omitting scale (e.g. TCURR)",
+  },
+  compatDecProblem: {
+    zh: "许多来自 SAP 等企业系统的历史 Parquet 导出文件（例如公开的 TCURR 复现样例）在列元数据中为 DECIMAL 逻辑类型指定了 precision，却省略了 scale 字段。根据 Apache Parquet LogicalTypes 规范，省略的 scale 应当默认视为 0；但上游 DuckDB 2.0.1 的 Parquet 读取器要求同时提供 precision 和 scale，因此打开这类文件时会直接报错。",
+    en: "Legacy Parquet files produced by enterprise systems such as SAP (including the public TCURR reproduction) declare a DECIMAL annotation with precision while omitting scale. The Apache Parquet LogicalTypes specification defines an omitted scale as 0, but upstream DuckDB 2.0.1’s Parquet reader requires both fields and fails to open these files.",
+  },
+  compatDecFix: {
+    zh: "Bamboo 在可复现构建流程中基于固定校验和的 DuckDB 2.0.1 源码，为 parquet_extension 应用了一处定向原生读取器补丁（scripts/duckdb/decimal.patch）：仅在 scale 缺失时将其默认为 0，同时完整保留 precision/scale 合法性检查以及 INT32、INT64、定长与变长字节数组的物理类型容量校验。",
+    en: "In its reproducible native build from hash-pinned DuckDB 2.0.1 source, Bamboo applies one targeted patch to parquet_extension (scripts/duckdb/decimal.patch): it defaults only an omitted scale to 0 while keeping full precision/scale validation and physical-type capacity checks across INT32, INT64, fixed-length, and variable-length byte arrays.",
+  },
+  compatDecScope: {
+    zh: "同一套原生读取器覆盖独立本地文件、本地文件夹工作区、Amazon S3 和 Cloudflare R2，不修改源文件、不复制完整云端对象、不增加运行时下载，原有的按需 Range 读取、取消、内存/临时磁盘预算与路径边界均保持不变。",
+    en: "This same native reader covers standalone local files, local folder workspaces, Amazon S3, and Cloudflare R2 without modifying source files, copying complete cloud objects, or introducing runtime downloads—retaining existing ranged reads, cancellation, resource budgets, and path boundaries.",
+  },
+  compatDecSpecLink: {
+    zh: "Apache Parquet DECIMAL 规范 ↗",
+    en: "Apache Parquet DECIMAL specification ↗",
+  },
+  compatInt96Heading: {
+    zh: "旧版 INT96 时间戳：默认微秒与本地 int96_as='struct' 全纳秒方案",
+    en: "Legacy INT96 timestamps: default microseconds vs local int96_as='struct' nanoseconds",
+  },
+  compatInt96Intro: {
+    zh: "INT96 已在 Parquet 规范中弃用，但历史数据湖（如旧版 Spark / Hive 产物）中仍常见。INT96 内部以儒略日（Julian day）加午夜起纳秒数存储。在本地文件、文件夹工作区、Amazon S3 和 Cloudflare R2 中，Bamboo 默认保留 DuckDB 的 TIMESTAMP 映射，确保普通日期函数、比较与时间间隔运算开箱即用；但该默认读取只保留 6 位微秒精度：",
+    en: "INT96 is deprecated in the Parquet specification but remains common in legacy Spark and Hive datasets. Internally, INT96 stores a Julian day plus nanoseconds since midnight. Across local files, folder workspaces, Amazon S3, and Cloudflare R2, Bamboo preserves DuckDB’s default TIMESTAMP mapping so ordinary date functions, comparisons, and interval arithmetic keep working—at microsecond precision only:",
+  },
+  compatInt96Tradeoff: {
+    zh: "重要提醒：默认结果（及对该结果的导出）会截断最后三位纳秒数字，读入后再 CAST 为 TIMESTAMP_NS 也无法找回丢失的精度。现代 INT64 时间戳列不受影响，继续保留其原始类型与精度。",
+    en: "Important: default results and exports of those results truncate the final three nanosecond digits, and casting an already-read value to TIMESTAMP_NS cannot recover them. Modern INT64 timestamp columns are unaffected and keep their native types and precision.",
+  },
+  compatInt96StructIntro: {
+    zh: "如果必须保留全部 9 位纳秒小数以及 0001–9999 年完整日期范围，可先在 Bamboo 中打开目标本地文件，再在 SQL 编辑器中使用下方显式查询（将示例路径替换为该已打开文件的绝对规范路径；Windows 可使用正斜杠如 C:/Data/file.parquet）：",
+    en: "When you need all 9 nanosecond digits and dates from 0001 through 9999, open the local file in Bamboo first and run the explicit query below, replacing the example path with that opened file’s absolute canonical path (on Windows, forward slashes like C:/Data/file.parquet work):",
+  },
+  compatInt96StructExplain: {
+    zh: '只有这条显式查询会将 INT96 列返回为 STRUCT(date DATE, "time" TIME_NS)，完整保留 0001–9999 年日期、9 位纳秒小数与 NULL，并可对结果直接导出而不丢失纳秒位。你也可以按子字段分别筛选和排序（将 stamp 替换为实际列名）：',
+    en: 'Only this explicit query returns INT96 columns as STRUCT(date DATE, "time" TIME_NS), preserving dates from 0001 through 9999, all 9 fractional digits, and NULL, and allowing export without losing those digits. You can also select, filter, and sort the child fields directly (replace stamp with your column name):',
+  },
+  compatInt96Boundaries: {
+    zh: "边界与为何不用 int96_as='timestamp_ns'：该显式方案仅适用于已打开且获准读取的本地文件，不会暴露云端网关 URL，不提供云端高精度开关，也不允许借此访问未打开文件或任意网络地址；默认 data / workspace 视图的 TIMESTAMP 结构不会改变。单独使用 int96_as='timestamp_ns' 不是全日期范围的替代方案——超出其较窄年份范围的日期可能会变成 infinity。",
+    en: "Boundaries and why not int96_as='timestamp_ns': this explicit recipe works only for an already-opened, authorized local file—it does not expose cloud gateway URLs, add a cloud precision switch, or grant access to unopened files or arbitrary URLs, and default data / workspace views stay TIMESTAMP. Using int96_as='timestamp_ns' alone is not a full-range alternative because dates outside its narrower range can turn into infinity.",
+  },
+  compatExactHeading: {
+    zh: "64 位整数、DECIMAL(≤38) 精确传递与超过 38 位的拒绝边界",
+    en: "Exact 64-bit integers, DECIMAL(≤38), and rejecting precision above 38",
+  },
+  compatExactSafe: {
+    zh: "端到端精确数值传递：所有受支持的 64 位整数（BIGINT / UBIGINT）、精度在 38 位以内的 DECIMAL、时间戳、嵌套结构及 NULL 值，都会作为精确字符串（或 null）穿过 Go 后端、桌面 IPC 桥接、前端表格渲染以及 JSON / JSONL 导出，绝不经过有损的 JavaScript Number（53 位双精度浮点）转换。",
+    en: "End-to-end exact values: supported 64-bit integers (BIGINT / UBIGINT), DECIMAL values up to 38 digits of precision, timestamps, nested values, and NULL travel as exact strings (or null) through Go, desktop IPC, table rendering, and JSON/JSONL export—never routed through lossy JavaScript IEEE 754 numbers.",
+  },
+  compatExactLimitTitle: {
+    zh: "诚实边界：拒绝超过 38 位的 DECIMAL，不做静默浮点近似",
+    en: "Honest boundary: precision above 38 is rejected, never approximated",
+  },
+  compatExactLimitBody: {
+    zh: "当 Parquet 文件声明了超过 38 位精度的 DECIMAL 列时，上游 DuckDB 可能会回退到有损的浮点近似表示。Bamboo 的原生读取器补丁主动保留了严格的 38 位上限，遇到精度大于 38 的 DECIMAL 列会直接拒绝并返回明确错误，绝不把财务或高精度数值静默近似为浮点数。如需查看构建与回归验证细节，可阅读仓库中的完整兼容文档。",
+    en: "When a Parquet file declares DECIMAL precision above 38 digits, upstream DuckDB can fall back to lossy floating-point approximation. Bamboo’s native reader patch explicitly rejects DECIMAL precision above 38 with a clear error instead of silently approximating financial or high-precision numbers as floats. Such wider decimals remain unsupported rather than silently rounded.",
   },
 });

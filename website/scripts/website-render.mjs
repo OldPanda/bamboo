@@ -2,16 +2,25 @@
 import {
   pageMetadata,
   docsMetadata,
+  docsTopics,
   softwareFeatures,
   siteOrigin,
   translations,
 } from "../content.js";
 
+const docsTopicsBySlug = new Map(
+  docsTopics.map((topic) => [topic.slug, topic]),
+);
+
 export const canonicalRoutes = [
-  { language: "en", path: "/en/", isDocs: false },
-  { language: "zh", path: "/zh/", isDocs: false },
-  { language: "en", path: "/en/docs/", isDocs: true },
-  { language: "zh", path: "/zh/docs/", isDocs: true },
+  { language: "en", path: "/en/", isDocs: false, topic: null },
+  { language: "zh", path: "/zh/", isDocs: false, topic: null },
+  { language: "en", path: "/en/docs/", isDocs: true, topic: null },
+  { language: "zh", path: "/zh/docs/", isDocs: true, topic: null },
+  ...docsTopics.flatMap((topic) => [
+    { language: "en", path: `/en/docs/${topic.slug}/`, isDocs: true, topic },
+    { language: "zh", path: `/zh/docs/${topic.slug}/`, isDocs: true, topic },
+  ]),
 ];
 
 const author = {
@@ -53,8 +62,16 @@ function translated(key, language) {
 /** Emit complete translated HTML; fail if a translation would replace nested markup. */
 export function renderPage(template, language, _path, catalog = null) {
   const isDocs = template.includes('data-page="docs"');
-  const suffix = isDocs ? "docs/" : "";
-  const meta = (isDocs ? docsMetadata : pageMetadata)[language];
+  const topicSlug = template.match(/data-docs-topic="([a-z0-9-]+)"/)?.[1] || "";
+  const topic = topicSlug ? docsTopicsBySlug.get(topicSlug) : null;
+  if (topicSlug && !topic) throw Error(`Unknown docs topic: ${topicSlug}`);
+  const suffix = isDocs ? (topic ? `docs/${topic.slug}/` : "docs/") : "";
+  const metaSource = topic
+    ? topic.metadata
+    : isDocs
+      ? docsMetadata
+      : pageMetadata;
+  const meta = metaSource[language];
   const url = `${siteOrigin}/${language}/${suffix}`;
   const lang = language === "en" ? "en" : "zh-CN";
   const version = releaseVersion(catalog);
@@ -68,6 +85,30 @@ export function renderPage(template, language, _path, catalog = null) {
     isPartOf: { "@id": `${siteOrigin}/#website` },
     about: { "@id": `${siteOrigin}/#software` },
   };
+  const breadcrumbItems = [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: "Bamboo",
+      item: `${siteOrigin}/${language}/`,
+    },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: translations.docsNav[language],
+      item: `${siteOrigin}/${language}/docs/`,
+    },
+    ...(topic
+      ? [
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: translations[topic.navKey][language],
+            item: url,
+          },
+        ]
+      : []),
+  ];
   const docsEntities = isDocs
     ? [
         {
@@ -84,20 +125,7 @@ export function renderPage(template, language, _path, catalog = null) {
         {
           "@type": "BreadcrumbList",
           "@id": `${url}#breadcrumb`,
-          itemListElement: [
-            {
-              "@type": "ListItem",
-              position: 1,
-              name: "Bamboo",
-              item: `${siteOrigin}/${language}/`,
-            },
-            {
-              "@type": "ListItem",
-              position: 2,
-              name: translations.docsNav[language],
-              item: url,
-            },
-          ],
+          itemListElement: breadcrumbItems,
         },
       ]
     : [];
@@ -173,8 +201,7 @@ export function renderPage(template, language, _path, catalog = null) {
       "og:description": meta.description,
       "og:url": url,
       "og:locale": meta.locale,
-      "og:locale:alternate":
-        pageMetadata[language === "en" ? "zh" : "en"].locale,
+      "og:locale:alternate": metaSource[language === "en" ? "zh" : "en"].locale,
       "og:image": meta.image,
       "og:image:alt": meta.imageAlt,
       "og:image:type": "image/png",
@@ -233,12 +260,13 @@ export function renderPage(template, language, _path, catalog = null) {
     `<option value="${language}" selected>`,
   );
   html = html.replace(
-    /<a\b[^>]*data-route="(home|docs)"[^>]*>/g,
+    /<a\b[^>]*data-route="(home|docs(?:\/[a-z0-9-]+)?)"[^>]*>/g,
     (tag, route) => {
       const fragment = tag.match(/href="[^"]*(#[^"]*)"/)?.[1] || "";
+      const target = route === "home" ? "" : `${route}/`;
       return tag.replace(
         /href="[^"]*"/,
-        `href="/${language}/${route === "docs" ? "docs/" : ""}${fragment}"`,
+        `href="/${language}/${target}${fragment}"`,
       );
     },
   );
@@ -282,10 +310,18 @@ export function llmsTxt(catalog) {
       ? `- ${label}: ${asset.name} (${(asset.size / 1000000).toFixed(1)} MB) — ${asset.url}`
       : `- ${label}: Not published yet`;
   });
-  const pageLines = canonicalRoutes.map(({ language, path, isDocs }) => {
-    const meta = (isDocs ? docsMetadata : pageMetadata)[language];
-    const kind = isDocs ? "Docs" : "Home";
+  const pageLines = canonicalRoutes.map(({ language, path, isDocs, topic }) => {
     const locale = language === "en" ? "English" : "Chinese";
+    if (topic) {
+      const label = translations[topic.navKey][language];
+      const summary =
+        language === "en"
+          ? topic.llmsSummary
+          : translations[topic.summaryKey].zh;
+      return `- [Bamboo Docs — ${label} (${locale})](${siteOrigin}${path}): ${summary}`;
+    }
+    const meta = (isDocs ? docsMetadata : pageMetadata)[language];
+    const kind = isDocs ? "Docs Overview" : "Home";
     return `- [Bamboo ${kind} (${locale})](${siteOrigin}${path}): ${meta.title}`;
   });
   return [

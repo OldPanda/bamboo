@@ -18,6 +18,7 @@ import test from "node:test";
 import {
   pageMetadata,
   docsMetadata,
+  docsTopics,
   softwareFeatures,
   translations,
 } from "../content.js";
@@ -32,6 +33,7 @@ async function fixture(t) {
   for (const file of [
     "index.html",
     "docs.html",
+    "docs",
     "docs.css",
     "styles.css",
     "site.js",
@@ -113,21 +115,33 @@ test("deployment includes only public files and removes stale build contents", a
     output.filter((path) => !path.startsWith("assets/")),
     [
       "_headers",
+      "docs/cloud-s3-r2/index.html",
       "docs/index.html",
+      "docs/install/index.html",
+      "docs/parquet-compatibility/index.html",
+      "docs/sql-analysis/index.html",
+      "en/docs/cloud-s3-r2/index.html",
       "en/docs/index.html",
+      "en/docs/install/index.html",
+      "en/docs/parquet-compatibility/index.html",
+      "en/docs/sql-analysis/index.html",
       "en/index.html",
       "index.html",
       "llms.txt",
       "robots.txt",
       "sitemap.xml",
+      "zh/docs/cloud-s3-r2/index.html",
       "zh/docs/index.html",
+      "zh/docs/install/index.html",
+      "zh/docs/parquet-compatibility/index.html",
+      "zh/docs/sql-analysis/index.html",
       "zh/index.html",
     ],
   );
   assert.equal(output.filter((path) => /\.(css|js)$/.test(path)).length, 2);
   assert.equal(
     output.length,
-    (await readdir(join(source, "assets"))).length + 12,
+    (await readdir(join(source, "assets"))).length + 24,
   );
   for (const path of output) {
     assert(!path.includes("private"));
@@ -289,15 +303,24 @@ test("both locale routes serve translated content and reciprocal SEO without Jav
     assert(html.includes(language === "en" ? "Privacy Policy" : "隐私政策"));
     assert.match(
       html,
-      new RegExp(`data-route="docs"\\s+href="/${language}/docs/#int96"`),
-      "FAQ INT96 link must target the active locale docs anchor",
+      new RegExp(
+        `data-route="docs/cloud-s3-r2"\\s+href="/${language}/docs/cloud-s3-r2/"`,
+      ),
+      "FAQ S3/R2 link must target the active locale cloud topic guide",
     );
     assert.match(
       html,
       new RegExp(
-        `data-route="docs"\\s+href="/${language}/docs/#legacy-decimal"`,
+        `data-route="docs/parquet-compatibility"\\s+href="/${language}/docs/parquet-compatibility/#int96"`,
       ),
-      "FAQ DECIMAL link must target the active locale docs anchor",
+      "FAQ INT96 link must target the active locale parquet-compatibility anchor",
+    );
+    assert.match(
+      html,
+      new RegExp(
+        `data-route="docs/parquet-compatibility"\\s+href="/${language}/docs/parquet-compatibility/#legacy-decimal"`,
+      ),
+      "FAQ DECIMAL link must target the active locale parquet-compatibility anchor",
     );
     const compareTable = html.match(
       /<table\b[^>]*class="compare-table"[\s\S]*?<\/table>/,
@@ -462,6 +485,14 @@ test("both locale routes serve translated content and reciprocal SEO without Jav
       "https://getbamboo.app/zh/",
       "https://getbamboo.app/en/docs/",
       "https://getbamboo.app/zh/docs/",
+      "https://getbamboo.app/en/docs/install/",
+      "https://getbamboo.app/zh/docs/install/",
+      "https://getbamboo.app/en/docs/cloud-s3-r2/",
+      "https://getbamboo.app/zh/docs/cloud-s3-r2/",
+      "https://getbamboo.app/en/docs/sql-analysis/",
+      "https://getbamboo.app/zh/docs/sql-analysis/",
+      "https://getbamboo.app/en/docs/parquet-compatibility/",
+      "https://getbamboo.app/zh/docs/parquet-compatibility/",
     ],
   );
   assert(!/lastmod|priority|changefreq|\?lang=|#privacy/.test(xml));
@@ -505,6 +536,12 @@ test("llms.txt is generated deterministically from verified sources with valid r
   assert(siteUrls.includes("/zh/"));
   assert(siteUrls.includes("/en/docs/"));
   assert(siteUrls.includes("/zh/docs/"));
+  for (const topic of docsTopics) {
+    assert(siteUrls.includes(`/en/docs/${topic.slug}/`), topic.slug);
+    assert(siteUrls.includes(`/zh/docs/${topic.slug}/`), topic.slug);
+    assert(text.includes(topic.llmsSummary), topic.slug);
+    assert(text.includes(translations[topic.summaryKey].zh), topic.slug);
+  }
   for (const route of new Set(siteUrls)) {
     const target = route.endsWith("/")
       ? join(f.site, route.slice(1), "index.html")
@@ -760,6 +797,240 @@ test("documentation has static bilingual content, working routes and page-specif
       2,
       "Keep the desktop and mobile documentation links",
     );
+    for (const topic of docsTopics) {
+      assert.match(
+        html,
+        new RegExp(
+          `data-route="docs/${topic.slug}"\\s+href="/${language}/docs/${topic.slug}/"`,
+        ),
+        `Docs overview must link to topic ${topic.slug}`,
+      );
+    }
+  }
+});
+
+test("all four bilingual topic subpages have complete SEO, JSON-LD, factual content and zero broken links", async (t) => {
+  const f = await fixture(t);
+  success(f.build());
+  const catalog = JSON.parse(
+    await readFile(join(source, "downloads.json"), "utf8"),
+  );
+  const escapeHTML = (value) =>
+    String(value)
+      .replaceAll("&", "&amp;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;");
+  const seenTitles = new Set();
+  const seenH1s = new Set();
+  for (const topic of docsTopics) {
+    for (const [language, route, canonicalRoute] of [
+      ["en", `/en/docs/${topic.slug}/`, `/en/docs/${topic.slug}/`],
+      ["zh", `/zh/docs/${topic.slug}/`, `/zh/docs/${topic.slug}/`],
+      ["en", `/docs/${topic.slug}/`, `/en/docs/${topic.slug}/`],
+    ]) {
+      const html = await readFile(join(f.site, route, "index.html"), "utf8");
+      languageNavigation(html);
+      assert(html.includes('data-page="docs"'));
+      assert(html.includes(`data-docs-topic="${topic.slug}"`));
+      const h1s = [...html.matchAll(/<h1\b[^>]*>([^<]+)<\/h1>/g)].map(
+        (m) => m[1],
+      );
+      assert.equal(h1s.length, 1, `${route} must have exactly one H1`);
+      const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
+      assert.equal(title, escapeHTML(topic.metadata[language].title), route);
+      if (route === canonicalRoute) {
+        assert(!seenTitles.has(title), `Duplicate title: ${title}`);
+        seenTitles.add(title);
+        assert(!seenH1s.has(h1s[0]), `Duplicate H1: ${h1s[0]}`);
+        seenH1s.add(h1s[0]);
+      }
+      const canonical = `https://getbamboo.app${canonicalRoute}`;
+      assert.equal([...html.matchAll(/rel="canonical"/g)].length, 1);
+      assert(html.includes(`<link rel="canonical" href="${canonical}"`), route);
+      for (const [code, path] of [
+        ["en", `/en/docs/${topic.slug}/`],
+        ["zh-CN", `/zh/docs/${topic.slug}/`],
+        ["x-default", `/docs/${topic.slug}/`],
+      ]) {
+        assert(
+          html.includes(
+            `hreflang="${code}" href="https://getbamboo.app${path}"`,
+          ),
+          `${route} missing hreflang ${code}`,
+        );
+      }
+      const meta = (name) =>
+        html.match(
+          new RegExp(`<meta (?:property|name)="${name}" content="([^"]+)"`),
+        )?.[1];
+      assert.equal(
+        meta("description"),
+        escapeHTML(topic.metadata[language].description),
+      );
+      assert.equal(meta("og:url"), canonical);
+      assert.equal(meta("og:title"), title);
+      assert.equal(meta("twitter:title"), title);
+      assert.equal(meta("og:description"), meta("description"));
+      assert.equal(meta("twitter:description"), meta("description"));
+      const schema = JSON.parse(
+        html.match(
+          /<script id="structured-data" type="application\/ld\+json">([^<]+)<\/script>/,
+        )[1],
+      );
+      const webPage = schema["@graph"].find((n) => n["@type"] === "WebPage");
+      const article = schema["@graph"].find(
+        (n) => n["@type"] === "TechArticle",
+      );
+      const breadcrumb = schema["@graph"].find(
+        (n) => n["@type"] === "BreadcrumbList",
+      );
+      const software = schema["@graph"].find(
+        (n) => n["@type"] === "SoftwareApplication",
+      );
+      assert.equal(webPage.url, canonical);
+      assert.deepEqual(webPage.mainEntity, { "@id": `${canonical}#article` });
+      assert.deepEqual(webPage.breadcrumb, {
+        "@id": `${canonical}#breadcrumb`,
+      });
+      assert.equal(article["@id"], `${canonical}#article`);
+      assert.equal(article.url, canonical);
+      assert.equal(article.headline, topic.metadata[language].title);
+      assert.equal(article.inLanguage, language === "en" ? "en" : "zh-CN");
+      assert.deepEqual(breadcrumb.itemListElement, [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Bamboo",
+          item: `https://getbamboo.app/${language}/`,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: language === "en" ? "Docs" : "文档",
+          item: `https://getbamboo.app/${language}/docs/`,
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: translations[topic.navKey][language],
+          item: canonical,
+        },
+      ]);
+      assert.equal(software.softwareVersion, catalog.tag.slice(1));
+      assert(
+        !/aggregateRating|reviewCount|ratingValue|downloadUrl/.test(
+          JSON.stringify(schema),
+        ),
+      );
+      // Every id is unique; every fragment and internal route resolves.
+      const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+      assert.equal(new Set(ids).size, ids.length, `Unique anchors in ${route}`);
+      for (const match of html.matchAll(/<a\b[^>]*href="(#[^"]+)"/g)) {
+        assert(
+          ids.includes(match[1].slice(1)),
+          `Broken anchor ${match[1]} in ${route}`,
+        );
+      }
+      for (const match of html.matchAll(
+        /<a\b[^>]*href="(\/(?:en|zh|docs)[^"#]*)(#[^"]*)?"/g,
+      )) {
+        const targetPath = match[1].endsWith("/")
+          ? join(f.site, match[1].slice(1), "index.html")
+          : join(f.site, match[1].slice(1));
+        assert(
+          (await readFile(targetPath, "utf8")).length > 0,
+          `Broken internal route ${match[1]} in ${route}`,
+        );
+      }
+      assert(
+        !/<!-- (?:PACKAGE|MACOS_DMG_NAME|WINDOWS_SETUP_NAME|LINUX_DEB_NAME)|SEO_HEAD|undefined|\/Users\/|\/home\//.test(
+          html,
+        ),
+      );
+      for (const match of html.matchAll(/data-i18n="([^"]+)"[^>]*>([^<]*)</g)) {
+        assert.equal(
+          match[2],
+          escapeHTML(translations[match[1]][language]),
+          `${route}: ${match[1]}`,
+        );
+      }
+      if (topic.slug === "install") {
+        assert.equal([...html.matchAll(/data-package="/g)].length, 5);
+        assert(html.includes("shasum -a 256"));
+        assert(html.includes("Get-FileHash -Algorithm SHA256"));
+        assert(html.includes("sha256sum -c"));
+        assert(html.includes(catalog.packages.macosDmg.name));
+        assert(html.includes(catalog.packages.windowsSetup.name));
+        assert(html.includes(catalog.packages.linuxDeb.name));
+        assert(html.includes("libsecret"));
+        assert(html.includes("WebView2"));
+        assert(html.includes("SmartScreen"));
+        assert(
+          html.includes(language === "en" ? "not been validated" : "尚未验证"),
+        );
+      } else if (topic.slug === "cloud-s3-r2") {
+        assert(html.includes("s3:ListBucket"));
+        assert(html.includes("s3:GetObject"));
+        assert(html.includes("s3:prefix"));
+        assert(html.includes("CORS"));
+        assert(html.includes("64 MiB"));
+        assert(html.includes("Object Read"));
+      } else if (topic.slug === "sql-analysis") {
+        assert(html.includes("UNION"));
+        assert(html.includes("32"));
+        assert(html.includes("10,000"));
+        assert(html.includes("1,000"));
+        assert(html.includes("JSONL"));
+        assert(html.includes("query-library.json"));
+      } else if (topic.slug === "parquet-compatibility") {
+        assert(html.includes("TCURR"));
+        assert.match(
+          html.replace(/<[^>]*>/g, "").replaceAll("&#x27;", "'"),
+          /int96_as='struct'/,
+        );
+        assert(html.includes("0001–9999"));
+        assert(html.includes("38"));
+      }
+    }
+  }
+  // Verify _headers covers every emitted HTML route with exactly one revalidating Cache-Control rule.
+  const rawHeaders = await readFile(join(f.site, "_headers"), "utf8");
+  const cacheRules = rawHeaders
+    .trim()
+    .split(/\n\n+/)
+    .map((block) => {
+      const [pattern, ...lines] = block.split("\n");
+      const cache = lines
+        .map((line) => line.trim())
+        .find((line) => line.startsWith("Cache-Control:"));
+      return cache ? { pattern: pattern.trim(), cache } : null;
+    })
+    .filter(Boolean);
+  const matchesPattern = (pattern, route) => {
+    if (pattern.endsWith("/*")) {
+      return route.startsWith(pattern.slice(0, -1));
+    }
+    return pattern === route;
+  };
+  const htmlRoutes = (await files(f.site))
+    .filter((file) => file.endsWith(".html"))
+    .map((file) =>
+      file === "index.html" ? "/" : `/${file.replace(/index\.html$/, "")}`,
+    );
+  for (const route of htmlRoutes) {
+    const matched = cacheRules.filter((rule) =>
+      matchesPattern(rule.pattern, route),
+    );
+    assert.equal(
+      matched.length,
+      1,
+      `Expected exactly one Cache-Control rule for ${route}, got ${matched.length}`,
+    );
+    assert.equal(
+      matched[0].cache,
+      "Cache-Control: public, max-age=0, must-revalidate",
+    );
   }
 });
 
@@ -800,6 +1071,22 @@ test("documentation downloads follow the catalog and its preview is self-contain
     !html.includes(
       'href="https://github.com/OldPanda/bamboo/releases/download/',
     ),
+  );
+  const installTopicHtml = await readFile(
+    join(f.site, "en/docs/install/index.html"),
+    "utf8",
+  );
+  assert.equal(
+    [...installTopicHtml.matchAll(/class="package-unavailable"/g)].length,
+    5,
+  );
+  assert(
+    !installTopicHtml.includes(
+      'href="https://github.com/OldPanda/bamboo/releases/download/',
+    ),
+  );
+  assert(
+    installTopicHtml.includes("Bamboo-&lt;version&gt;-macOS-arm64.dmg.sha256"),
   );
 });
 

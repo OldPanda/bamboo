@@ -1,0 +1,224 @@
+<main id="main" class="docs-page">
+  <div class="shell docs-intro">
+    <nav
+      class="docs-breadcrumb"
+      aria-label="面包屑导航"
+      data-i18n-aria-label="docsBreadcrumbAria"
+    >
+      <ol>
+        <li><a data-route="home" href="/zh/">Bamboo</a></li>
+        <li>
+          <a data-route="docs" href="/zh/docs/"
+            ><span data-i18n="docsNav">文档</span></a
+          >
+        </li>
+        <li>
+          <span aria-current="page" data-i18n="topicSqlNav"
+            >工作区 SQL、分析与导出</span
+          >
+        </li>
+      </ol>
+    </nav>
+    <p data-i18n="sqlEyebrow" class="eyebrow">文档 / SQL、分析与导出</p>
+    <h1 data-i18n="sqlTitle">工作区 SQL、全量分析、流式导出与查询记录</h1>
+    <p data-i18n="sqlLede" class="docs-lede">
+      在单个工作区内用只读 DuckDB SQL
+      跨文件查询，对完整查询结果运行不采样列统计与透视快照，支持四格式流式原子导出及本地私有查询记录。
+    </p>
+  </div>
+  <div class="shell docs-layout">
+    <nav
+      class="docs-toc"
+      aria-label="文档目录"
+      data-i18n-aria-label="docsContents"
+    >
+      <p data-i18n="docsContents" class="docs-toc-title">文档目录</p>
+      <ol>
+        <li>
+          <a href="#data-vs-workspace"
+            ><span aria-hidden="true">01</span
+            ><span data-i18n="sqlTocWorkspace"
+              >data 与 workspace 跨文件 SQL</span
+            ></a
+          >
+        </li>
+        <li>
+          <a href="#analysis-and-pivots"
+            ><span aria-hidden="true">02</span
+            ><span data-i18n="sqlTocAnalysis">全量列统计与透视快照</span></a
+          >
+        </li>
+        <li>
+          <a href="#exports"
+            ><span aria-hidden="true">03</span
+            ><span data-i18n="sqlTocExport">四格式流式原子导出</span></a
+          >
+        </li>
+        <li>
+          <a href="#query-history"
+            ><span aria-hidden="true">04</span
+            ><span data-i18n="sqlTocHistory">本地私有查询记录</span></a
+          >
+        </li>
+      </ol>
+      <div class="docs-toc-group">
+        <p data-i18n="docsAllGuides" class="docs-toc-title">所有专题</p>
+        <a data-route="docs" href="/zh/docs/" class="docs-toc-topic"
+          ><span data-i18n="docsOverviewLink">文档总览（快速开始）</span></a
+        >
+        <a
+          data-route="docs/install"
+          href="/zh/docs/install/"
+          class="docs-toc-topic"
+          ><span data-i18n="topicInstallNav">三平台安装与校验</span></a
+        >
+        <a
+          data-route="docs/cloud-s3-r2"
+          href="/zh/docs/cloud-s3-r2/"
+          class="docs-toc-topic"
+          ><span data-i18n="topicCloudNav">Amazon S3 与 Cloudflare R2</span></a
+        >
+        <a
+          data-route="docs/sql-analysis"
+          href="/zh/docs/sql-analysis/"
+          class="docs-toc-topic"
+          aria-current="page"
+          ><span data-i18n="topicSqlNav">工作区 SQL、分析与导出</span></a
+        >
+        <a
+          data-route="docs/parquet-compatibility"
+          href="/zh/docs/parquet-compatibility/"
+          class="docs-toc-topic"
+          ><span data-i18n="topicCompatNav">Parquet 兼容性与精确数值</span></a
+        >
+      </div>
+    </nav>
+    <div class="docs-content">
+      <section
+        id="data-vs-workspace"
+        tabindex="-1"
+        aria-labelledby="ws-sql-title"
+      >
+        <h2 data-i18n="sqlWsHeading" id="ws-sql-title">
+          data 与 workspace."…" 跨文件查询
+        </h2>
+        <p data-i18n="sqlWsAlias">
+          单文件使用 data，工作区跨文件使用 workspace."相对路径"。
+        </p>
+        <p data-i18n="sqlWsLimits">
+          单工作区最多 32 个文件，支持本地 Parquet 与 CSV/TSV 跨文件 JOIN 与
+          UNION ALL BY NAME。
+        </p>
+        <pre
+          tabindex="0"
+          aria-label="Workspace JOIN SQL"
+          data-code-example="workspace-join"
+        ><code><span class="sql-keyword">SELECT</span> o.order_id, o.amount, c.customer_name
+<span class="sql-keyword">FROM</span> workspace."orders.parquet" <span class="sql-keyword">AS</span> o
+<span class="sql-keyword">JOIN</span> workspace."customers.csv" <span class="sql-keyword">AS</span> c
+  <span class="sql-keyword">ON</span> o.customer_id = c.customer_id
+<span class="sql-keyword">ORDER</span> <span class="sql-keyword">BY</span> o.order_id;</code></pre>
+        <pre
+          tabindex="0"
+          aria-label="Workspace UNION ALL BY NAME SQL"
+          data-code-example="workspace-union"
+        ><code><span class="sql-keyword">SELECT</span> * <span class="sql-keyword">FROM</span> workspace."2025/orders.parquet"
+<span class="sql-keyword">UNION</span> <span class="sql-keyword">ALL</span> <span class="sql-keyword">BY</span> NAME
+<span class="sql-keyword">SELECT</span> * <span class="sql-keyword">FROM</span> workspace."2026/orders.parquet";</code></pre>
+        <p data-i18n="sqlWsBoundary" class="docs-note">
+          单条查询不能跨越独立工作区，且严格为只读。
+        </p>
+        <p data-i18n="sqlWsCsvNote">
+          本地 CSV/TSV 默认首行为表头且保留文本值。
+        </p>
+      </section>
+      <section
+        id="analysis-and-pivots"
+        tabindex="-1"
+        aria-labelledby="analysis-title"
+      >
+        <h2 data-i18n="sqlAnaHeading" id="analysis-title">
+          不采样全量列统计与透视快照
+        </h2>
+        <p data-i18n="sqlAnaIntro">
+          列统计与透视均基于完整最后一次成功查询，不采样。
+        </p>
+        <h3 data-i18n="sqlAnaProfileTitle">列统计（Column statistics）</h3>
+        <p data-i18n="sqlAnaProfileBody">
+          计算总行数、NULL 数、不同非 NULL 值、最小/最大值与 Top 20 频次。
+        </p>
+        <h3 data-i18n="sqlAnaPivotTitle">透视（Pivot）与独立透视快照导出</h3>
+        <p data-i18n="sqlAnaPivotBody">
+          按分组计算 COUNT/SUM/AVG/MIN/MAX，并支持导出独立完整透视快照。
+        </p>
+      </section>
+      <section id="exports" tabindex="-1" aria-labelledby="exports-title">
+        <h2 data-i18n="sqlExpHeading" id="exports-title">
+          四格式流式原子导出与精度保护
+        </h2>
+        <p data-i18n="sqlExpStream">
+          完整结果导出通过流式写入与独占硬链接原子发布，绝不覆盖已有文件。
+        </p>
+        <p data-i18n="sqlExpFormatsLead">
+          四种格式适用于当前页、完整结果与透视快照：
+        </p>
+        <ol>
+          <li data-i18n="sqlExpJson">JSON 保留精确字符串与 NULL。</li>
+          <li data-i18n="sqlExpJsonl">
+            JSONL 首行为列元数据，逐行输出精确记录并保护大整数精度。
+          </li>
+          <li data-i18n="sqlExpCsvTsv">
+            CSV / TSV 提供防公式注入保护，NULL 与空文本输出为空字段。
+          </li>
+        </ol>
+      </section>
+      <section id="query-history" tabindex="-1" aria-labelledby="history-title">
+        <h2 data-i18n="sqlHistHeading" id="history-title">
+          本地私有查询记录与已保存查询
+        </h2>
+        <p data-i18n="sqlHistBody1">右侧查询记录按钮提供历史与已保存页签。</p>
+        <p data-i18n="sqlHistBody2">
+          打开到编辑器仅对原数据源启用，不会自动执行 SQL。
+        </p>
+        <p data-i18n="sqlHistStorage" class="docs-note">
+          保存在本机私有 query-library.json，不使用 localStorage。
+        </p>
+      </section>
+      <nav
+        class="docs-related"
+        aria-label="相关专题文档"
+        data-i18n-aria-label="docsRelatedTitle"
+      >
+        <h2 data-i18n="docsRelatedTitle">相关专题文档</h2>
+        <div class="docs-related-grid">
+          <a
+            class="docs-topic-card"
+            data-route="docs/install"
+            href="/zh/docs/install/"
+          >
+            <strong data-i18n="topicInstallNav">三平台安装与校验</strong>
+            <span data-i18n="topicInstallCardDesc">安装与校验指南</span>
+          </a>
+          <a
+            class="docs-topic-card"
+            data-route="docs/cloud-s3-r2"
+            href="/zh/docs/cloud-s3-r2/"
+          >
+            <strong data-i18n="topicCloudNav"
+              >Amazon S3 与 Cloudflare R2</strong
+            >
+            <span data-i18n="topicCloudCardDesc">云端工作区指南</span>
+          </a>
+          <a
+            class="docs-topic-card"
+            data-route="docs/parquet-compatibility"
+            href="/zh/docs/parquet-compatibility/"
+          >
+            <strong data-i18n="topicCompatNav">Parquet 兼容性与精确数值</strong>
+            <span data-i18n="topicCompatCardDesc">兼容性与精度指南</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+  </div>
+</main>

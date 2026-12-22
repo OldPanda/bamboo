@@ -1001,15 +1001,17 @@
             </summary>
             <p>
               <span data-i18n="faqCloudDiffAnswer"
-                >主要有三点区别：第一，Bamboo 从本机直接发起签名 HTTPS
-                请求，无需在 S3 或 R2 存储桶配置浏览器
-                CORS；第二，访问凭据保存在系统凭据库（macOS 钥匙串、Windows
-                凭据管理器或 Linux Secret Service），不会出现在 SQL
-                文本或本地草稿中，DuckDB
-                仅通过本机短生命周期只读网关访问本次查询引用的对象；第三，通过带
-                ETag 校验的按需 HTTP Range
-                请求读取元数据与所需字节范围，不必先下载整包文件。</span
-              >
+                >主要区别在跨域要求与凭据隔离模型：Bamboo 从本机直接发起签名
+                HTTPS 请求，无需为存储桶配置浏览器
+                CORS，凭据保存在系统凭据库中。详见</span
+              ><a
+                class="inline-link"
+                data-route="docs/cloud-s3-r2"
+                href="/zh/docs/cloud-s3-r2/"
+                ><span data-i18n="faqCloudDiffLink"
+                  >Amazon S3 与 Cloudflare R2 工作区专题指南</span
+                ></a
+              ><span data-i18n="period">。</span>
             </p>
           </details>
           <details>
@@ -1068,13 +1070,16 @@
               ><code>read_parquet(..., int96_as='struct')</code
               ><span data-i18n="faqCompatAnswer2"
                 >（仅限本地文件，不提供云端精度开关）。详见文档中的</span
-              ><a class="inline-link" data-route="docs" href="/zh/docs/#int96"
+              ><a
+                class="inline-link"
+                data-route="docs/parquet-compatibility"
+                href="/zh/docs/parquet-compatibility/#int96"
                 ><span data-i18n="faqCompatLink">INT96 精度说明</span></a
               ><span data-i18n="faqCompatAnd">与</span
               ><a
                 class="inline-link"
-                data-route="docs"
-                href="/zh/docs/#legacy-decimal"
+                data-route="docs/parquet-compatibility"
+                href="/zh/docs/parquet-compatibility/#legacy-decimal"
                 ><span data-i18n="faqCompatDecimalLink"
                   >旧版 DECIMAL 兼容说明</span
                 ></a

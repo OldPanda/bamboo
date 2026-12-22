@@ -2,6 +2,7 @@ import {
   translations,
   pageMetadata,
   docsMetadata,
+  docsTopics,
   softwareFeatures,
   siteOrigin,
 } from "./content.js";
@@ -9,8 +10,16 @@ import {
 (() => {
   "use strict";
   const isDocs = document.body.dataset.page === "docs";
-  const suffix = isDocs ? "docs/" : "";
-  const metadata = isDocs ? docsMetadata : pageMetadata;
+  const topicSlug = document.body.dataset.docsTopic || "";
+  const topic = topicSlug
+    ? docsTopics.find((item) => item.slug === topicSlug) || null
+    : null;
+  const suffix = isDocs ? (topic ? `docs/${topic.slug}/` : "docs/") : "";
+  const metadata = topic
+    ? topic.metadata
+    : isDocs
+      ? docsMetadata
+      : pageMetadata;
   const macOSScreenshots = {
     zh: {
       src: "assets/macos-security-zh-f1d34417f67cbfa7.png",
@@ -143,14 +152,25 @@ import {
             "@type": "ListItem",
             position: 2,
             name: translations.docsNav[language],
-            item: url,
+            item: `${siteOrigin}/${language}/docs/`,
           },
+          ...(topic
+            ? [
+                {
+                  "@type": "ListItem",
+                  position: 3,
+                  name: translations[topic.navKey][language],
+                  item: url,
+                },
+              ]
+            : []),
         ];
       }
     }
     schemaNode.textContent = JSON.stringify(schema);
     document.querySelectorAll("a[data-route]").forEach((link) => {
-      const routeSuffix = link.dataset.route === "docs" ? "docs/" : "";
+      const target = link.dataset.route;
+      const routeSuffix = target === "home" ? "" : `${target}/`;
       const route = `/${language}/${routeSuffix}${link.hash}`;
       link.href =
         location.protocol === "file:" ? `${siteOrigin}${route}` : route;
@@ -387,7 +407,7 @@ import {
       /* Language preferences remain optional. */
     }
     const routeLanguage = location.pathname.match(
-      /^\/(en|zh)(?:\/docs)?\/?$/,
+      /^\/(en|zh)(?:\/docs(?:\/[a-z0-9-]+)?)?\/?$/,
     )?.[1];
     if (routeLanguage) preferredLanguage = routeLanguage;
     const requestedLanguage = new URLSearchParams(location.search).get("lang");

@@ -1,0 +1,232 @@
+<main id="main" class="docs-page">
+  <div class="shell docs-intro">
+    <nav
+      class="docs-breadcrumb"
+      aria-label="面包屑导航"
+      data-i18n-aria-label="docsBreadcrumbAria"
+    >
+      <ol>
+        <li><a data-route="home" href="/zh/">Bamboo</a></li>
+        <li>
+          <a data-route="docs" href="/zh/docs/"
+            ><span data-i18n="docsNav">文档</span></a
+          >
+        </li>
+        <li>
+          <span aria-current="page" data-i18n="topicCompatNav"
+            >Parquet 兼容性与精确数值</span
+          >
+        </li>
+      </ol>
+    </nav>
+    <p data-i18n="compatEyebrow" class="eyebrow">文档 / Parquet 兼容性</p>
+    <h1 data-i18n="compatTitle">
+      Parquet 兼容性：SAP 省略 scale DECIMAL、INT96 纳秒与精确数值
+    </h1>
+    <p data-i18n="compatLede" class="docs-lede">
+      原生兼容 SAP 导出省略 scale 的旧版 DECIMAL，区分 INT96 默认微秒与本地
+      int96_as='struct' 全纳秒方案，并明确超过 38 位十进制精度时的拒绝边界。
+    </p>
+  </div>
+  <div class="shell docs-layout">
+    <nav
+      class="docs-toc"
+      aria-label="文档目录"
+      data-i18n-aria-label="docsContents"
+    >
+      <p data-i18n="docsContents" class="docs-toc-title">文档目录</p>
+      <ol>
+        <li>
+          <a href="#legacy-decimal"
+            ><span aria-hidden="true">01</span
+            ><span data-i18n="compatTocDecimal">SAP 省略 scale DECIMAL</span></a
+          >
+        </li>
+        <li>
+          <a href="#int96"
+            ><span aria-hidden="true">02</span
+            ><span data-i18n="compatTocInt96">INT96 纳秒精度方案</span></a
+          >
+        </li>
+        <li>
+          <a href="#exact-numbers"
+            ><span aria-hidden="true">03</span
+            ><span data-i18n="compatTocExact"
+              >精确 64 位整数与 &gt;38 位边界</span
+            ></a
+          >
+        </li>
+      </ol>
+      <div class="docs-toc-group">
+        <p data-i18n="docsAllGuides" class="docs-toc-title">所有专题</p>
+        <a data-route="docs" href="/zh/docs/" class="docs-toc-topic"
+          ><span data-i18n="docsOverviewLink">文档总览（快速开始）</span></a
+        >
+        <a
+          data-route="docs/install"
+          href="/zh/docs/install/"
+          class="docs-toc-topic"
+          ><span data-i18n="topicInstallNav">三平台安装与校验</span></a
+        >
+        <a
+          data-route="docs/cloud-s3-r2"
+          href="/zh/docs/cloud-s3-r2/"
+          class="docs-toc-topic"
+          ><span data-i18n="topicCloudNav">Amazon S3 与 Cloudflare R2</span></a
+        >
+        <a
+          data-route="docs/sql-analysis"
+          href="/zh/docs/sql-analysis/"
+          class="docs-toc-topic"
+          ><span data-i18n="topicSqlNav">工作区 SQL、分析与导出</span></a
+        >
+        <a
+          data-route="docs/parquet-compatibility"
+          href="/zh/docs/parquet-compatibility/"
+          class="docs-toc-topic"
+          aria-current="page"
+          ><span data-i18n="topicCompatNav">Parquet 兼容性与精确数值</span></a
+        >
+      </div>
+    </nav>
+    <div class="docs-content">
+      <section
+        id="legacy-decimal"
+        tabindex="-1"
+        aria-labelledby="legacy-decimal-title"
+      >
+        <h2 data-i18n="compatDecHeading" id="legacy-decimal-title">
+          旧版 DECIMAL：原生兼容 SAP 导出省略 scale（如 TCURR）
+        </h2>
+        <p data-i18n="compatDecProblem">
+          SAP 导出的历史 Parquet 文件常省略 DECIMAL scale。
+        </p>
+        <p data-i18n="compatDecFix">
+          Bamboo 通过定向原生补丁将省略的 scale 默认为 0，同时保留校验。
+        </p>
+        <p data-i18n="compatDecScope">
+          本地文件、文件夹工作区、Amazon S3 与 Cloudflare R2 均使用同一读取器。
+        </p>
+        <p>
+          <a
+            href="https://github.com/apache/parquet-format/blob/master/LogicalTypes.md#decimal"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><span data-i18n="compatDecSpecLink"
+              >Apache Parquet DECIMAL 规范 ↗</span
+            ></a
+          >
+        </p>
+      </section>
+      <section id="int96" tabindex="-1" aria-labelledby="int96-title">
+        <h2 data-i18n="compatInt96Heading" id="int96-title">
+          旧版 INT96 时间戳：默认微秒与本地 int96_as='struct' 全纳秒方案
+        </h2>
+        <p data-i18n="compatInt96Intro">
+          默认读取保持 TIMESTAMP 兼容性，仅保留微秒精度：
+        </p>
+        <pre
+          tabindex="0"
+          aria-label="INT96 microsecond truncation"
+        ><code>1970-01-01 00:00:00.123456789
+→ 1970-01-01 00:00:00.123456</code></pre>
+        <p data-i18n="compatInt96Tradeoff">
+          默认结果的导出同样截断最后三位纳秒，事后 CAST 为 TIMESTAMP_NS
+          无法恢复。
+        </p>
+        <p data-i18n="compatInt96StructIntro">
+          需要 0001–9999 年完整日期与 9 位纳秒精度时，对已打开的本地文件执行：
+        </p>
+        <pre
+          tabindex="0"
+          aria-label="SQL"
+          data-code-example="int96-exact"
+        ><code><span class="sql-keyword">SELECT</span> *
+<span class="sql-keyword">FROM</span> <span class="sql-function">read_parquet</span>(<span class="sql-value">'/path/to/file.parquet'</span>, int96_as=<span class="sql-value">'struct'</span>);</code></pre>
+        <p data-i18n="compatInt96StructExplain">
+          该显式查询返回 STRUCT(date DATE, "time" TIME_NS)，可分别查询与排序：
+        </p>
+        <pre
+          tabindex="0"
+          aria-label="SQL"
+          data-code-example="int96-fields"
+        ><code><span class="sql-keyword">SELECT</span> stamp.date <span class="sql-keyword">AS</span> day, stamp.time <span class="sql-keyword">AS</span> exact_time
+<span class="sql-keyword">FROM</span> <span class="sql-function">read_parquet</span>(<span class="sql-value">'/path/to/file.parquet'</span>, int96_as=<span class="sql-value">'struct'</span>)
+<span class="sql-keyword">ORDER</span> <span class="sql-keyword">BY</span> stamp.date, stamp.time;</code></pre>
+        <p data-i18n="compatInt96Boundaries" class="docs-note">
+          仅适用于已打开本地文件，不提供云端精度开关；int96_as='timestamp_ns'
+          不是全日期范围替代方案。
+        </p>
+      </section>
+      <section
+        id="exact-numbers"
+        tabindex="-1"
+        aria-labelledby="exact-numbers-title"
+      >
+        <h2 data-i18n="compatExactHeading" id="exact-numbers-title">
+          64 位整数、DECIMAL(≤38) 精确传递与超过 38 位的拒绝边界
+        </h2>
+        <p data-i18n="compatExactSafe">
+          受支持的 64 位整数与 38 位以内 DECIMAL 全链路按精确字符串传递。
+        </p>
+        <aside class="docs-note">
+          <h3 data-i18n="compatExactLimitTitle">
+            诚实边界：拒绝超过 38 位的 DECIMAL，不做静默浮点近似
+          </h3>
+          <p data-i18n="compatExactLimitBody">
+            超过 38 位精度的 DECIMAL 会被明确拒绝，绝不静默近似为浮点数。
+          </p>
+        </aside>
+        <div class="docs-further">
+          <a
+            href="https://github.com/OldPanda/bamboo/blob/main/docs/parquet-compatibility.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><span data-i18n="docsCompatibility">Bamboo 类型兼容说明 ↗</span></a
+          >
+          <a
+            href="https://duckdb.org/docs/stable/sql/query_syntax/select"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><span data-i18n="docsDuckDB">DuckDB SQL 参考 ↗</span></a
+          >
+        </div>
+      </section>
+      <nav
+        class="docs-related"
+        aria-label="相关专题文档"
+        data-i18n-aria-label="docsRelatedTitle"
+      >
+        <h2 data-i18n="docsRelatedTitle">相关专题文档</h2>
+        <div class="docs-related-grid">
+          <a
+            class="docs-topic-card"
+            data-route="docs/install"
+            href="/zh/docs/install/"
+          >
+            <strong data-i18n="topicInstallNav">三平台安装与校验</strong>
+            <span data-i18n="topicInstallCardDesc">安装与校验指南</span>
+          </a>
+          <a
+            class="docs-topic-card"
+            data-route="docs/cloud-s3-r2"
+            href="/zh/docs/cloud-s3-r2/"
+          >
+            <strong data-i18n="topicCloudNav"
+              >Amazon S3 与 Cloudflare R2</strong
+            >
+            <span data-i18n="topicCloudCardDesc">云端工作区指南</span>
+          </a>
+          <a
+            class="docs-topic-card"
+            data-route="docs/sql-analysis"
+            href="/zh/docs/sql-analysis/"
+          >
+            <strong data-i18n="topicSqlNav">工作区 SQL、分析与导出</strong>
+            <span data-i18n="topicSqlCardDesc">工作区 SQL 与导出指南</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+  </div>
+</main>

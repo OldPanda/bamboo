@@ -119,6 +119,21 @@ const currentCatalog = JSON.parse(
   await readFile(join(root, "website/downloads.json"), "utf8"),
 );
 if (currentCatalog.tag) assert(llmsText.includes(currentCatalog.tag));
+for (const slug of [
+  "install",
+  "cloud-s3-r2",
+  "sql-analysis",
+  "parquet-compatibility",
+]) {
+  assert(
+    llmsText.includes(`https://getbamboo.app/en/docs/${slug}/`),
+    `llms.txt missing EN topic ${slug}`,
+  );
+  assert(
+    llmsText.includes(`https://getbamboo.app/zh/docs/${slug}/`),
+    `llms.txt missing ZH topic ${slug}`,
+  );
+}
 const assetBytes = async (url) => {
   assert.equal(new URL(url).origin, origin, "Screenshots must be local assets");
   const response = await fetch(url);
