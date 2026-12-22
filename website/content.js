@@ -237,8 +237,8 @@ export const translations = {
     en: "How is querying S3 or R2 in Bamboo different from web Parquet viewers or DuckDB CREATE SECRET?",
   },
   faqCloudDiffAnswer: {
-    zh: "主要区别在跨域要求与凭据隔离模型：相比网页版查看器，Bamboo 从本机直接发起签名 HTTPS 请求，无需为 S3 / R2 存储桶配置浏览器 CORS，也不依赖中转代理（网页端即使用预签名 URL 跨域直连仍需配置桶 CORS）。相比 DuckDB CLI / Python 中的 CREATE SECRET（可手写密钥或使用 credential_chain），两者底层都支持免 CORS 的按需 HTTP Range 读取，但 Bamboo 不读取本机环境变量或 AWS Profile，也不把密钥写入 SQL 或草稿；访问凭据保存在系统凭据库（macOS 钥匙串、Windows 凭据管理器或 Linux Secret Service），DuckDB 本身拿不到云端密钥，只通过本机短生命周期只读网关按带 ETag 校验的 Range 读取本次查询引用的对象。详见",
-    en: "The differences are mainly cross-origin requirements and credential isolation. Compared with browser-based viewers, Bamboo sends signed HTTPS requests directly from your computer, so you do not need S3/R2 bucket CORS rules or a relay proxy (browser fetches to presigned URLs across origins still require bucket CORS). Compared with DuckDB CREATE SECRET (which can use inline keys or credential_chain), both Bamboo and native DuckDB httpfs perform on-demand HTTP Range reads without CORS; however, Bamboo never reads ambient AWS profiles or places keys in SQL or drafts—credentials stay in your OS vault (macOS Keychain, Windows Credential Manager, or Linux Secret Service), and DuckDB never receives cloud keys, reading only scoped objects through a short-lived loopback read-only gateway with ETag-checked Range requests. See ",
+    zh: "主要区别在跨域要求与凭据隔离模型：相比网页版查看器，Bamboo 从本机直接发起签名 HTTPS 请求，无需为 S3 / R2 存储桶配置浏览器 CORS，也不依赖中转代理（网页端即使用预签名 URL 跨域直连仍需配置桶 CORS）。相比 DuckDB CLI / Python 中的 CREATE SECRET（可手写密钥或使用 credential_chain），两者底层都支持免 CORS 的按需 HTTP Range 读取，但 Bamboo 不读取本机环境变量或 AWS Profile，也不把密钥写入 SQL 或草稿；访问凭据保存在系统凭据库（macOS 钥匙串、Windows 凭据管理器或 Linux Secret Service），DuckDB 本身拿不到云端密钥，只通过本机只读回环网关按带 ETag 校验的 Range 读取当前读取范围内授权的对象。详见",
+    en: "The differences are mainly cross-origin requirements and credential isolation. Compared with browser-based viewers, Bamboo sends signed HTTPS requests directly from your computer, so you do not need S3/R2 bucket CORS rules or a relay proxy (browser fetches to presigned URLs across origins still require bucket CORS). Compared with DuckDB CREATE SECRET (which can use inline keys or credential_chain), both Bamboo and native DuckDB httpfs perform on-demand HTTP Range reads without CORS; however, Bamboo never reads ambient AWS profiles or places keys in SQL or drafts—credentials stay in your OS vault (macOS Keychain, Windows Credential Manager, or Linux Secret Service), and DuckDB never receives cloud keys, reading only scoped objects through a loopback read-only gateway with ETag-checked Range requests. See ",
   },
   faqCloudDiffLink: {
     zh: "Amazon S3 与 Cloudflare R2 工作区专题指南",
@@ -693,19 +693,19 @@ export const docsTopics = [
     navKey: "topicSqlNav",
     summaryKey: "topicSqlCardDesc",
     llmsSummary:
-      "Same-workspace DuckDB SQL (data vs workspace refs up to 32 files, local Parquet/CSV/TSV joins), exact full-query column statistics and pivots, streaming atomic CSV/TSV/JSON/JSONL exports, and local query history.",
+      "Same-workspace DuckDB SQL (up to 32 distinct workspace files per query, with active file data counted separately; no implicit data in an independent workspace; local Parquet/CSV/TSV joins), exact full-query column statistics and pivots, streaming atomic CSV/TSV/JSON/JSONL exports, and local query history.",
     metadata: {
       en: {
         ...pageMetadata.en,
         title: "DuckDB SQL, Column Stats, Pivots & Export — Bamboo Docs",
         description:
-          "Run read-only DuckDB SQL across up to 32 files per workspace (Parquet and local CSV/TSV), compute unsampled full-query column statistics and exportable pivots, stream atomic CSV/TSV/JSON/JSONL exports, and organize private local query history.",
+          "Run read-only DuckDB SQL referencing up to 32 distinct workspace files per query (active file data counted separately; no implicit data in an independent workspace) across Parquet and local CSV/TSV, compute unsampled full-query column statistics and exportable pivots, stream atomic CSV/TSV/JSON/JSONL exports, and organize private local query history.",
       },
       zh: {
         ...pageMetadata.zh,
         title: "DuckDB SQL、列统计、透视与导出 — Bamboo 文档",
         description:
-          "在单个工作区内用只读 DuckDB SQL 跨最多 32 个文件查询（支持 Parquet 与本地 CSV/TSV 联合），运行不采样的全量列统计与可导出透视快照，支持 CSV/TSV/JSON/JSONL 流式原子导出及本地私有查询记录。",
+          "在单个工作区内用只读 DuckDB SQL 跨文件查询（每条 SQL 最多引用 32 个不同的 workspace 文件，活动文件 data 另计；独立工作区无隐式 data；支持 Parquet 与本地 CSV/TSV 联合），运行不采样的全量列统计与可导出透视快照，支持 CSV/TSV/JSON/JSONL 流式原子导出及本地私有查询记录。",
       },
     },
   },
@@ -991,8 +991,8 @@ Object.assign(translations, {
     en: "Query files in one workspace",
   },
   docsWorkspaceRefs: {
-    zh: '使用 workspace."相对路径.parquet"，保留扩展名和子目录。文件不必先在侧栏打开；「工作区表」可把已发现的文件名插入光标处。每条查询限同一工作区，最多引用 32 个不同文件。',
-    en: 'Use workspace."relative/path.parquet", including the extension and subdirectories. Files do not need to be opened first. Workspace tables inserts discovered table names at your cursor. Each query stays within one workspace and can reference up to 32 distinct files.',
+    zh: '使用 workspace."相对路径.parquet"，保留扩展名和子目录。文件不必先在侧栏打开；「工作区表」可把已发现的文件名插入光标处。每条查询限同一工作区，最多引用 32 个不同的 workspace 文件，活动文件 data 另计；独立工作区无隐式 data。',
+    en: 'Use workspace."relative/path.parquet", including the extension and subdirectories. Files do not need to be opened first. Workspace tables inserts discovered table names at your cursor. Each query stays within one workspace and can reference up to 32 distinct workspace files, with the active file data counted separately; independent workspaces have no implicit data alias.',
   },
   docsWorkspaceScope: {
     zh: "同样的引用语法适用于本地文件夹、S3 和 R2 工作区。不能在一条查询里跨越独立工作区，也不能用 ../、任意路径或 URL 读取未授权文件。",
@@ -1155,8 +1155,8 @@ Object.assign(translations, {
     en: "Workspace SQL, Analysis & Export",
   },
   topicSqlCardDesc: {
-    zh: "data 与 workspace 跨文件查询（最多 32 个文件）、不采样列统计与透视快照、四格式流式原子导出及本地私有查询记录。",
-    en: "data vs workspace queries (up to 32 files), unsampled column stats and pivots, streaming atomic CSV/TSV/JSON/JSONL exports, and local query history.",
+    zh: "data 与 workspace 跨文件查询（最多 32 个 workspace 文件，data 另计）、不采样列统计与透视快照、四格式流式原子导出及本地私有查询记录。",
+    en: "data vs workspace queries (up to 32 workspace files plus active data), unsampled column stats and pivots, streaming atomic CSV/TSV/JSON/JSONL exports, and local query history.",
   },
   topicCompatNav: {
     zh: "Parquet 兼容性与精确数值",
@@ -1209,8 +1209,8 @@ Object.assign(translations, {
     en: "Choose the package that matches your computer’s operating system and CPU architecture. Links and sizes stay synchronized with the current verified stable release catalog; CI preview builds are not stable releases.",
   },
   instPkgBoundary: {
-    zh: "架构边界：macOS 仅支持 Apple Silicon（M1/M2/M3/M4 等，macOS 12+）；Windows 仅支持 Windows 10/11 x64；Linux 已在 Ubuntu 22.04+ x64 验证，其他 Linux x64 发行版尚未验证。不提供 Intel Mac、Windows ARM64/32 位或 Linux ARM64 安装包。",
-    en: "Architecture boundaries: macOS supports Apple Silicon only (M1/M2/M3/M4+, macOS 12+); Windows supports Windows 10/11 x64 only; Linux is validated on Ubuntu 22.04+ x64, and other Linux x64 distributions have not been validated. No Intel Mac, Windows ARM64/32-bit, or Linux ARM64 packages are provided.",
+    zh: "架构边界：macOS 仅支持 Apple Silicon（M1/M2/M3/M4 等，macOS 12+）；Windows 仅支持 Windows 10/11 x64；Linux 面向 Ubuntu 22.04+ 及兼容 Debian 的 x64 桌面系统（已在 Ubuntu 22.04 x64 实测验证），其他 Linux x64 发行版尚未验证。不提供 Intel Mac、Windows ARM64/32 位或 Linux ARM64 安装包。",
+    en: "Architecture boundaries: macOS supports Apple Silicon only (M1/M2/M3/M4+, macOS 12+); Windows supports Windows 10/11 x64 only; Linux targets Ubuntu 22.04+ and Debian-compatible x64 desktops (validated on Ubuntu 22.04 x64), while other Linux x64 distributions have not been validated. No Intel Mac, Windows ARM64/32-bit, or Linux ARM64 packages are provided.",
   },
   instChecksumHeading: {
     zh: "验证 SHA-256 校验和",
@@ -1301,8 +1301,8 @@ Object.assign(translations, {
     en: "Linux x64 (.deb / .tar.gz) and libsecret / D-Bus vault",
   },
   instLinuxCompat: {
-    zh: "已在 Ubuntu 22.04+ x64 桌面环境验证，兼容 Debian 的 x64 桌面系统需要 GTK 3、WebKitGTK 4.1、libsecret、libstdc++、glibc 2.35+ 和 xdg-utils。其他 Linux x64 发行版尚未验证（并非宣称不可运行，但未纳入正式验证矩阵）。",
-    en: "Validated on Ubuntu 22.04+ x64 desktops. Debian-compatible x64 desktops require GTK 3, WebKitGTK 4.1, libsecret, libstdc++, glibc 2.35+, and xdg-utils. Other Linux x64 distributions have not been validated yet.",
+    zh: "已在 Ubuntu 22.04 x64 桌面环境实测验证；适用于 Ubuntu 22.04+ 及兼容 Debian 的 x64 桌面系统，需要 GTK 3、WebKitGTK 4.1、libsecret、libstdc++、glibc 2.35+ 和 xdg-utils。其他 Linux x64 发行版尚未验证（并非宣称不可运行，但未纳入正式验证矩阵）。",
+    en: "Validated on Ubuntu 22.04 x64 desktops, and intended for Ubuntu 22.04+ and Debian-compatible x64 desktops with GTK 3, WebKitGTK 4.1, libsecret, libstdc++, glibc 2.35+, and xdg-utils. Other Linux x64 distributions have not been validated yet.",
   },
   instLinuxDebStep: {
     zh: "推荐在 Ubuntu / 兼容 Debian 的系统下载 .deb 后，在下载目录使用 apt 安装，以自动解析可用的系统依赖：",
@@ -1363,8 +1363,8 @@ Object.assign(translations, {
     en: "Cloud workspaces currently support Parquet files only (CSV and TSV are local-only) and are strictly read-only. Bamboo sends only listing, HEAD, and ranged GET requests—it implements no remote upload, overwrite, rename, delete, or bucket policy change.",
   },
   cloudScopeBody2: {
-    zh: "最多可保存 32 个云连接（通过「设置 → 云连接」统一管理，与「打开数据 → 云存储」打开工作区相分离）。侧栏目录按需延迟列举（每次最多 200 条原始 S3 条目）；单条 SQL 查询限定在当前单个工作区内，最多引用 32 个不同 Parquet 对象。请注意：排序、JOIN 或全表聚合仍可能扫描大量远程数据，并产生云服务商的请求或流量费用。",
-    en: "You can save up to 32 cloud connections (managed under Settings → Cloud connections separately from opening workspaces under Open data → Cloud storage). Directories list lazily in pages of up to 200 raw S3 entries, and each SQL query stays within one workspace referencing up to 32 distinct Parquet objects. Sorting, joins, and full aggregations can still scan substantial remote data and incur provider request or transfer charges.",
+    zh: "最多可保存 32 个云连接（通过「设置 → 云连接」统一管理，与「打开数据 → 云存储」打开工作区相分离）。侧栏目录按需延迟列举（每次最多 200 条原始 S3 条目）；每条 SQL 限定在当前单个工作区内，最多引用 32 个不同的 workspace Parquet 文件，活动文件 data 另计（独立工作区无隐式 data）。请注意：排序、JOIN 或全表聚合仍可能扫描大量远程数据，并产生云服务商的请求或流量费用。",
+    en: "You can save up to 32 cloud connections (managed under Settings → Cloud connections separately from opening workspaces under Open data → Cloud storage). Directories list lazily in pages of up to 200 raw S3 entries, and each SQL query stays within one workspace referencing up to 32 distinct workspace Parquet files, with the active file data counted separately (independent workspaces have no implicit data alias). Sorting, joins, and full aggregations can still scan substantial remote data and incur provider request or transfer charges.",
   },
   cloudS3Heading: {
     zh: "Amazon S3 配置与最小权限只读 IAM Policy",
@@ -1377,6 +1377,10 @@ Object.assign(translations, {
   cloudS3PolicyLead: {
     zh: "建议为 Bamboo 单独创建限定到目标存储桶或前缀的最小权限只读凭据，仅授予 s3:ListBucket 与 s3:GetObject（KMS 加密对象还可能需要对应的 KMS 解密权限）。以下模板将只读范围限定在示例桶的 data/ 前缀下，请替换为你的存储桶名与前缀：",
     en: "Use least-privilege read-only credentials scoped to the intended bucket or prefix, granting only s3:ListBucket and s3:GetObject (KMS-encrypted objects may also need key permissions). This template restricts ordinary read access to the data/ prefix of an example bucket—replace the bucket name and prefix for your deployment:",
+  },
+  cloudS3PolicyPartition: {
+    zh: "ARN 分区提示：上述示例使用 AWS 商业分区（arn:aws:s3:::...）。如使用 AWS 中国区（arn:aws-cn:s3:::...）或 GovCloud（arn:aws-us-gov:s3:::...）等其他分区，请按实际分区替换 Resource 中的 ARN 分区前缀。",
+    en: "ARN partition note: the example above uses the AWS commercial partition (arn:aws:s3:::...). For other AWS partitions—such as China (arn:aws-cn:s3:::...) or GovCloud (arn:aws-us-gov:s3:::...)—replace the ARN partition prefix in Resource accordingly.",
   },
   cloudS3Protocol: {
     zh: "协议与范围说明：Bamboo 根据所填 Region 自动构造 HTTPS 区域 S3 Endpoint 并使用 SigV4 签名，支持普通通用存储桶（General Purpose Buckets）及含点号桶名的路径样式 TLS 验证，覆盖商业区、中国区与 GovCloud 的区域端点规则；拒绝任意自定义 Endpoint 与 HTTP 重定向，也不会自动读取本机环境变量、AWS CLI Profile、SSO 缓存或实例元数据。S3 Express 目录桶、Access Points、Requester Pays、SSE-C 与对象版本选择不在当前版本支持范围内。",
@@ -1427,20 +1431,20 @@ Object.assign(translations, {
     en: "S3 and R2 keys live in your platform vault—macOS Keychain, Windows Credential Manager, or Linux Secret Service (libsecret / D-Bus)—never in workspace JSON, SQL drafts, localStorage, or logs. Saved secrets are never returned to the UI during editing: leave all credential fields blank to retain them, or enter a complete replacement set. Closing a workspace keeps the connection and SQL; close the workspace before changing Region, Endpoint, Bucket, or Prefix (changing location clears saved SQL); deleting requires confirmation and removes only local metadata and credentials without touching cloud objects.",
   },
   cloudSecGatewayTitle: {
-    zh: "引擎侧零云端密钥：本机短生命周期只读网关",
-    en: "Zero cloud keys in DuckDB: short-lived loopback read-only gateway",
+    zh: "引擎侧零云端密钥：本机只读回环网关",
+    en: "Zero cloud keys in DuckDB: scoped loopback read-only gateway",
   },
   cloudSecGatewayBody: {
-    zh: "查询在你的电脑本地执行。每次查询都会创建一个带随机令牌的短生命周期本机回环（loopback）只读能力网关，仅暴露本次 SQL 显式引用的精确对象 URL。DuckDB 本身拿不到任何 AWS 或 R2 凭据，且外部访问、配置修改与持久化 Secret 加载均被锁定关闭。网关仅允许 HEAD 和按字节范围的 GET，上游传输分块上限为 8 MiB，每次读取校验 ETag / If-Match 及精确字节范围，不静默回退为整文件下载。",
-    en: "Queries execute locally. For each query, Bamboo creates a random, short-lived loopback read-only capability gateway exposing only the exact objects explicitly referenced in SQL. DuckDB never receives AWS or R2 credentials, and external access, configuration edits, and persistent secret loading stay locked off. The gateway permits only HEAD and ranged GET (upstream chunks up to 8 MiB), verifies ETag/If-Match and exact byte ranges, and never silently falls back to downloading an entire object.",
+    zh: '查询在你的电脑本地执行。DuckDB 仅通过带随机令牌的本机回环（loopback）只读能力网关访问当前读取范围内的授权对象，拿不到任何 AWS 或 R2 凭据，且外部访问、配置修改与持久化 Secret 加载均被锁定关闭。打开云端活动文件后，连续查询该活动文件（data）会复用已有的读取范围、网关与连接，直到切换文件或关闭；仅在新建读取范围时（例如打开文件，或执行包含 workspace."…" 引用的查询），Bamboo 才会重新执行签名 HEAD 并生成新的本机回环 URL 与连接（若此时已打开活动文件，新的读取范围仍会同时包含该活动文件与本次引用的 workspace 文件）。网关仅允许 HEAD 和按字节范围的 GET，上游传输分块上限为 8 MiB，每次读取校验 ETag / If-Match 及精确字节范围，不静默回退为整文件下载。',
+    en: 'Queries execute locally. DuckDB accesses only the objects authorized in the current read scope through a random-token loopback read-only capability gateway—never receiving AWS or R2 credentials—with external access, configuration edits, and persistent secret loading locked off. After you open an active cloud file, consecutive queries against that active file (data) reuse its existing read scope, gateway, and connection until you open another file or close it. Only when a new read scope is created (such as opening a file or running a query with workspace."…" references) does Bamboo issue fresh signed HEAD requests and generate new loopback URLs and a new DuckDB connection; if an active cloud file is open, that read scope still includes both the active file and the referenced workspace objects. The gateway permits only HEAD and ranged GET (upstream chunks up to 8 MiB), verifies ETag/If-Match and exact byte ranges, and never silently falls back to downloading an entire object.',
   },
   cloudSecCacheTitle: {
     zh: "64 MiB 全应用分块缓存与刷新校验",
     en: "64 MiB shared range cache and per-scope validation",
   },
   cloudSecCacheBody: {
-    zh: "同一工作区的连续预览与翻页可在空闲 30 秒内复用已验证的对象字节块：所有读取器共享 64 MiB 保留分块缓存预算（每个缓存最多 256 个条目）以及独立的 32 MiB 在途拉取预算。每次新查询范围仍会重新发送签名 HEAD 请求，验证当前访问权限以及对象 Key、大小和 ETag，并分配全新的随机网关 URL 与 DuckDB 连接。遇到权限拒绝、凭据或位置变更、关闭或删除连接时，相关分块会立即清理。上述预算不代表应用总 RSS 内存上限，也不提供跨对象的事务快照。",
-    en: "Repeated previews and pagination in a workspace can reuse validated byte ranges for up to 30 idle seconds across an application-wide 64 MiB retained-payload cache budget (up to 256 entries per cache) plus a separate 32 MiB in-flight-fetch budget. Every new query scope still performs signed HEAD checks for current access, object key, size, and ETag, and uses fresh random gateway URLs and a new DuckDB connection. Access denial, credential or location edits, workspace closure, or connection deletion clears retained blocks. These budgets do not cap total process RSS and do not provide cross-object transactional snapshots.",
+    zh: "工作区读取范围释放后，已验证的对象分块会从最后一次释放（release）起算在空闲 30 秒内保留复用：所有读取器共享 64 MiB 保留分块缓存预算（每个缓存最多 256 个条目）以及独立的 32 MiB 在途拉取预算。仅在新建读取范围时才会重新发送签名 HEAD 请求（验证当前访问权限以及对象 Key、大小和 ETag）并生成新的随机本机回环 URL 与 DuckDB 连接；连续查询已打开的活动文件则直接复用现有读取范围与网关。遇到权限拒绝、凭据或位置变更、关闭或删除连接时，相关分块会立即清理。上述预算不代表应用总 RSS 内存上限，也不提供跨对象的事务快照。",
+    en: "Validated object byte ranges for workspace reads are retained for 30 idle seconds measured after the last active lease is released, sharing an application-wide 64 MiB retained-payload cache budget (up to 256 entries per cache) plus a separate 32 MiB in-flight-fetch budget. Fresh signed HEAD checks (validating current access, object key, size, and ETag) and new random loopback gateway URLs and DuckDB connections occur only when a new read scope is created; consecutive queries on an already-open active file reuse its existing scope and gateway. Access denial, credential or location edits, workspace closure, or connection deletion clears retained blocks. These budgets do not cap total process RSS and do not provide cross-object transactional snapshots.",
   },
 
   // --- Topic 3: SQL, Analysis & Export ---
@@ -1481,8 +1485,8 @@ Object.assign(translations, {
     en: 'When a file is open, data refers to that active file. In an independent workspace editor (local folder, S3, or R2), there is no implicit data alias—reference files by exact relative path using workspace."relative/path.parquet" without opening them in the sidebar first. Double any quotation marks inside filenames, such as workspace."a""b.parquet".',
   },
   sqlWsLimits: {
-    zh: "跨文件与格式规则：单条查询最多引用同一工作区内的 32 个不同文件；本地文件夹工作区支持 Parquet、UTF-8 CSV 与 TSV 混合 JOIN 或 UNION ALL BY NAME（云端工作区仅支持 Parquet）。使用编辑器上方的「工作区表」可将已发现的表名安全插入光标处，不会自动运行查询。",
-    en: "Cross-file and format rules: a single query can reference up to 32 distinct files within one workspace. Local folder workspaces can JOIN or UNION ALL BY NAME across Parquet, UTF-8 CSV, and TSV (cloud workspaces are Parquet-only). Use Workspace tables above the editor to insert quoted references at the cursor without executing SQL.",
+    zh: "跨文件与格式规则：每条 SQL 限定在同一工作区内，最多引用 32 个不同的 workspace 文件，活动文件 data 另计（当绑定了活动文件时合计最多 33 个对象；未绑定活动文件的独立工作区无隐式 data）。本地文件夹工作区支持 Parquet、UTF-8 CSV 与 TSV 混合 JOIN 或 UNION ALL BY NAME（云端工作区仅支持 Parquet）。使用编辑器上方的「工作区表」可将已发现的表名安全插入光标处，不会自动运行查询。",
+    en: "Cross-file and format rules: each query stays within one workspace and can reference up to 32 distinct workspace files, with the active file data counted separately (up to 33 objects total when an active file is open; independent workspaces without an active file have no implicit data alias). Local folder workspaces can JOIN or UNION ALL BY NAME across Parquet, UTF-8 CSV, and TSV (cloud workspaces are Parquet-only). Use Workspace tables above the editor to insert quoted references at the cursor without executing SQL.",
   },
   sqlWsBoundary: {
     zh: "作用域与只读边界：单条查询不能跨越两个独立工作区，也不允许 ../ 路径穿越、逃逸符号链接、通配符文件名、目录或任意 URL。所有用户 SQL 在进入驱动准备或 DESCRIBE 前都会经过词法闸门与 DuckDB 独立解析器双重校验，仅允许单条 SELECT / WITH 只读查询，禁止写入、DDL、COPY、PRAGMA、安装扩展与多语句执行。请注意，SQL 校验属于应用层边界，不是操作系统级沙盒。",

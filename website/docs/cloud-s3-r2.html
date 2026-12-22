@@ -108,7 +108,8 @@
           云端工作区目前仅支持 Parquet 文件，并且严格为只读。
         </p>
         <p data-i18n="cloudScopeBody2">
-          最多保存 32 个云连接，单条 SQL 限定在同一工作区且最多引用 32 个文件。
+          最多保存 32 个云连接，每条 SQL 最多引用同一工作区内 32 个不同的
+          workspace Parquet 文件，活动文件 data 另计。
         </p>
       </section>
       <section id="amazon-s3" tabindex="-1" aria-labelledby="s3-title">
@@ -141,6 +142,10 @@
     }
   ]
 }</code></pre>
+        <p data-i18n="cloudS3PolicyPartition">
+          ARN 分区提示：上述示例使用 AWS 商业分区（arn:aws:s3:::...），中国区或
+          GovCloud 请同步替换 ARN 分区。
+        </p>
         <p data-i18n="cloudS3Protocol" class="docs-note">
           支持通用存储桶与区域 SigV4 签名，拒绝任意自定义 Endpoint 与重定向。
         </p>
@@ -201,14 +206,17 @@
           密钥保存在系统凭据库中，绝不写入 JSON、SQL 或日志。
         </p>
         <h3 data-i18n="cloudSecGatewayTitle">
-          引擎侧零云端密钥：本机短生命周期只读网关
+          引擎侧零云端密钥：本机只读回环网关
         </h3>
         <p data-i18n="cloudSecGatewayBody">
-          DuckDB 仅通过本机短生命周期回环只读网关访问本次查询引用的精确对象。
+          DuckDB
+          仅通过本机只读回环网关访问当前读取范围内授权的对象；仅新建读取范围时才重新
+          HEAD 并生成新的回环 URL。
         </p>
         <h3 data-i18n="cloudSecCacheTitle">64 MiB 全应用分块缓存与刷新校验</h3>
         <p data-i18n="cloudSecCacheBody">
-          所有读取器共享 64 MiB 保留分块缓存与 32 MiB 在途拉取预算。
+          所有读取器共享 64 MiB 保留分块缓存与 32 MiB 在途拉取预算，空闲 30 秒
+          TTL 从最后一次释放后起算。
         </p>
       </section>
       <nav

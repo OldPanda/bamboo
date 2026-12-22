@@ -321,5 +321,45 @@ export async function checkDocs({ send, evaluate, origin, screenshot }) {
       platform: "MacIntel",
     });
   }
+  // Verify sticky TOC stays within short desktop viewports and scrolls internally.
+  await send("Emulation.setDeviceMetricsOverride", {
+    width: 1280,
+    height: 520,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await navigate(
+    "/en/docs/cloud-s3-r2/?check=short-viewport",
+    true,
+    "cloud-s3-r2",
+  );
+  const shortToc = await evaluate(`(() => {
+    window.scrollTo({ top: 500, behavior: 'instant' });
+    const toc = document.querySelector('.docs-toc');
+    const style = getComputedStyle(toc);
+    const rect = toc.getBoundingClientRect();
+    return {
+      overflowY: style.overflowY,
+      top: rect.top,
+      bottom: rect.bottom,
+      height: rect.height,
+      innerHeight,
+      scrollable: toc.scrollHeight > toc.clientHeight,
+      docOverflow: document.documentElement.scrollWidth > innerWidth,
+    };
+  })()`);
+  assert.equal(shortToc.overflowY, "auto");
+  assert(
+    shortToc.top >= 110 && shortToc.bottom <= shortToc.innerHeight,
+    `Sticky TOC overflowed short viewport: ${JSON.stringify(shortToc)}`,
+  );
+  assert.equal(shortToc.scrollable, true);
+  assert.equal(shortToc.docOverflow, false);
+  await send("Emulation.setDeviceMetricsOverride", {
+    width: 1280,
+    height: 900,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
   return results;
 }

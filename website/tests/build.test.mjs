@@ -542,6 +542,9 @@ test("llms.txt is generated deterministically from verified sources with valid r
     assert(text.includes(topic.llmsSummary), topic.slug);
     assert(text.includes(translations[topic.summaryKey].zh), topic.slug);
   }
+  assert(text.includes("up to 32 distinct workspace files per query"));
+  assert(text.includes("active file data counted separately"));
+  assert(text.includes("validated on Ubuntu 22.04 x64"));
   for (const route of new Set(siteUrls)) {
     const target = route.endsWith("/")
       ? join(f.site, route.slice(1), "index.html")
@@ -787,6 +790,14 @@ test("documentation has static bilingual content, working routes and page-specif
           : "拒绝超过 38 位的精度",
       ),
     );
+    assert(
+      html.includes(
+        language === "en"
+          ? "active file data counted separately"
+          : "活动文件 data 另计",
+      ),
+      "Docs overview must clarify active file data is counted separately from 32 workspace files",
+    );
     const home = await readFile(join(f.site, language, "index.html"), "utf8");
     assert.equal(
       [
@@ -969,16 +980,66 @@ test("all four bilingual topic subpages have complete SEO, JSON-LD, factual cont
         assert(
           html.includes(language === "en" ? "not been validated" : "尚未验证"),
         );
+        assert(
+          html.includes(
+            language === "en"
+              ? "Validated on Ubuntu 22.04 x64"
+              : "已在 Ubuntu 22.04 x64 实测验证",
+          ),
+        );
+        assert(html.includes("Ubuntu 22.04+"));
+        assert(
+          !/[Vv]alidated on Ubuntu 22\.04\+|已在 Ubuntu 22\.04\+/.test(html),
+          "Do not conflate Ubuntu 22.04 validation with Ubuntu 22.04+ target scope",
+        );
       } else if (topic.slug === "cloud-s3-r2") {
         assert(html.includes("s3:ListBucket"));
         assert(html.includes("s3:GetObject"));
         assert(html.includes("s3:prefix"));
+        assert(html.includes("arn:aws-cn:s3:::"));
+        assert(html.includes("arn:aws-us-gov:s3:::"));
         assert(html.includes("CORS"));
         assert(html.includes("64 MiB"));
         assert(html.includes("Object Read"));
+        assert(
+          html.includes(
+            language === "en"
+              ? "active file data counted separately"
+              : "活动文件 data 另计",
+          ),
+        );
+        assert(
+          html.includes(
+            language === "en"
+              ? "after the last active lease is released"
+              : "最后一次释放（release）起算",
+          ),
+        );
+        assert(
+          html.includes(
+            language === "en"
+              ? "reuse its existing read scope"
+              : "复用已有的读取范围",
+          ),
+        );
+        assert(
+          !/For each query, Bamboo creates|每次查询都会创建一个/.test(html),
+          "Must not claim every query creates a brand-new gateway",
+        );
       } else if (topic.slug === "sql-analysis") {
         assert(html.includes("UNION"));
         assert(html.includes("32"));
+        assert(html.includes("33"));
+        assert(
+          html.includes(
+            language === "en"
+              ? "active file data counted separately"
+              : "活动文件 data 另计",
+          ),
+        );
+        assert(
+          html.includes(language === "en" ? "no implicit data" : "无隐式 data"),
+        );
         assert(html.includes("10,000"));
         assert(html.includes("1,000"));
         assert(html.includes("JSONL"));
@@ -1032,6 +1093,13 @@ test("all four bilingual topic subpages have complete SEO, JSON-LD, factual cont
       "Cache-Control: public, max-age=0, must-revalidate",
     );
   }
+  const cssFile = (await files(f.site)).find((file) => file.endsWith(".css"));
+  const builtCSS = await readFile(join(f.site, cssFile), "utf8");
+  assert(
+    builtCSS.includes("max-height: calc(100vh - 136px)") &&
+      builtCSS.includes("overflow-y: auto"),
+    "Sticky docs TOC must stay bounded and scrollable on short viewports",
+  );
 });
 
 test("documentation downloads follow the catalog and its preview is self-contained", async (t) => {

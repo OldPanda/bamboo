@@ -106,8 +106,9 @@
           单文件使用 data，工作区跨文件使用 workspace."相对路径"。
         </p>
         <p data-i18n="sqlWsLimits">
-          单工作区最多 32 个文件，支持本地 Parquet 与 CSV/TSV 跨文件 JOIN 与
-          UNION ALL BY NAME。
+          每条 SQL 最多引用同一工作区内 32 个不同的 workspace 文件，活动文件
+          data 另计；独立工作区无隐式 data。支持本地 Parquet 与 CSV/TSV 跨文件
+          JOIN 与 UNION ALL BY NAME。
         </p>
         <pre
           tabindex="0"
