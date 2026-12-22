@@ -1011,20 +1011,51 @@ test("all four bilingual topic subpages have complete SEO, JSON-LD, factual cont
         assert(
           html.includes(
             language === "en"
-              ? "after the last active lease is released"
-              : "最后一次释放（release）起算",
+              ? "up to 30 idle seconds measured after the last active lease is released"
+              : "自最后一次租约释放（release）起算最多在空闲 30 秒内保留复用",
           ),
         );
         assert(
           html.includes(
             language === "en"
-              ? "reuse its existing read scope"
-              : "复用已有的读取范围",
+              ? "reuse its existing read scope and loopback gateway"
+              : "复用已有的读取范围与本机回环网关",
+          ),
+        );
+        assert(
+          html.includes(
+            language === "en"
+              ? "independently rebuild the DuckDB connection"
+              : "独立重建 DuckDB 连接",
+          ),
+        );
+        assert(
+          html.includes(
+            language === "en"
+              ? "prevents further cache retention or reuse"
+              : "阻止后续继续保留或复用缓存",
+          ),
+        );
+        assert(
+          html.includes(
+            language === "en" ? "previously cached blocks" : "已缓存的数据块",
           ),
         );
         assert(
           !/For each query, Bamboo creates|每次查询都会创建一个/.test(html),
           "Must not claim every query creates a brand-new gateway",
+        );
+        assert(
+          !/reuse its existing read scope, gateway, and connection|复用已有的读取范围、网关与连接/.test(
+            html,
+          ),
+          "Must not promise DuckDB connection lifetime is strictly bound to gateway reuse",
+        );
+        assert(
+          !/Access denial.*clears retained blocks|遇到权限拒绝.*立即清理/.test(
+            html,
+          ),
+          "Must not claim permission failure immediately wipes cached blocks from active readers",
         );
       } else if (topic.slug === "sql-analysis") {
         assert(html.includes("UNION"));
