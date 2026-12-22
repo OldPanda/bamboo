@@ -35,7 +35,7 @@ export async function checkSEO({ send, evaluate, origin }) {
       softwareHasCodeRepo: Boolean(software && Object.hasOwn(software, 'codeRepository')),
       sourceCodeRepo: sourceCode?.codeRepository || null,
       featureList: software?.featureList || [],
-      faqCompatHrefs: [...document.querySelectorAll('.faq-list a[data-route="docs"]')].map(node => node.getAttribute('href')),
+      faqCompatHrefs: [...document.querySelectorAll('.faq-list a[data-route^="docs"]')].map(node => node.getAttribute('href')),
       compareMatrix: [...document.querySelectorAll('.compare-table tbody tr')].map(row => [...row.querySelectorAll('td')].map(cell => ({ icon: cell.querySelector('use')?.getAttribute('href'), sr: cell.querySelector('.sr-only')?.textContent }))),
       compareEmoji: /[\u2705\u274c]/.test(document.querySelector('.compare-table')?.textContent || ''),
       translatedText: [...document.querySelectorAll('[data-i18n]')].map(node => node.textContent),
@@ -66,8 +66,9 @@ export async function checkSEO({ send, evaluate, origin }) {
     assert.equal(state.sourceCodeRepo, "https://github.com/OldPanda/bamboo");
     assert.deepEqual(state.featureList, softwareFeatures[language]);
     assert.deepEqual(state.faqCompatHrefs, [
-      `/${language}/docs/#int96`,
-      `/${language}/docs/#legacy-decimal`,
+      `/${language}/docs/cloud-s3-r2/`,
+      `/${language}/docs/parquet-compatibility/#int96`,
+      `/${language}/docs/parquet-compatibility/#legacy-decimal`,
     ]);
     const yesLabel = language === "en" ? "Supported" : "支持";
     const noLabel = language === "en" ? "Not supported" : "不支持";

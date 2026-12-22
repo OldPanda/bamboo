@@ -1,14 +1,15 @@
-/** Exercise the real documentation routes, including static HTML and phone layouts. */
+/** Exercise the real documentation overview and topic routes, including static HTML and responsive layouts. */
 import assert from "node:assert/strict";
+import { docsTopics, translations } from "../content.js";
 
 export async function checkDocs({ send, evaluate, origin, screenshot }) {
-  const navigate = async (path, scripted = true) => {
+  const navigate = async (path, scripted = true, expectedTopic = "") => {
     const url = origin + path;
     await send("Page.navigate", { url });
     for (let attempt = 0; attempt < 100; attempt++) {
       if (
         await evaluate(
-          `location.href === ${JSON.stringify(url)} && document.readyState === 'complete' && document.body?.dataset.page === 'docs' && ${scripted ? "document.documentElement?.dataset.downloadReady === 'true'" : "true"}`,
+          `location.href === ${JSON.stringify(url)} && document.readyState === 'complete' && document.body?.dataset.page === 'docs' && (document.body?.dataset.docsTopic || '') === ${JSON.stringify(expectedTopic)} && ${scripted ? "document.documentElement?.dataset.downloadReady === 'true'" : "true"}`,
         )
       )
         return;
@@ -27,7 +28,9 @@ export async function checkDocs({ send, evaluate, origin, screenshot }) {
     const sourceCode = schema['@graph'].find(n => n['@type'] === 'SoftwareSourceCode');
     return {
       lang: document.documentElement.lang,
+      topic: document.body.dataset.docsTopic || '',
       heading: document.querySelector('h1').textContent,
+      h1Count: document.querySelectorAll('h1').length,
       title: document.title,
       canonical: document.querySelector('link[rel="canonical"]').href,
       ogURL: meta('og:url'), ogTitle: meta('og:title'), twitterTitle: meta('twitter:title'),
@@ -38,13 +41,14 @@ export async function checkDocs({ send, evaluate, origin, screenshot }) {
       sourceCodeRepo: sourceCode?.codeRepository || null,
       hasLegacyDecimal: Boolean(document.getElementById('legacy-decimal')),
       breadcrumbs: breadcrumb?.itemListElement?.map(item => [item.position, item.name, item.item]) || [],
+      topicCards: [...document.querySelectorAll('.docs-topics a[data-route^="docs/"]')].map(node => node.getAttribute('href')),
       copy: [...document.querySelectorAll('[data-i18n]')].map(n => n.textContent),
       missingAnchors: [...document.querySelectorAll('a[href^="#"]')].filter(n => !ids.includes(n.hash.slice(1))).map(n => n.hash),
       packages: [...document.querySelectorAll('[data-package]')].map(n => n.dataset.package),
       sectionCount: document.querySelectorAll('.docs-content > section').length,
       overflow: document.documentElement.scrollWidth > innerWidth,
       home: document.querySelector('.brand').getAttribute('href'),
-      docsLink: document.querySelector('a[data-route="docs"]').getAttribute('href'),
+      docsLink: document.querySelector('header a[data-route="docs"]').getAttribute('href'),
       alternates: [...document.querySelectorAll('head link[rel="alternate"][hreflang]')].map(node => new URL(node.href).pathname),
       language: document.getElementById('language-select').value,
       languageOptions: [...document.querySelectorAll('#language-select option')].map(node => node.value).sort(),
@@ -89,6 +93,11 @@ export async function checkDocs({ send, evaluate, origin, screenshot }) {
     assert.equal(state.twitterTitle, state.title);
     assert.equal(state.overflow, false, "No document-wide scrolling");
     assert.equal(state.sectionCount, 3);
+    assert.equal(state.h1Count, 1);
+    assert.deepEqual(
+      state.topicCards,
+      docsTopics.map((topic) => `/${language}/docs/${topic.slug}/`),
+    );
     assert.equal(state.home, `/${language}/`);
     assert.equal(state.docsLink, `/${language}/docs/`);
     assert.deepEqual(state.alternates, ["/en/docs/", "/zh/docs/", "/docs/"]);
@@ -193,6 +202,164 @@ export async function checkDocs({ send, evaluate, origin, screenshot }) {
   await send("Emulation.setUserAgentOverride", {
     userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
     platform: "MacIntel",
+  });
+
+  // Verify all 4 bilingual topic subpages: static JS-off, responsive 320/390/768/1280 light/dark,
+  // in-topic language switching, 3-level breadcrumbs, and Chinese browser auto-switch on root fallback.
+  const assertTopicLocale = (state, topic, language) => {
+    const canonical = `https://getbamboo.app/${language}/docs/${topic.slug}/`;
+    assert.equal(state.topic, topic.slug);
+    assert.equal(state.lang, language === "en" ? "en" : "zh-CN");
+    assert.equal(state.h1Count, 1);
+    assert.equal(state.title, topic.metadata[language].title);
+    for (const key of ["canonical", "ogURL", "schemaURL"])
+      assert.equal(state[key], canonical, `${topic.slug} ${key}`);
+    assert.equal(state.mainEntityId, `${canonical}#article`);
+    assert.equal(state.articleId, `${canonical}#article`);
+    assert.equal(state.articleLang, language === "en" ? "en" : "zh-CN");
+    assert.equal(state.sourceCodeRepo, "https://github.com/OldPanda/bamboo");
+    assert.deepEqual(state.breadcrumbs, [
+      [1, "Bamboo", `https://getbamboo.app/${language}/`],
+      [
+        2,
+        language === "en" ? "Docs" : "文档",
+        `https://getbamboo.app/${language}/docs/`,
+      ],
+      [3, translations[topic.navKey][language], canonical],
+    ]);
+    assert.equal(state.ogTitle, state.title);
+    assert.equal(state.twitterTitle, state.title);
+    assert.equal(
+      state.overflow,
+      false,
+      `No horizontal overflow on ${topic.slug} (${language})`,
+    );
+    assert.equal(state.home, `/${language}/`);
+    assert.equal(state.docsLink, `/${language}/docs/`);
+    assert.deepEqual(state.alternates, [
+      `/en/docs/${topic.slug}/`,
+      `/zh/docs/${topic.slug}/`,
+      `/docs/${topic.slug}/`,
+    ]);
+    assert.equal(state.language, language);
+    assert.deepEqual(state.languageOptions, ["en", "zh"]);
+    assert.equal(state.footerLanguageLinks, 0);
+    assert.deepEqual(state.missingAnchors, []);
+    assert(state.copy.every((t) => t.trim() && t !== "undefined"));
+    if (language === "en")
+      assert(
+        !state.copy.some((t) => /[\u4e00-\u9fff]/.test(t)),
+        `Untranslated Chinese in ${topic.slug}`,
+      );
+  };
+  for (const topic of docsTopics) {
+    // 1) Static JS-disabled verification on /docs/<slug>/, /en/docs/<slug>/, /zh/docs/<slug>/.
+    await send("Emulation.setDeviceMetricsOverride", {
+      width: 1280,
+      height: 900,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    await send("Emulation.setScriptExecutionDisabled", { value: true });
+    try {
+      await navigate(`/docs/${topic.slug}/`, false, topic.slug);
+      assertTopicLocale(await snapshot(), topic, "en");
+      for (const language of ["en", "zh"]) {
+        await navigate(`/${language}/docs/${topic.slug}/`, false, topic.slug);
+        assertTopicLocale(await snapshot(), topic, language);
+      }
+    } finally {
+      await send("Emulation.setScriptExecutionDisabled", { value: false });
+    }
+    // 2) Full responsive matrix: 320, 390, 768, 1280 in both light and dark, both EN and ZH.
+    for (const language of ["en", "zh"]) {
+      await navigate(`/${language}/docs/${topic.slug}/`, true, topic.slug);
+      for (const width of [320, 390, 768, 1280]) {
+        await send("Emulation.setDeviceMetricsOverride", {
+          width,
+          height: 900,
+          deviceScaleFactor: 1,
+          mobile: false,
+        });
+        for (const theme of ["light", "dark"]) {
+          await evaluate(`document.documentElement.dataset.theme = '${theme}'`);
+          assertTopicLocale(await snapshot(), topic, language);
+          if ((width === 320 || width === 1280) && theme === "light") {
+            await screenshot(
+              `docs-${topic.slug}-${language}-${width}-${theme}`,
+            );
+          }
+        }
+      }
+      // 3) In-topic EN <-> ZH switch updates pathname precisely to sibling locale topic.
+      const other = language === "en" ? "zh" : "en";
+      await evaluate(
+        `(() => { const s = document.getElementById('language-select'); s.value = '${other}'; s.dispatchEvent(new Event('change')); })()`,
+      );
+      assertTopicLocale(await snapshot(), topic, other);
+      assert.equal(
+        await evaluate("location.pathname"),
+        `/${other}/docs/${topic.slug}/`,
+      );
+      results.push({ topic: topic.slug, language, responsive: true });
+    }
+    // 4) Chinese browser auto-switch on root fallback /docs/<slug>/.
+    await evaluate("localStorage.removeItem('bamboo-site-language')");
+    await send("Emulation.setUserAgentOverride", {
+      userAgent:
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36",
+      acceptLanguage: "zh-CN,zh",
+    });
+    await navigate(
+      `/docs/${topic.slug}/?check=zh-browser-auto`,
+      true,
+      topic.slug,
+    );
+    assertTopicLocale(await snapshot(), topic, "zh");
+    await send("Emulation.setUserAgentOverride", {
+      userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
+      platform: "MacIntel",
+    });
+  }
+  // Verify sticky TOC stays within short desktop viewports and scrolls internally.
+  await send("Emulation.setDeviceMetricsOverride", {
+    width: 1280,
+    height: 520,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await navigate(
+    "/en/docs/cloud-s3-r2/?check=short-viewport",
+    true,
+    "cloud-s3-r2",
+  );
+  const shortToc = await evaluate(`(() => {
+    window.scrollTo({ top: 500, behavior: 'instant' });
+    const toc = document.querySelector('.docs-toc');
+    const style = getComputedStyle(toc);
+    const rect = toc.getBoundingClientRect();
+    return {
+      overflowY: style.overflowY,
+      top: rect.top,
+      bottom: rect.bottom,
+      height: rect.height,
+      innerHeight,
+      scrollable: toc.scrollHeight > toc.clientHeight,
+      docOverflow: document.documentElement.scrollWidth > innerWidth,
+    };
+  })()`);
+  assert.equal(shortToc.overflowY, "auto");
+  assert(
+    shortToc.top >= 110 && shortToc.bottom <= shortToc.innerHeight,
+    `Sticky TOC overflowed short viewport: ${JSON.stringify(shortToc)}`,
+  );
+  assert.equal(shortToc.scrollable, true);
+  assert.equal(shortToc.docOverflow, false);
+  await send("Emulation.setDeviceMetricsOverride", {
+    width: 1280,
+    height: 900,
+    deviceScaleFactor: 1,
+    mobile: false,
   });
   return results;
 }

@@ -3,6 +3,129 @@
   padding-top: 64px;
   padding-bottom: 44px;
 }
+.docs-intro .eyebrow {
+  justify-content: flex-start;
+}
+.docs-breadcrumb {
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.docs-breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.docs-breadcrumb li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.docs-breadcrumb li + li::before {
+  content: "/";
+  color: var(--line);
+}
+.docs-breadcrumb a:hover {
+  color: var(--accent);
+}
+.docs-breadcrumb [aria-current="page"] {
+  color: var(--ink);
+  font-weight: 550;
+}
+.docs-topics {
+  padding-bottom: 44px;
+}
+.docs-topics-head .eyebrow {
+  justify-content: flex-start;
+}
+.docs-topics-head h2 {
+  font-size: 24px;
+  line-height: 1.35;
+  margin: 10px 0 8px;
+  letter-spacing: -0.02em;
+}
+.docs-topics-lead {
+  color: var(--muted);
+  font-size: 15px;
+  max-width: 760px;
+  margin-bottom: 20px;
+}
+.docs-topic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.docs-topic-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 20px 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  transition: border-color 0.15s ease;
+}
+.docs-topic-card:hover {
+  border-color: var(--accent);
+}
+.docs-topic-card strong {
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.docs-topic-card span {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.docs-topic-card em {
+  margin-top: auto;
+  padding-top: 4px;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--accent);
+}
+.docs-toc-group {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.docs-toc-topic {
+  display: block;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+  padding: 6px 0;
+}
+.docs-topic-cta {
+  margin-top: 24px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.docs-related {
+  padding-top: 36px;
+  border-top: 1px solid var(--line);
+}
+.docs-related h2 {
+  font-size: 20px;
+  margin: 0 0 16px;
+}
+.docs-related-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.docs-related .docs-topic-card {
+  text-decoration: none;
+  color: inherit;
+}
 .docs-intro h1 {
   font-size: clamp(30px, 4vw, 48px);
   line-height: 1.25;
@@ -24,6 +147,9 @@
   position: sticky;
   top: 112px;
   align-self: start;
+  max-height: calc(100vh - 136px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 16px 20px 20px 0;
   border-top: 1px solid var(--line);
 }
@@ -48,8 +174,15 @@
   font: 12px var(--mono);
 }
 .docs-toc a:hover,
-[data-page="docs"] [aria-current="page"] {
+[data-page="docs"] .desktop-nav [aria-current="page"],
+[data-page="docs"] .mobile-nav [aria-current="page"],
+[data-page="docs"] .desktop-nav [data-docs-active],
+[data-page="docs"] .mobile-nav [data-docs-active],
+[data-page="docs"] .docs-toc [aria-current="page"] {
   color: var(--accent);
+}
+[data-page="docs"] .docs-toc [aria-current="page"] {
+  font-weight: 600;
 }
 .docs-toc-extra {
   display: block;
@@ -63,6 +196,13 @@
 .docs-content {
   min-width: 0;
   font-size: 16px;
+  overflow-wrap: break-word;
+}
+.docs-content code {
+  overflow-wrap: anywhere;
+}
+.docs-content pre code {
+  overflow-wrap: normal;
 }
 .docs-content > section {
   padding: 36px 0 50px;
@@ -187,11 +327,21 @@
     grid-template-columns: 170px minmax(0, 1fr);
     gap: 28px;
   }
+  .docs-related-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 @media (max-width: 699px) {
   .docs-intro {
     padding-top: 36px;
     padding-bottom: 28px;
+  }
+  .docs-topics {
+    padding-bottom: 28px;
+  }
+  .docs-topic-grid,
+  .docs-related-grid {
+    grid-template-columns: 1fr;
   }
   .docs-lede {
     font-size: 16px;
@@ -201,6 +351,8 @@
   }
   .docs-toc {
     position: static;
+    max-height: none;
+    overflow-y: visible;
     padding: 20px 0 28px;
   }
   .docs-toc ol {

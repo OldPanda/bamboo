@@ -1,0 +1,310 @@
+<main id="main" class="docs-page">
+  <div class="shell docs-intro">
+    <nav
+      class="docs-breadcrumb"
+      aria-label="面包屑导航"
+      data-i18n-aria-label="docsBreadcrumbAria"
+    >
+      <ol>
+        <li><a data-route="home" href="/zh/">Bamboo</a></li>
+        <li>
+          <a data-route="docs" href="/zh/docs/"
+            ><span data-i18n="docsNav">文档</span></a
+          >
+        </li>
+        <li>
+          <span aria-current="page" data-i18n="topicInstallNav"
+            >三平台安装与校验</span
+          >
+        </li>
+      </ol>
+    </nav>
+    <p data-i18n="instEyebrow" class="eyebrow">文档 / 安装与校验</p>
+    <h1 data-i18n="instTitle">
+      在 macOS、Windows x64 与 Linux x64 上安装 Bamboo
+    </h1>
+    <p data-i18n="instLede" class="docs-lede">
+      三平台共 5 种正式安装包，全部来自 GitHub Releases 同一份已验证清单。
+    </p>
+  </div>
+  <div class="shell docs-layout">
+    <nav
+      class="docs-toc"
+      aria-label="文档目录"
+      data-i18n-aria-label="docsContents"
+    >
+      <p data-i18n="docsContents" class="docs-toc-title">文档目录</p>
+      <ol>
+        <li>
+          <a href="#packages"
+            ><span aria-hidden="true">01</span
+            ><span data-i18n="instTocPackages">安装包与系统要求</span></a
+          >
+        </li>
+        <li>
+          <a href="#verify-checksums"
+            ><span aria-hidden="true">02</span
+            ><span data-i18n="instTocChecksums">SHA-256 校验和验证</span></a
+          >
+        </li>
+        <li>
+          <a href="#macos"
+            ><span aria-hidden="true">03</span
+            ><span data-i18n="instTocMacos">macOS 与 Gatekeeper</span></a
+          >
+        </li>
+        <li>
+          <a href="#windows"
+            ><span aria-hidden="true">04</span
+            ><span data-i18n="instTocWindows"
+              >Windows、SmartScreen 与 WebView2</span
+            ></a
+          >
+        </li>
+        <li>
+          <a href="#linux"
+            ><span aria-hidden="true">05</span
+            ><span data-i18n="instTocLinux">Linux 与 libsecret 凭据库</span></a
+          >
+        </li>
+      </ol>
+      <div class="docs-toc-group">
+        <p data-i18n="docsAllGuides" class="docs-toc-title">所有专题</p>
+        <a data-route="docs" href="/zh/docs/" class="docs-toc-topic"
+          ><span data-i18n="docsOverviewLink">文档总览（快速开始）</span></a
+        >
+        <a
+          data-route="docs/install"
+          href="/zh/docs/install/"
+          class="docs-toc-topic"
+          aria-current="page"
+          ><span data-i18n="topicInstallNav">三平台安装与校验</span></a
+        >
+        <a
+          data-route="docs/cloud-s3-r2"
+          href="/zh/docs/cloud-s3-r2/"
+          class="docs-toc-topic"
+          ><span data-i18n="topicCloudNav">Amazon S3 与 Cloudflare R2</span></a
+        >
+        <a
+          data-route="docs/sql-analysis"
+          href="/zh/docs/sql-analysis/"
+          class="docs-toc-topic"
+          ><span data-i18n="topicSqlNav">工作区 SQL、分析与导出</span></a
+        >
+        <a
+          data-route="docs/parquet-compatibility"
+          href="/zh/docs/parquet-compatibility/"
+          class="docs-toc-topic"
+          ><span data-i18n="topicCompatNav">Parquet 兼容性与精确数值</span></a
+        >
+      </div>
+    </nav>
+    <div class="docs-content">
+      <section id="packages" tabindex="-1" aria-labelledby="packages-title">
+        <h2 data-i18n="instPkgHeading" id="packages-title">
+          支持平台与安装包清单
+        </h2>
+        <p data-i18n="instPkgLead">
+          请按目标设备的操作系统与 CPU 架构选择对应安装包。
+        </p>
+        <div class="docs-platform" id="install-macos" tabindex="-1">
+          <h3>
+            <svg aria-hidden="true"><use href="#i-apple" /></svg> macOS
+          </h3>
+          <p data-i18n="docsMacRequirements">
+            Apple Silicon（M 系列）· macOS 12 或更新版本；不提供 Intel Mac
+            安装包。
+          </p>
+          <div class="docs-packages"><!-- PACKAGE:macosDmg --></div>
+        </div>
+        <div class="docs-platform" id="install-windows" tabindex="-1">
+          <h3>
+            <svg aria-hidden="true"><use href="#i-windows" /></svg> Windows
+          </h3>
+          <p data-i18n="docsWindowsRequirements">
+            Windows 10/11 · x64；需要 Microsoft Edge WebView2 Evergreen x64
+            Runtime。不提供 Windows ARM64 包。
+          </p>
+          <div class="docs-packages">
+            <div><!-- PACKAGE:windowsSetup --></div>
+            <div><!-- PACKAGE:windowsZip --></div>
+          </div>
+        </div>
+        <div class="docs-platform" id="install-linux" tabindex="-1">
+          <h3>
+            <svg aria-hidden="true"><use href="#i-linux" /></svg> Linux
+          </h3>
+          <p data-i18n="docsLinuxRequirements">
+            x64 桌面环境；已验证 Ubuntu 22.04，需要 GTK 3、WebKitGTK 4.1 和
+            libsecret。其他发行版的兼容性未验证，不提供 ARM64 包。
+          </p>
+          <div class="docs-packages">
+            <div><!-- PACKAGE:linuxDeb --></div>
+            <div><!-- PACKAGE:linuxTar --></div>
+          </div>
+        </div>
+        <p data-i18n="instPkgBoundary" class="docs-note">
+          架构边界：不提供 Intel Mac、Windows ARM64/32 位或 Linux ARM64 安装包。
+        </p>
+      </section>
+      <section
+        id="verify-checksums"
+        tabindex="-1"
+        aria-labelledby="checksums-title"
+      >
+        <h2 data-i18n="instChecksumHeading" id="checksums-title">
+          验证 SHA-256 校验和
+        </h2>
+        <p data-i18n="instChecksumLead">
+          官方 GitHub Release 中的每个安装包都附带同名的 .sha256 校验文件。
+        </p>
+        <p data-i18n="instChecksumCmdLabel">
+          在下载目录分别使用各平台自带命令核对摘要：
+        </p>
+        <h3 data-i18n="instChecksumMacLabel">macOS（终端）：</h3>
+        <pre
+          tabindex="0"
+          aria-label="macOS SHA-256"
+        ><code>shasum -a 256 -c <!-- MACOS_DMG_NAME -->.sha256</code></pre>
+        <h3 data-i18n="instChecksumWinLabel">Windows（PowerShell）：</h3>
+        <pre
+          tabindex="0"
+          aria-label="Windows SHA-256"
+        ><code>Get-FileHash -Algorithm SHA256 .\<!-- WINDOWS_SETUP_NAME --></code></pre>
+        <h3 data-i18n="instChecksumLinuxLabel">Linux（终端）：</h3>
+        <pre
+          tabindex="0"
+          aria-label="Linux SHA-256"
+        ><code>sha256sum -c <!-- LINUX_DEB_NAME -->.sha256</code></pre>
+        <p>
+          <a
+            href="https://github.com/OldPanda/bamboo/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><span data-i18n="docsReleaseNotes">版本说明与校验文件 ↗</span></a
+          >
+        </p>
+      </section>
+      <section id="macos" tabindex="-1" aria-labelledby="macos-title">
+        <h2 data-i18n="instMacHeading" id="macos-title">
+          macOS（Apple Silicon）安装与 Gatekeeper 首次打开
+        </h2>
+        <ol>
+          <li data-i18n="instMacStep1">确认 Apple Silicon 与 macOS 12+。</li>
+          <li data-i18n="instMacStep2">双击 DMG 并拖入 Applications。</li>
+          <li data-i18n="instMacStep3">从应用程序打开 Bamboo。</li>
+        </ol>
+        <div class="docs-note">
+          <h3 data-i18n="instMacGateTitle">
+            当前版本尚未经过 Apple 公证：首次打开步骤
+          </h3>
+          <ol>
+            <li data-i18n="instMacGateStep1">先尝试打开一次 Bamboo。</li>
+            <li data-i18n="instMacGateStep2">
+              打开系统设置 → 隐私与安全性 → 安全性。
+            </li>
+            <li data-i18n="instMacGateStep3">
+              点击仍要打开，验证身份并点击打开。
+            </li>
+          </ol>
+          <p data-i18n="instMacGateNote">
+            仅为你选定的应用添加例外，无需关闭 Gatekeeper。
+          </p>
+          <a
+            href="https://support.apple.com/zh-cn/102445"
+            data-apple-support
+            target="_blank"
+            rel="noopener noreferrer"
+            ><span data-i18n="docsAppleHelp">Apple 官方说明 ↗</span></a
+          >
+        </div>
+        <p data-i18n="instMacUpdate">
+          macOS 版支持后台检查更新，安装与重启始终需要你确认。
+        </p>
+      </section>
+      <section id="windows" tabindex="-1" aria-labelledby="windows-title">
+        <h2 data-i18n="instWinHeading" id="windows-title">
+          Windows x64 安装、SmartScreen 与 WebView2
+        </h2>
+        <ol>
+          <li data-i18n="instWinStep1">确认 Windows 10/11 x64 与 WebView2。</li>
+          <li data-i18n="instWinStep2">运行 setup.exe 或完整解压便携 ZIP。</li>
+          <li data-i18n="instWinStep3">凭据保存在 Windows 凭据管理器中。</li>
+        </ol>
+        <p>
+          <a
+            href="https://developer.microsoft.com/microsoft-edge/webview2/"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><span data-i18n="docsWebView">下载 Microsoft WebView2 ↗</span></a
+          >
+        </p>
+        <p data-i18n="instWinSmartScreen" class="docs-note">
+          当前 Windows 包未签名，可能显示 SmartScreen 提示。
+        </p>
+      </section>
+      <section id="linux" tabindex="-1" aria-labelledby="linux-title">
+        <h2 data-i18n="instLinuxHeading" id="linux-title">
+          Linux x64（.deb / .tar.gz）与 libsecret / D-Bus 凭据库
+        </h2>
+        <p data-i18n="instLinuxCompat">
+          已在 Ubuntu 22.04 x64 实测验证；适用于 Ubuntu 22.04+ 及兼容 Debian 的
+          x64 桌面系统，其他发行版尚未验证。
+        </p>
+        <p data-i18n="instLinuxDebStep">在下载目录使用 apt 安装 DEB：</p>
+        <pre
+          tabindex="0"
+          aria-label="Linux DEB install"
+        ><code>sudo apt install ./<!-- LINUX_DEB_NAME --></code></pre>
+        <p data-i18n="instLinuxTarStep">
+          便携 .tar.gz 需完整解压并自行安装桌面依赖。
+        </p>
+        <aside class="docs-note">
+          <h3 data-i18n="instLinuxVaultTitle">
+            云存储凭据与 Secret Service 要求
+          </h3>
+          <p data-i18n="instLinuxVaultBody">
+            需要活动的用户 D-Bus 会话和已解锁的 Secret Service（如 GNOME
+            Keyring）。
+          </p>
+        </aside>
+      </section>
+      <nav
+        class="docs-related"
+        aria-label="相关专题文档"
+        data-i18n-aria-label="docsRelatedTitle"
+      >
+        <h2 data-i18n="docsRelatedTitle">相关专题文档</h2>
+        <div class="docs-related-grid">
+          <a
+            class="docs-topic-card"
+            data-route="docs/cloud-s3-r2"
+            href="/zh/docs/cloud-s3-r2/"
+          >
+            <strong data-i18n="topicCloudNav"
+              >Amazon S3 与 Cloudflare R2</strong
+            >
+            <span data-i18n="topicCloudCardDesc">云端工作区指南</span>
+          </a>
+          <a
+            class="docs-topic-card"
+            data-route="docs/sql-analysis"
+            href="/zh/docs/sql-analysis/"
+          >
+            <strong data-i18n="topicSqlNav">工作区 SQL、分析与导出</strong>
+            <span data-i18n="topicSqlCardDesc">工作区 SQL 与导出指南</span>
+          </a>
+          <a
+            class="docs-topic-card"
+            data-route="docs/parquet-compatibility"
+            href="/zh/docs/parquet-compatibility/"
+          >
+            <strong data-i18n="topicCompatNav">Parquet 兼容性与精确数值</strong>
+            <span data-i18n="topicCompatCardDesc">兼容性与精度指南</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+  </div>
+</main>

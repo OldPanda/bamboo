@@ -6,6 +6,67 @@
       安装 Bamboo，连接你的数据，再用只读 SQL 探索。查询在你的电脑上执行。
     </p>
   </div>
+  <section class="shell docs-topics" aria-labelledby="docs-topics-heading">
+    <div class="docs-topics-head">
+      <p data-i18n="docsTopicsEyebrow" class="eyebrow">专题文档</p>
+      <h2 data-i18n="docsTopicsHeading" id="docs-topics-heading">
+        按专题深入查看
+      </h2>
+      <p data-i18n="docsTopicsLead" class="docs-topics-lead">
+        下方保留快速开始全文；需要完整策略模板、架构边界或排障细节时，可直接进入对应专题页。
+      </p>
+    </div>
+    <div class="docs-topic-grid">
+      <a
+        class="docs-topic-card"
+        data-route="docs/install"
+        href="/zh/docs/install/"
+      >
+        <strong data-i18n="topicInstallNav">三平台安装与校验</strong>
+        <span data-i18n="topicInstallCardDesc"
+          >macOS Apple Silicon、Windows x64 与 Linux x64 安装包、SHA-256
+          校验与系统要求。</span
+        >
+        <em data-i18n="docsReadTopic">阅读专题指南 →</em>
+      </a>
+      <a
+        class="docs-topic-card"
+        data-route="docs/cloud-s3-r2"
+        href="/zh/docs/cloud-s3-r2/"
+      >
+        <strong data-i18n="topicCloudNav">Amazon S3 与 Cloudflare R2</strong>
+        <span data-i18n="topicCloudCardDesc"
+          >最小权限只读 IAM Policy、R2 司法辖区 Endpoint、免 CORS 直连与 64 MiB
+          分块缓存。</span
+        >
+        <em data-i18n="docsReadTopic">阅读专题指南 →</em>
+      </a>
+      <a
+        class="docs-topic-card"
+        data-route="docs/sql-analysis"
+        href="/zh/docs/sql-analysis/"
+      >
+        <strong data-i18n="topicSqlNav">工作区 SQL、分析与导出</strong>
+        <span data-i18n="topicSqlCardDesc"
+          >data 与 workspace
+          跨文件查询、不采样列统计与透视快照、四格式流式导出与查询记录。</span
+        >
+        <em data-i18n="docsReadTopic">阅读专题指南 →</em>
+      </a>
+      <a
+        class="docs-topic-card"
+        data-route="docs/parquet-compatibility"
+        href="/zh/docs/parquet-compatibility/"
+      >
+        <strong data-i18n="topicCompatNav">Parquet 兼容性与精确数值</strong>
+        <span data-i18n="topicCompatCardDesc"
+          >SAP 省略 scale DECIMAL 原生修复、INT96 纳秒方案与超过 38
+          位精度拒绝边界。</span
+        >
+        <em data-i18n="docsReadTopic">阅读专题指南 →</em>
+      </a>
+    </div>
+  </section>
   <div class="shell docs-layout">
     <nav
       class="docs-toc"
@@ -39,6 +100,33 @@
       <a href="#legacy-decimal" class="docs-toc-extra"
         ><span data-i18n="docsJumpDecimal">旧版 DECIMAL 兼容</span></a
       >
+      <div class="docs-toc-group">
+        <p data-i18n="docsAllGuides" class="docs-toc-title">所有专题</p>
+        <a
+          data-route="docs/install"
+          href="/zh/docs/install/"
+          class="docs-toc-topic"
+          ><span data-i18n="topicInstallNav">三平台安装与校验</span></a
+        >
+        <a
+          data-route="docs/cloud-s3-r2"
+          href="/zh/docs/cloud-s3-r2/"
+          class="docs-toc-topic"
+          ><span data-i18n="topicCloudNav">Amazon S3 与 Cloudflare R2</span></a
+        >
+        <a
+          data-route="docs/sql-analysis"
+          href="/zh/docs/sql-analysis/"
+          class="docs-toc-topic"
+          ><span data-i18n="topicSqlNav">工作区 SQL、分析与导出</span></a
+        >
+        <a
+          data-route="docs/parquet-compatibility"
+          href="/zh/docs/parquet-compatibility/"
+          class="docs-toc-topic"
+          ><span data-i18n="topicCompatNav">Parquet 兼容性与精确数值</span></a
+        >
+      </div>
     </nav>
     <div class="docs-content">
       <section
@@ -163,6 +251,12 @@
             ><span data-i18n="docsReleaseNotes">版本说明与校验文件 ↗</span></a
           >
         </aside>
+        <p class="docs-topic-cta">
+          <a data-route="docs/install" href="/zh/docs/install/"
+            ><span data-i18n="topicInstallNav">三平台安装与校验</span> ·
+            <span data-i18n="docsReadTopic">阅读专题指南 →</span></a
+          >
+        </p>
       </section>
       <section id="opening-files" tabindex="-1" aria-labelledby="opening-title">
         <p data-i18n="docsStep2" class="eyebrow">02 / 连接数据</p>
@@ -263,6 +357,12 @@
             JOIN 仍可能读取大量远程数据。
           </p>
         </aside>
+        <p class="docs-topic-cta">
+          <a data-route="docs/cloud-s3-r2" href="/zh/docs/cloud-s3-r2/"
+            ><span data-i18n="topicCloudNav">Amazon S3 与 Cloudflare R2</span> ·
+            <span data-i18n="docsReadTopic">阅读专题指南 →</span></a
+          >
+        </p>
       </section>
       <section id="sql" tabindex="-1" aria-labelledby="sql-title">
         <p data-i18n="docsStep3" class="eyebrow">03 / 探索数据</p>
@@ -322,7 +422,8 @@
         <p data-i18n="docsWorkspaceRefs">
           使用
           workspace.&quot;相对路径.parquet&quot;，保留扩展名和子目录。文件不必先在侧栏打开；「工作区表」可把已发现的文件名插入光标处。每条查询限同一工作区，最多引用
-          32 个不同文件。
+          32 个不同的 workspace 文件，活动文件 data 另计；独立工作区无隐式
+          data。
         </p>
         <pre
           tabindex="0"
@@ -446,6 +547,14 @@
           </p>
         </section>
         <div class="docs-further">
+          <a data-route="docs/sql-analysis" href="/zh/docs/sql-analysis/"
+            ><span data-i18n="topicSqlNav">工作区 SQL、分析与导出</span></a
+          >
+          <a
+            data-route="docs/parquet-compatibility"
+            href="/zh/docs/parquet-compatibility/"
+            ><span data-i18n="topicCompatNav">Parquet 兼容性与精确数值</span></a
+          >
           <a href="https://duckdb.org/docs/stable/sql/query_syntax/select"
             ><span data-i18n="docsDuckDB">DuckDB SQL 参考 ↗</span></a
           >
