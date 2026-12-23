@@ -1,30 +1,30 @@
 {
-  "tag": "v0.2.8",
+  "tag": "v0.2.9",
   "packages": {
     "macosDmg": {
-      "name": "Bamboo-0.2.8-macOS-arm64.dmg",
-      "url": "https://github.com/OldPanda/bamboo/releases/download/v0.2.8/Bamboo-0.2.8-macOS-arm64.dmg",
-      "size": 34973142
+      "name": "Bamboo-0.2.9-macOS-arm64.dmg",
+      "url": "https://github.com/OldPanda/bamboo/releases/download/v0.2.9/Bamboo-0.2.9-macOS-arm64.dmg",
+      "size": 35015486
     },
     "windowsSetup": {
-      "name": "Bamboo-0.2.8-windows-x64-setup.exe",
-      "url": "https://github.com/OldPanda/bamboo/releases/download/v0.2.8/Bamboo-0.2.8-windows-x64-setup.exe",
-      "size": 48930561
+      "name": "Bamboo-0.2.9-windows-x64-setup.exe",
+      "url": "https://github.com/OldPanda/bamboo/releases/download/v0.2.9/Bamboo-0.2.9-windows-x64-setup.exe",
+      "size": 48930555
     },
     "windowsZip": {
-      "name": "Bamboo-0.2.8-windows-x64.zip",
-      "url": "https://github.com/OldPanda/bamboo/releases/download/v0.2.8/Bamboo-0.2.8-windows-x64.zip",
-      "size": 49129450
+      "name": "Bamboo-0.2.9-windows-x64.zip",
+      "url": "https://github.com/OldPanda/bamboo/releases/download/v0.2.9/Bamboo-0.2.9-windows-x64.zip",
+      "size": 49129455
     },
     "linuxDeb": {
-      "name": "Bamboo-0.2.8-linux-x64.deb",
-      "url": "https://github.com/OldPanda/bamboo/releases/download/v0.2.8/Bamboo-0.2.8-linux-x64.deb",
-      "size": 29369238
+      "name": "Bamboo-0.2.9-linux-x64.deb",
+      "url": "https://github.com/OldPanda/bamboo/releases/download/v0.2.9/Bamboo-0.2.9-linux-x64.deb",
+      "size": 29369244
     },
     "linuxTar": {
-      "name": "Bamboo-0.2.8-linux-x64.tar.gz",
-      "url": "https://github.com/OldPanda/bamboo/releases/download/v0.2.8/Bamboo-0.2.8-linux-x64.tar.gz",
-      "size": 39479186
+      "name": "Bamboo-0.2.9-linux-x64.tar.gz",
+      "url": "https://github.com/OldPanda/bamboo/releases/download/v0.2.9/Bamboo-0.2.9-linux-x64.tar.gz",
+      "size": 39479180
     }
   }
 }
