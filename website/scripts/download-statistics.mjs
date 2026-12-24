@@ -63,7 +63,7 @@ function pagination(link, paths, page, context) {
 
 const validId = (id) => Number.isSafeInteger(id) && id > 0;
 
-async function listPages(paths, label, request, signal) {
+async function listPages(paths, label, request, signal, indexPage) {
   const items = [];
   const ids = new Set();
   let url = `${apiOrigin}${paths[0]}?per_page=${pageSize}`;
@@ -96,13 +96,11 @@ async function listPages(paths, label, request, signal) {
           : error.message;
       throw Error(`${context}: ${reason}`);
     }
-    if (
-      !Array.isArray(data) ||
-      data.length > pageSize ||
-      data.some((item) => !validId(item?.id))
-    ) {
-      throw Error(`${context}: invalid list or item ID`);
-    }
+    if (!Array.isArray(data) || data.length > pageSize)
+      throw Error(`${context}: invalid list`);
+    if (indexPage) indexPage(data, context);
+    else if (data.some((item) => !validId(item?.id)))
+      throw Error(`${context}: invalid item ID`);
     const { next, last } = pagination(
       response.headers.get("link"),
       paths,
@@ -126,53 +124,87 @@ async function listPages(paths, label, request, signal) {
     if ((page > 1 || next) && ids.size === previousSize) {
       throw Error(`${context}: repeated or empty pagination page`);
     }
-    items.push(...data);
+    if (!indexPage) items.push(...data);
     if (!next) return items;
     url = next.href;
   }
   throw Error(`${label}: pagination exceeded ${pageLimit} pages`);
 }
 
-function selectPackages(tag, assets) {
+function assetSnapshot(tag, assetIds, knownNames) {
+  const byName = new Map();
+  return {
+    byName,
+    add(assets, context = tag) {
+      for (const asset of assets) {
+        const { id, name, size, state, download_count: count } = asset ?? {};
+        const file = JSON.stringify(name);
+        if (!validId(id) || typeof name !== "string" || !name.trim()) {
+          throw Error(
+            `${context}: invalid attachment ID ${id} or name ${file}`,
+          );
+        }
+        const owner = assetIds.get(id);
+        if (owner && (owner.tag !== tag || owner.name !== name)) {
+          throw Error(
+            `${context}: asset ID ${id} conflicts between ${owner.tag}/${JSON.stringify(owner.name)} and ${tag}/${file}`,
+          );
+        }
+        const knownId = knownNames.get(name);
+        if (knownId !== undefined && knownId !== id) {
+          throw Error(
+            `${context}: conflicting assets ${knownId} ${file} and ${id} ${file}`,
+          );
+        }
+        if (
+          !Number.isSafeInteger(size) ||
+          size < 0 ||
+          typeof state !== "string" ||
+          !state.trim()
+        ) {
+          throw Error(
+            `${context}: invalid attachment size or state for asset ID ${id} ${file}`,
+          );
+        }
+        if (!Number.isSafeInteger(count) || count < 0) {
+          throw Error(
+            `${context}: invalid download count for asset ID ${id} ${file}`,
+          );
+        }
+        const prior = byName.get(name);
+        if (
+          prior &&
+          (prior.size !== size ||
+            prior.state !== state ||
+            prior.download_count !== count)
+        ) {
+          throw Error(
+            `${context}: conflicting assets metadata for ID ${id} ${file}`,
+          );
+        }
+        assetIds.set(id, { tag, name });
+        knownNames.set(name, id);
+        byName.set(name, asset);
+      }
+    },
+  };
+}
+
+function selectPackages(tag, byName) {
   const suffixes =
     tag === "v0.1.0"
       ? [packageSuffixes.macosDmg]
       : Object.values(packageSuffixes);
   const version = tag.replace(/^v/, "");
-  const expected = suffixes.map((suffix) => `Bamboo-${version}-${suffix}`);
-  const matches = new Map();
-  const names = new Set(expected);
-  const seen = new Map();
-  for (const asset of assets) {
-    if (!names.has(asset?.name)) continue;
-    const prior = seen.get(asset.name);
-    if (prior) {
-      if (
-        prior.id !== asset.id ||
-        prior.download_count !== asset.download_count ||
-        prior.size !== asset.size ||
-        prior.state !== asset.state
-      ) {
-        throw Error(`${tag}: conflicting assets for ${asset.name}`);
-      }
-      continue;
-    }
-    seen.set(asset.name, asset);
-    if (
-      asset.state !== "uploaded" ||
-      !Number.isSafeInteger(asset.size) ||
-      asset.size <= 0 ||
-      !validId(asset.id)
-    ) {
-      continue;
-    }
-    const count = asset.download_count;
-    if (!Number.isSafeInteger(count) || count < 0) {
-      throw Error(`${tag}: invalid download count for ${asset.name}`);
-    }
-    matches.set(asset.name, asset);
+  const matches = [];
+  const missing = [];
+  for (const suffix of suffixes) {
+    const name = `Bamboo-${version}-${suffix}`;
+    const asset = byName.get(name);
+    if (asset?.state === "uploaded" && asset.size > 0) matches.push(asset);
+    else missing.push(name);
   }
-  return { matches, missing: expected.filter((name) => !matches.has(name)) };
+  return { matches, missing };
 }
 
 /** Collect a complete snapshot, or let the caller omit the counter on failure. */
@@ -221,29 +253,27 @@ export async function collectDownloadStatistics(
   let total = 0;
   for (const [tag, release] of publicReleases) {
     const embedded = Array.isArray(release.assets) ? release.assets : [];
-    let packages = selectPackages(tag, embedded);
+    const knownNames = new Map();
+    const embeddedSnapshot = assetSnapshot(tag, assetIds, knownNames);
+    embeddedSnapshot.add(embedded);
+    let packages = selectPackages(tag, embeddedSnapshot.byName);
     if (packages.missing.length || embedded.length >= pageSize) {
       const paths = releasePaths.map((path) => `${path}/${release.id}/assets`);
       const context = packages.missing.length
         ? `${tag} assets (checking ${packages.missing.join(", ")})`
         : `${tag} assets (checking truncated embedded list)`;
-      packages = selectPackages(
-        tag,
-        await listPages(paths, context, request, signal),
-      );
+      // The fallback is a later snapshot. Keep identities across both reads,
+      // and take counts and upload states from the complete asset listing.
+      const fallbackSnapshot = assetSnapshot(tag, assetIds, knownNames);
+      await listPages(paths, context, request, signal, fallbackSnapshot.add);
+      packages = selectPackages(tag, fallbackSnapshot.byName);
     }
     if (packages.missing.length) {
       throw Error(
         `${tag}: missing or unusable packages: ${packages.missing.join(", ")}`,
       );
     }
-    for (const asset of packages.matches.values()) {
-      const prior = assetIds.get(asset.id);
-      if (prior)
-        throw Error(
-          `${tag}: asset ID ${asset.id} conflicts between ${prior} and ${asset.name}`,
-        );
-      assetIds.set(asset.id, `${tag}/${asset.name}`);
+    for (const asset of packages.matches) {
       total += asset.download_count;
       if (!Number.isSafeInteger(total))
         throw Error(

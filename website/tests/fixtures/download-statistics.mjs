@@ -52,6 +52,14 @@ const scenario = process.env.BAMBOO_DOWNLOAD_STATISTICS_FIXTURE;
 if (scenario) {
   const releases = fixtureReleases();
   if (scenario === "visual") releases[0].assets[0].download_count += 12_323;
+  const current = releases.find((release) => release.tag_name === "v0.2.9");
+  const assets = current.assets;
+  const manifest = assets.find((asset) => asset.name === "appcast.xml");
+  const fallback = assetPage(current.id);
+  if (scenario === "embedded-conflict" || scenario === "fallback-conflict") {
+    manifest.id = assets[0].id;
+    if (scenario === "fallback-conflict") current.assets = [];
+  }
   let requested = false;
   process.on("exit", () => {
     if (requested === (scenario === "offline")) process.exitCode = 1;
@@ -66,6 +74,10 @@ if (scenario) {
       return pageResponse(releases.slice(0, 10), `<${numericReleasesURL}&page=2>; rel="next"`);
     }
     if (url === numericReleasesURL + "&page=2") return pageResponse(releases.slice(10));
+    if (scenario === "fallback-conflict" && url === fallback) {
+      return pageResponse(assets.filter((asset) => asset !== manifest), `<${fallback}&page=2>; rel="next"`);
+    }
+    if (scenario === "fallback-conflict" && url === fallback + "&page=2") return pageResponse([manifest]);
     throw Error(`unexpected fixture request: ${url}`);
   };
 }

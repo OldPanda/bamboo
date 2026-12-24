@@ -289,6 +289,16 @@ test("Pages production embeds one localized counter and recovers after a failed 
     /\[download statistics\].*GitHub releases, page 2: HTTP 429/,
   );
   assert.deepEqual(await readHomepages(), original);
+  for (const scenario of ["embedded-conflict", "fallback-conflict"]) {
+    const conflict = build(scenario);
+    success(conflict);
+    assert.match(conflict.stderr, /\[download statistics\].*v0\.2\.9/);
+    assert.match(conflict.stderr, /11400/);
+    assert.match(conflict.stderr, /Bamboo-0\.2\.9-macOS-arm64\.dmg/);
+    assert.match(conflict.stderr, /appcast\.xml/);
+    assert.equal(links(original[0]).length, 5);
+    assert.deepEqual(await readHomepages(), original);
+  }
   success(build("success"));
   await verifyCounter();
 

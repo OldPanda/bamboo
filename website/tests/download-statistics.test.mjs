@@ -146,6 +146,93 @@ test("rejects package conflicts, invalid counts, and totals outside the integer 
   }
 });
 
+test("rejects a package and an excluded attachment claiming the same ID on every collection path", async (t) => {
+  for (const source of [
+    "embedded list",
+    "release pages",
+    "asset fallback pages",
+    "embedded and fallback",
+  ]) {
+    await t.test(source, async () => {
+      const releases = fixtureReleases();
+      const current = releases.find((release) => release.tag_name === "v0.2.9");
+      const assets = current.assets;
+      const dmg = assets[0];
+      const manifest = assets.find((asset) => asset.name === "appcast.xml");
+      manifest.id = dmg.id;
+      const pages = new Map([[releasesURL, releases]]);
+      if (source === "release pages") {
+        const previous = releases[0];
+        previous.assets.push(manifest);
+        current.assets = assets.filter((asset) => asset !== manifest);
+        pages.set(releasesURL, () =>
+          pageResponse(releases.slice(0, 10), next(releasesURL)),
+        );
+        pages.set(releasesURL + "&page=2", releases.slice(10));
+      }
+      const fallback = assetPage(current.id);
+      if (source === "asset fallback pages") {
+        current.assets = [];
+        pages.set(fallback, () =>
+          pageResponse(
+            assets.filter((asset) => asset !== manifest),
+            next(fallback),
+          ),
+        );
+        // This page introduces no new ID. The file-level error must still win.
+        pages.set(fallback + "&page=2", [manifest]);
+      } else if (source === "embedded and fallback") {
+        current.assets = [manifest];
+        pages.set(
+          fallback,
+          assets.filter((asset) => asset !== manifest),
+        );
+      }
+      await assert.rejects(collect(pages), (error) => {
+        for (const detail of [
+          "v0.2.9",
+          String(dmg.id),
+          dmg.name,
+          manifest.name,
+        ]) {
+          assert(error.message.includes(detail), error.message);
+        }
+        if (source === "release pages")
+          assert(error.message.includes("v0.1.0"), error.message);
+        return true;
+      });
+    });
+  }
+});
+
+test("validates excluded attachment metadata and deduplicates identical records", async () => {
+  const releases = fixtureReleases();
+  const assets = releases.find(
+    (release) => release.tag_name === "v0.2.9",
+  ).assets;
+  const manifest = assets.find((asset) => asset.name === "appcast.xml");
+  const pages = new Map([[releasesURL, releases]]);
+  assets.push({ ...manifest }, { ...assets[0] });
+  assert.deepEqual(await collect(pages), { total: 22, date });
+  for (const [field, value] of [
+    ["id", 0],
+    ["name", ""],
+    ["size", -1],
+    ["state", null],
+    ["download_count", -1],
+  ]) {
+    assets.splice(-2, 1, { ...manifest, [field]: value });
+    await assert.rejects(collect(pages), /v0\.2\.9.*invalid/);
+  }
+  assets.splice(-2, 1, { ...manifest, size: manifest.size + 1 });
+  await assert.rejects(collect(pages), /v0\.2\.9.*20000.*appcast\.xml/);
+  assets.splice(-2, 1, { ...manifest, id: 42 });
+  await assert.rejects(
+    collect(pages),
+    /v0\.2\.9.*20000.*appcast\.xml.*42.*appcast\.xml/,
+  );
+});
+
 test("fails closed on malformed, foreign, skipped, or unfinished pagination", async () => {
   const releases = fixtureReleases();
   for (const link of [
