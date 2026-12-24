@@ -5,9 +5,10 @@ import { checkPreferences } from "./website-preferences-check.mjs";
 import { checkSEO } from "./website-seo-check.mjs";
 import { checkDocs } from "./website-docs-check.mjs";
 import { checkFlow } from "./website-flow-check.mjs";
+import { checkDownloadStatistics } from "./website-download-statistics-check.mjs";
 import { createHash } from "node:crypto";
-import { spawn } from "node:child_process";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { execFileSync, spawn } from "node:child_process";
+import { cp, mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, extname, join, resolve, sep } from "node:path";
 import { createServer } from "node:http";
@@ -75,16 +76,20 @@ const headers = Object.fromEntries(
       return [line.slice(0, colon).trim(), line.slice(colon + 1).trim()];
     }),
 );
+let statisticsSite;
 const server = createServer(async (request, response) => {
   try {
-    const pathname = decodeURIComponent(
-      new URL(request.url, "http://localhost").pathname,
-    );
+    const url = new URL(request.url, "http://localhost");
+    const pathname = decodeURIComponent(url.pathname);
+    const servedSite =
+      statisticsSite && url.searchParams.has("download-statistics-fixture")
+        ? statisticsSite
+        : site;
     const file = resolve(
-      site,
+      servedSite,
       "." + (pathname.endsWith("/") ? pathname + "index.html" : pathname),
     );
-    if (!file.startsWith(site + sep)) {
+    if (!file.startsWith(servedSite + sep)) {
       response.writeHead(403).end();
       return;
     }
@@ -696,6 +701,54 @@ try {
     },
   });
   console.log(`Source flow browser cases passed: ${flowChecks.length}`);
+  const statisticsRoot = await mkdtemp(
+    join(tmpdir(), "bamboo-site-statistics-"),
+  );
+  let downloadStatisticsChecks;
+  try {
+    const source = join(statisticsRoot, "website");
+    await cp(join(root, "website"), source, {
+      recursive: true,
+      filter: (path) => !path.endsWith(`${sep}node_modules`),
+    });
+    execFileSync(
+      process.execPath,
+      [
+        "--import",
+        join(source, "tests/fixtures/download-statistics.mjs"),
+        join(source, "scripts/website-build.mjs"),
+      ],
+      {
+        env: {
+          ...process.env,
+          CF_PAGES: "1",
+          CF_PAGES_BRANCH: "main",
+          BAMBOO_DOWNLOAD_STATISTICS_FIXTURE: "visual",
+        },
+        timeout: 15000,
+      },
+    );
+    statisticsSite = join(statisticsRoot, "build/website");
+    downloadStatisticsChecks = await checkDownloadStatistics({
+      send,
+      evaluate,
+      origin,
+      catalog: currentCatalog,
+      screenshot: async (name) => {
+        const shot = await send("Page.captureScreenshot", { format: "png" });
+        await writeFile(
+          join(output, `${name}.png`),
+          Buffer.from(shot.data, "base64"),
+        );
+      },
+    });
+  } finally {
+    statisticsSite = undefined;
+    await rm(statisticsRoot, { recursive: true, force: true });
+  }
+  console.log(
+    `Download statistics browser cases passed: ${downloadStatisticsChecks.length}`,
+  );
   assert.deepEqual(
     remoteRequests,
     [],
@@ -712,6 +765,7 @@ try {
         seoChecks,
         docsChecks,
         flowChecks,
+        downloadStatisticsChecks,
         externalRequests: remoteRequests,
         javascriptErrors: errors,
       },

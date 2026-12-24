@@ -1,5 +1,26 @@
 /** Shared copy for static HTML generation and browser language switching. */
 export const siteOrigin = "https://getbamboo.app";
+
+/** Format a build snapshot identically for static HTML and language changes. */
+export const downloadStatisticsText = ({ total, date }, language) => {
+  const chinese = language === "zh";
+  const locale = chinese ? "zh-CN" : "en-US";
+  const utc = new Date(date);
+  const day = chinese
+    ? `${utc.getUTCFullYear()} 年 ${utc.getUTCMonth() + 1} 月 ${utc.getUTCDate()} 日`
+    : new Intl.DateTimeFormat(locale, {
+        dateStyle: "long",
+        timeZone: "UTC",
+      }).format(utc);
+  return {
+    prefix: chinese ? "GitHub Releases 累计下载 " : "",
+    count: new Intl.NumberFormat(locale).format(total),
+    unit: chinese ? " 次" : "",
+    suffix: chinese ? "" : " total downloads on GitHub Releases",
+    date: chinese ? `截至 ${day}` : `As of ${day}`,
+  };
+};
+
 export const pageMetadata = {
   en: {
     title: "Bamboo — Open-Source Desktop Parquet Viewer & DuckDB SQL Workbench",
