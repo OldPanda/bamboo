@@ -185,7 +185,17 @@ npm --prefix website run build:preview
 
 The network check reads the public GitHub API and follows each selected installer URL with HEAD, checking HTTP success and its length against release metadata. It fails on API/network errors and does not overwrite the catalog on those errors. No token is needed. This is an availability check, not a signature or checksum verification. `--update` changes only `website/downloads.json`; review its diff and the architecture, minimum OS, signing and installation guidance together before committing. Supported primary installers are `Bamboo-<version>-macOS-arm64.dmg`, `Bamboo-<version>-windows-x64-setup.exe` and `Bamboo-<version>-linux-x64.deb`. Portable archives `Bamboo-<version>-windows-x64.zip` and `Bamboo-<version>-linux-x64.tar.gz` are checked independently and shown beside installers. The build renders package links and unavailable states directly into both static locale pages.
 
-Normal builds/tests are offline and deterministic. The website makes no release API request at runtime and keeps `connect-src 'none'`; release changes require refreshing the snapshot and rebuilding. If an asset is removed after deployment, the site cannot detect that until refreshed. The version-history link always opens GitHub Releases. With JavaScript disabled, links open Releases and a bilingual fallback explains where to find downloads.
+Local builds, tests, standalone previews and Pages branch previews run offline. The website makes no release API request at runtime and keeps `connect-src 'none'`; package link changes require refreshing the catalog and rebuilding. If an asset is removed after deployment, the site cannot detect that until refreshed. The version-history link always opens GitHub Releases. With JavaScript disabled, links open Releases and a bilingual fallback explains where to find downloads.
+
+### Cumulative GitHub Releases downloads
+
+The existing Pages production build enables the homepage counter when Pages injects `CF_PAGES=1` and `CF_PAGES_BRANCH=main`. The build collects anonymous GitHub release metadata once, then shares the total and UTC collection date across `/`, `/en/` and `/zh/`. Every production deployment recomputes the total. Browser language and theme changes use the same static snapshot. [Cloudflare Pages build variables](https://developers.cloudflare.com/pages/configuration/build-configuration/#environment-variables)
+
+The total includes the expected installers and portable packages from all public Releases, including prereleases and downloads made by updaters and scripts. Checksums, update manifests, source archives, drafts and tags without a Release are excluded. Repeated downloads count. GitHub supplies no breakdown of download sources or unique users, and removed or replaced assets can lower the total. The listed date refers to collection completion because GitHub does not provide an atomic snapshot across pages.
+
+The counter requires the 15 verified historical Releases and the current catalog tag. `v0.1.0` requires only its original macOS DMG. Every other public Release must include the five exact filenames derived from its tag. When adding a package type or changing names, review the per-version expectations in `scripts/download-statistics.mjs` alongside `scripts/download-catalog.mjs`.
+
+If the counter disappears, look for `[download statistics] Counter omitted` in the Pages build log. The warning identifies the missing versions or packages, HTTP status, pagination problem or timeout. The collection shares a ten-second deadline. An incomplete snapshot leaves the counter out of all three pages while the verified catalog and download links remain available.
 
 ## Verify changes
 

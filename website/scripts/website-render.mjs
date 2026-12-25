@@ -6,6 +6,7 @@ import {
   softwareFeatures,
   siteOrigin,
   translations,
+  downloadStatisticsText,
 } from "../content.js";
 
 const docsTopicsBySlug = new Map(
@@ -59,8 +60,29 @@ function translated(key, language) {
   return escapeHTML(value);
 }
 
+function downloadStatisticsHTML(snapshot, language) {
+  if (!snapshot) return "";
+  const copy = downloadStatisticsText(snapshot, language);
+  const part = (key) =>
+    `<span data-download-stat="${key}">${escapeHTML(copy[key])}</span>`;
+  return `<p class="download-statistics" data-total="${escapeHTML(snapshot.total)}">
+    <span class="download-statistics-total">
+      <svg aria-hidden="true"><use href="#i-github" /></svg>
+      <span>${part("prefix")}<span class="download-statistics-quantity">${part("count")}${part("unit")}</span>${part("suffix")}</span>
+    </span>
+    <span class="download-statistics-separator" aria-hidden="true">·</span>
+    <time datetime="${escapeHTML(snapshot.date)}" data-download-stat="date">${escapeHTML(copy.date)}</time>
+  </p>`;
+}
+
 /** Emit complete translated HTML; fail if a translation would replace nested markup. */
-export function renderPage(template, language, _path, catalog = null) {
+export function renderPage(
+  template,
+  language,
+  _path,
+  catalog = null,
+  downloadStatistics = null,
+) {
   const isDocs = template.includes('data-page="docs"');
   const topicSlug = template.match(/data-docs-topic="([a-z0-9-]+)"/)?.[1] || "";
   const topic = topicSlug ? docsTopicsBySlug.get(topicSlug) : null;
@@ -225,7 +247,10 @@ export function renderPage(template, language, _path, catalog = null) {
   ];
   let html = template
     .replace('<html lang="zh-CN">', `<html lang="${lang}">`)
-    .replace("<!-- SEO_HEAD -->", tags.join("\n    "));
+    .replace("<!-- SEO_HEAD -->", tags.join("\n    "))
+    .replace("<!-- DOWNLOAD_STATISTICS -->", () =>
+      downloadStatisticsHTML(downloadStatistics, language),
+    );
   let count = 0;
   html = html.replace(
     /(<([a-z][a-z0-9]*)\b[^>]*\bdata-i18n="([^"]+)"[^>]*>)([^<]*)(<\/\2\s*>)/g,

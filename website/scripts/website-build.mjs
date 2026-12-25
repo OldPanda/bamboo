@@ -1,5 +1,6 @@
 /** Build only public website files; optionally emit a standalone review copy. */
 import { validateCatalog, renderPackages } from "./download-catalog.mjs";
+import { collectDownloadStatistics } from "./download-statistics.mjs";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -22,6 +23,19 @@ const css =
 const catalog = validateCatalog(
   JSON.parse(await readFile(join(source, "downloads.json"), "utf8")),
 );
+const standalonePreview = process.argv.includes("--standalone");
+let downloadStatistics = null;
+if (
+  !standalonePreview &&
+  process.env.CF_PAGES === "1" &&
+  process.env.CF_PAGES_BRANCH === "main"
+) {
+  try {
+    downloadStatistics = await collectDownloadStatistics(catalog.tag);
+  } catch (error) {
+    console.warn(`[download statistics] Counter omitted: ${error.message}`);
+  }
+}
 const template = renderPackages(sourceTemplate, catalog);
 const replacePackageNames = (html) =>
   html
@@ -78,7 +92,7 @@ const entry = (await readFile(join(source, "site.js"), "utf8")).replace(
   JSON.stringify(catalog),
 );
 const importLine =
-  /^import\s*\{\s*translations,\s*pageMetadata,\s*docsMetadata,\s*docsTopics,\s*softwareFeatures,\s*siteOrigin\s*,?\s*\}\s*from "\.\/content\.js";\s*/;
+  /^import\s*\{\s*translations,\s*pageMetadata,\s*docsMetadata,\s*docsTopics,\s*softwareFeatures,\s*siteOrigin,\s*downloadStatisticsText\s*,?\s*\}\s*from "\.\/content\.js";\s*/;
 if (!importLine.test(entry)) throw Error("Unexpected website content import");
 const js = content + "\n" + entry.replace(importLine, "");
 const images = new Map();
@@ -127,7 +141,7 @@ const pages = [
   }),
 ];
 for (const [language, path, file, page] of pages) {
-  const html = renderPage(page, language, path, catalog)
+  const html = renderPage(page, language, path, catalog, downloadStatistics)
     .replace('href="styles.css"', `href="${cssName}"`)
     .replace('src="site.js"', `src="${jsName}"`)
     .replaceAll('="assets/', '="/assets/');
@@ -144,7 +158,7 @@ await writeFile(
   join(output, "_headers"),
   await readFile(join(source, "_headers")),
 );
-if (process.argv.includes("--standalone")) {
+if (standalonePreview) {
   for (const [page, path, filename] of [
     [template, "/", "bamboo-website-preview.html"],
     [docsTemplate, "/docs/", "bamboo-docs-preview.html"],

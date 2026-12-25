@@ -5,6 +5,7 @@ import {
   docsTopics,
   softwareFeatures,
   siteOrigin,
+  downloadStatisticsText,
 } from "./content.js";
 
 (() => {
@@ -43,6 +44,7 @@ import {
     },
   };
   const languageSelect = document.getElementById("language-select");
+  const downloadStatistics = document.querySelector(".download-statistics");
   let language = "zh";
   const ui = (zh, en) => (language === "en" ? en : zh);
   const setLanguage = (
@@ -76,6 +78,20 @@ import {
     document.querySelectorAll("[data-i18n]").forEach((node) => {
       node.textContent = translations[node.dataset.i18n][language];
     });
+    if (downloadStatistics) {
+      const copy = downloadStatisticsText(
+        {
+          total: Number(downloadStatistics.dataset.total),
+          date: downloadStatistics.querySelector("time").dateTime,
+        },
+        language,
+      );
+      for (const node of downloadStatistics.querySelectorAll(
+        "[data-download-stat]",
+      )) {
+        node.textContent = copy[node.dataset.downloadStat];
+      }
+    }
     for (const name of ["aria-label", "alt", "title"]) {
       document.querySelectorAll(`[data-i18n-${name}]`).forEach((node) => {
         node.setAttribute(

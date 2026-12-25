@@ -1525,6 +1525,42 @@ h1 {
 .other-platforms a[hidden] {
   display: none;
 }
+.closing .download-statistics {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.download-statistics-total {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.download-statistics-total svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.download-statistics-quantity,
+.download-statistics time {
+  white-space: nowrap;
+}
+.download-statistics [data-download-stat="count"] {
+  color: var(--accent);
+  font-weight: 700;
+}
+@media (max-width: 480px) {
+  .download-statistics-separator {
+    display: none;
+  }
+  .download-statistics time {
+    flex-basis: 100%;
+  }
+}
 .download-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

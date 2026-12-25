@@ -40,6 +40,7 @@ async function fixture(t) {
     "content.js",
     "downloads.json",
     "scripts/download-catalog.mjs",
+    "scripts/download-statistics.mjs",
     "_headers",
     "assets",
     "scripts/website-build.mjs",
@@ -52,13 +53,28 @@ async function fixture(t) {
     root,
     site: join(root, "build/website"),
     build(...args) {
+      return this.buildWith({}, ...args);
+    },
+    buildWith(env, ...args) {
       return spawnSync(
         process.execPath,
-        [join(root, "website/scripts/website-build.mjs"), ...args],
+        [
+          "--import",
+          join(source, "tests/fixtures/download-statistics.mjs"),
+          join(root, "website/scripts/website-build.mjs"),
+          ...args,
+        ],
         {
           cwd: tmpdir(),
           encoding: "utf8",
           timeout: 15000,
+          env: {
+            ...process.env,
+            CF_PAGES: "",
+            CF_PAGES_BRANCH: "",
+            BAMBOO_DOWNLOAD_STATISTICS_FIXTURE: "offline",
+            ...env,
+          },
         },
       );
     },
@@ -207,6 +223,92 @@ test("identical sources produce identical deployment bytes", async (t) => {
   const first = await snapshot(f.site);
   success(f.build());
   assert.deepEqual(await snapshot(f.site), first);
+});
+
+test("Pages production embeds one localized counter and recovers after a failed build snapshot", async (t) => {
+  const f = await fixture(t);
+  const env = { CF_PAGES: "1", CF_PAGES_BRANCH: "main" };
+  const homepages = ["index.html", "en/index.html", "zh/index.html"];
+  const readHomepages = () =>
+    Promise.all(homepages.map((file) => readFile(join(f.site, file), "utf8")));
+  const links = (html) =>
+    [...html.matchAll(/data-package="\w+" href="([^"]+)"/g)].map(
+      ([, href]) => href,
+    );
+  success(f.build());
+  const original = await readHomepages();
+  const verifyCounter = async () => {
+    const pages = await readHomepages();
+    for (const [index, page] of pages.entries()) {
+      assert.equal(
+        [...page.matchAll(/class="download-statistics"/g)].length,
+        1,
+      );
+      assert.match(page, /<span data-download-stat="count">22<\/span>/);
+      assert(
+        page.indexOf('data-i18n="t92"') <
+          page.indexOf('class="download-statistics"'),
+      );
+      assert(
+        page.indexOf('class="download-statistics"') <
+          page.indexOf('class="download-grid"'),
+      );
+      assert.deepEqual(links(page), links(original[index]));
+    }
+    assert.match(pages[1], /total downloads on GitHub Releases/);
+    assert.match(pages[2], /GitHub Releases 累计下载/);
+    assert.match(pages[2], /data-download-stat="unit"> 次/);
+    const dates = pages.map(
+      (page) => page.match(/<time datetime="(\d{4}-\d\d-\d\d)"/)?.[1],
+    );
+    assert(dates[0]);
+    assert(dates.every((date) => date === dates[0]));
+    for (const file of (await files(f.site)).filter(
+      (name) => name.endsWith("index.html") && !homepages.includes(name),
+    )) {
+      assert.doesNotMatch(
+        await readFile(join(f.site, file), "utf8"),
+        /class="download-statistics"/,
+      );
+    }
+    assert.deepEqual(
+      await readFile(join(f.site, "_headers")),
+      await readFile(join(source, "_headers")),
+    );
+  };
+  const build = (scenario) =>
+    f.buildWith({ ...env, BAMBOO_DOWNLOAD_STATISTICS_FIXTURE: scenario });
+  success(build("success"));
+  await verifyCounter();
+  success(build("success"));
+  await verifyCounter();
+  const failed = build("failure");
+  success(failed);
+  assert.match(
+    failed.stderr,
+    /\[download statistics\].*GitHub releases, page 2: HTTP 429/,
+  );
+  assert.deepEqual(await readHomepages(), original);
+  for (const scenario of ["embedded-conflict", "fallback-conflict"]) {
+    const conflict = build(scenario);
+    success(conflict);
+    assert.match(conflict.stderr, /\[download statistics\].*v0\.2\.9/);
+    assert.match(conflict.stderr, /11400/);
+    assert.match(conflict.stderr, /Bamboo-0\.2\.9-macOS-arm64\.dmg/);
+    assert.match(conflict.stderr, /appcast\.xml/);
+    assert.equal(links(original[0]).length, 5);
+    assert.deepEqual(await readHomepages(), original);
+  }
+  success(build("success"));
+  await verifyCounter();
+
+  for (const [previewEnv, args] of [
+    [{ ...env, CF_PAGES_BRANCH: "preview" }, []],
+    [env, ["--standalone"]],
+  ]) {
+    success(f.buildWith(previewEnv, ...args));
+    assert.deepEqual(await readHomepages(), original);
+  }
 });
 
 test("standalone preview embeds unchanged assets and has no local runtime dependencies", async (t) => {
