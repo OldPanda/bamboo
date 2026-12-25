@@ -1527,7 +1527,6 @@ h1 {
 }
 .closing .download-statistics {
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
   align-items: baseline;
   gap: 4px 8px;
@@ -1554,12 +1553,13 @@ h1 {
   color: var(--accent);
   font-weight: 700;
 }
-@media (max-width: 480px) {
+@media (max-width: 560px) {
+  .closing .download-statistics {
+    flex-direction: column;
+    align-items: center;
+  }
   .download-statistics-separator {
     display: none;
-  }
-  .download-statistics time {
-    flex-basis: 100%;
   }
 }
 .download-grid {
