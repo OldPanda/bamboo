@@ -33,10 +33,24 @@ export async function checkDownloadStatistics({
       const separator = counter.querySelector('.download-statistics-separator');
       const time = counter.querySelector('time');
       const total = counter.querySelector('.download-statistics-total');
+      const totalText = total.lastElementChild;
       const cards = counter.nextElementSibling;
       const rect = (el) => el.getBoundingClientRect();
       const middle = (el) => (rect(el).left + rect(el).right) / 2;
       const width = document.documentElement.clientWidth;
+      const dateRange = document.createRange();
+      dateRange.selectNodeContents(time);
+      // A zero-size inline block exposes the baseline of its text line.
+      const baseline = (el) => {
+        const marker = document.createElement('span');
+        Object.assign(marker.style, {
+          display: 'inline-block', width: '0', height: '0', verticalAlign: 'baseline',
+        });
+        el.append(marker);
+        const top = rect(marker).top;
+        marker.remove();
+        return top;
+      };
       return {
         count: count.textContent, unit: unit.textContent, date: time.dateTime,
         copy: total.textContent.trim(), dateCopy: time.textContent,
@@ -45,8 +59,9 @@ export async function checkDownloadStatistics({
         accent: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
         color: getComputedStyle(count).color,
         separator: getComputedStyle(separator).display,
+        baselines: ${width > 480} ? [totalText, separator, time].map(baseline) : [],
         secondLine: rect(time).top >= rect(total).bottom,
-        centered: Math.abs(middle(total) - width / 2) < 1 && Math.abs(middle(time) - width / 2) < 1,
+        centered: Math.abs(middle(total) - width / 2) < 1 && Math.abs(middle(dateRange) - width / 2) < 1,
         fits: rect(total).left >= 0 && rect(total).right <= width && document.documentElement.scrollWidth <= innerWidth,
         quantityUnbroken: Math.abs(rect(count).top - rect(unit).top) < 1 && getComputedStyle(quantity).whiteSpace === 'nowrap',
         between: counter.previousElementSibling.querySelector('[data-i18n="t92"]') && rect(counter).bottom <= rect(cards).top,
@@ -104,6 +119,11 @@ export async function checkDownloadStatistics({
     } else {
       assert.notEqual(layout.separator, "none", label);
       assert(!layout.secondLine, label);
+      const [total, separator, date] = layout.baselines;
+      assert(
+        Math.max(total, separator, date) - Math.min(total, separator, date) < 1,
+        `${label}: total, separator and date should share a baseline (got ${layout.baselines.join(", ")}px)`,
+      );
     }
     return layout;
   };

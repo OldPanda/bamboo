@@ -1537,10 +1537,11 @@ h1 {
 }
 .download-statistics-total {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 6px;
 }
 .download-statistics-total svg {
+  align-self: center;
   flex: none;
   width: 14px;
   height: 14px;
