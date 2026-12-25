@@ -24,7 +24,29 @@ export async function checkDownloadStatistics({
     }
     throw Error(`Download statistics page did not load: ${path}`);
   };
-  const verify = async (language, width) => {
+  const setWidth = (width) =>
+    send("Emulation.setDeviceMetricsOverride", {
+      width,
+      height: 560,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+  const capture = async (name) => {
+    const headingTop = `document.getElementById('downloads-heading').getBoundingClientRect().top`;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      await evaluate(
+        `window.scrollBy({top: ${headingTop} - 112, behavior: 'instant'})`,
+      );
+      await new Promise((done) => setTimeout(done, 50));
+      if (Math.abs((await evaluate(headingTop)) - 112) < 2) break;
+    }
+    assert(
+      Math.abs((await evaluate(headingTop)) - 112) < 2,
+      "Frame the download area in the screenshot",
+    );
+    await screenshot(name);
+  };
+  const verify = async (language, width, stacked = width === 320) => {
     const layout = await evaluate(`(() => {
       const counter = document.querySelector('.download-statistics');
       const count = counter.querySelector('[data-download-stat="count"]');
@@ -33,10 +55,25 @@ export async function checkDownloadStatistics({
       const separator = counter.querySelector('.download-statistics-separator');
       const time = counter.querySelector('time');
       const total = counter.querySelector('.download-statistics-total');
+      const totalText = total.lastElementChild;
       const cards = counter.nextElementSibling;
       const rect = (el) => el.getBoundingClientRect();
       const middle = (el) => (rect(el).left + rect(el).right) / 2;
       const width = document.documentElement.clientWidth;
+      const separatorDisplay = getComputedStyle(separator).display;
+      const dateRange = document.createRange();
+      dateRange.selectNodeContents(time);
+      // A zero-size inline block exposes the baseline of its text line.
+      const baseline = (el) => {
+        const marker = document.createElement('span');
+        Object.assign(marker.style, {
+          display: 'inline-block', width: '0', height: '0', verticalAlign: 'baseline',
+        });
+        el.append(marker);
+        const top = rect(marker).top;
+        marker.remove();
+        return top;
+      };
       return {
         count: count.textContent, unit: unit.textContent, date: time.dateTime,
         copy: total.textContent.trim(), dateCopy: time.textContent,
@@ -44,10 +81,11 @@ export async function checkDownloadStatistics({
         icon: total.querySelector('use').getAttribute('href'),
         accent: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
         color: getComputedStyle(count).color,
-        separator: getComputedStyle(separator).display,
+        separator: separatorDisplay,
+        baselines: separatorDisplay === 'none' ? [] : [totalText, separator, time].map(baseline),
         secondLine: rect(time).top >= rect(total).bottom,
-        centered: Math.abs(middle(total) - width / 2) < 1 && Math.abs(middle(time) - width / 2) < 1,
-        fits: rect(total).left >= 0 && rect(total).right <= width && document.documentElement.scrollWidth <= innerWidth,
+        centered: Math.abs(middle(total) - width / 2) < 1 && Math.abs(middle(dateRange) - width / 2) < 1,
+        fits: [total, dateRange].every((el) => rect(el).left >= 0 && rect(el).right <= width) && document.documentElement.scrollWidth <= innerWidth,
         quantityUnbroken: Math.abs(rect(count).top - rect(unit).top) < 1 && getComputedStyle(quantity).whiteSpace === 'nowrap',
         between: counter.previousElementSibling.querySelector('[data-i18n="t92"]') && rect(counter).bottom <= rect(cards).top,
         links: [...cards.querySelectorAll('a[data-package]')].map((a) => [a.dataset.package, a.href]),
@@ -98,23 +136,30 @@ export async function checkDownloadStatistics({
       ),
       label,
     );
-    if (width === 320) {
-      assert.equal(layout.separator, "none", label);
-      assert(layout.secondLine && layout.centered, label);
+    if (stacked) {
+      assert.equal(
+        layout.separator,
+        "none",
+        `${label}: hide the separator on two lines`,
+      );
+      assert(
+        layout.secondLine && layout.centered,
+        `${label}: center the total and date on separate lines`,
+      );
     } else {
       assert.notEqual(layout.separator, "none", label);
       assert(!layout.secondLine, label);
+      const [total, separator, date] = layout.baselines;
+      assert(
+        Math.max(total, separator, date) - Math.min(total, separator, date) < 1,
+        `${label}: total, separator and date should share a baseline (got ${layout.baselines.join(", ")}px)`,
+      );
     }
     return layout;
   };
 
   for (const width of [1280, 320]) {
-    await send("Emulation.setDeviceMetricsOverride", {
-      width,
-      height: 560,
-      deviceScaleFactor: 1,
-      mobile: false,
-    });
+    await setWidth(width);
     for (const theme of ["light", "dark"]) {
       await send("Emulation.setEmulatedMedia", {
         features: [
@@ -133,19 +178,7 @@ export async function checkDownloadStatistics({
           await verify(language, width);
           checks.push({ path, language, width, theme, scripts: false });
           if (path !== "/") {
-            const headingTop = `document.getElementById('downloads-heading').getBoundingClientRect().top`;
-            for (let attempt = 0; attempt < 5; attempt++) {
-              await evaluate(
-                `window.scrollBy({top: ${headingTop} - 112, behavior: 'instant'})`,
-              );
-              await new Promise((done) => setTimeout(done, 50));
-              if (Math.abs((await evaluate(headingTop)) - 112) < 2) break;
-            }
-            assert(
-              Math.abs((await evaluate(headingTop)) - 112) < 2,
-              "Frame the download area in the screenshot",
-            );
-            await screenshot(
+            await capture(
               `bamboo-download-statistics-${language}-${width}-${theme}`,
             );
           }
@@ -179,6 +212,43 @@ export async function checkDownloadStatistics({
         scripts: true,
       });
     }
+  }
+
+  // Sweep the reported interval and bracket the shared layout breakpoint.
+  await send("Emulation.setScriptExecutionDisabled", { value: true });
+  try {
+    for (const language of ["en", "zh"]) {
+      const path = `/${language}/`;
+      await navigate(path);
+      const reportedWidths = Array.from(
+        { length: 28 },
+        (_, index) => 481 + index,
+      );
+      for (const width of [480, ...reportedWidths, 560, 561]) {
+        await setWidth(width);
+        if (width === 481 || width === 561) {
+          await capture(`bamboo-download-statistics-${language}-${width}-dark`);
+        }
+        const { separator, secondLine, centered, baselines } = await verify(
+          language,
+          width,
+          width <= 560,
+        );
+        checks.push({
+          path,
+          language,
+          width,
+          theme: "dark",
+          scripts: false,
+          separator,
+          secondLine,
+          centered,
+          baselines,
+        });
+      }
+    }
+  } finally {
+    await send("Emulation.setScriptExecutionDisabled", { value: false });
   }
   return checks;
 }
