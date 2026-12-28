@@ -163,7 +163,7 @@ export function renderPage(
     applicationCategory: "DeveloperApplication",
     applicationSubCategory: "Data Analytics / Database Workbench",
     operatingSystem: [
-      "macOS 12+ (Apple Silicon)",
+      "macOS (Apple Silicon)",
       "Windows 10/11 (x64)",
       "Linux (Ubuntu 22.04+ x64)",
     ],
@@ -372,7 +372,7 @@ export function llmsTxt(catalog) {
     "",
     "## Supported and Unsupported Boundaries",
     "",
-    "- Supported platforms: macOS 12+ (Apple Silicon), Windows 10/11 (x64, requires WebView2 Runtime), Linux x64 (validated on Ubuntu 22.04 x64; intended for Ubuntu 22.04+ and Debian-compatible desktops with GTK 3, WebKitGTK 4.1, and libsecret).",
+    "- Supported platforms: macOS (Apple Silicon, minimum version depends on the release), Windows 10/11 (x64, requires WebView2 Runtime), Linux x64 (validated on Ubuntu 22.04 x64; intended for Ubuntu 22.04+ and Debian-compatible desktops with GTK 3, WebKitGTK 4.1, and libsecret).",
     "- Unverified platforms: Other Linux x64 distributions have not been validated.",
     "- Platforms without packages: Intel Macs, Windows ARM64/32-bit, and Linux ARM64.",
     "- Supported input formats: Local Parquet, UTF-8 CSV, and UTF-8 TSV; Amazon S3 and Cloudflare R2 Parquet only. Excel and JSON input are not supported.",

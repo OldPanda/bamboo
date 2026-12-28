@@ -575,8 +575,8 @@ export const translations = {
   packagelinuxTar: { zh: "tar.gz 便携包", en: "Portable tar.gz" },
   packageUnavailable: { zh: "尚未正式发布", en: "Not published yet" },
   macosPackageRequirements: {
-    zh: "macOS 12+ · 不支持 Intel Mac",
-    en: "macOS 12+ · Intel Macs not supported",
+    zh: "仅支持 Apple Silicon",
+    en: "Apple Silicon only",
   },
   windowsPackageRequirements: {
     zh: "Windows 10/11 · 需要 WebView2",
@@ -804,8 +804,8 @@ Object.assign(translations, {
     en: "Choose your computer’s OS and architecture. These links use the same stable-release catalog as the homepage.",
   },
   docsMacRequirements: {
-    zh: "Apple Silicon（M 系列）· macOS 12 或更新版本；不提供 Intel Mac 安装包。",
-    en: "Apple Silicon (M series) · macOS 12 or later. No Intel Mac package is available.",
+    zh: "仅提供 Apple Silicon（M 系列）安装包。最低 macOS 版本因安装包而异，请参阅安装说明。",
+    en: "Packages are for Apple Silicon (M series). Check the installation guide for the minimum macOS version of your package.",
   },
   docsMacStep1: {
     zh: "在「关于本机」确认芯片与 macOS 版本，再下载 DMG。",
@@ -1230,8 +1230,8 @@ Object.assign(translations, {
     en: "Choose the package that matches your computer’s operating system and CPU architecture. Links and sizes stay synchronized with the current verified stable release catalog; CI preview builds are not stable releases.",
   },
   instPkgBoundary: {
-    zh: "架构边界：macOS 仅支持 Apple Silicon（M1/M2/M3/M4 等，macOS 12+）；Windows 仅支持 Windows 10/11 x64；Linux 面向 Ubuntu 22.04+ 及兼容 Debian 的 x64 桌面系统（已在 Ubuntu 22.04 x64 实测验证），其他 Linux x64 发行版尚未验证。不提供 Intel Mac、Windows ARM64/32 位或 Linux ARM64 安装包。",
-    en: "Architecture boundaries: macOS supports Apple Silicon only (M1/M2/M3/M4+, macOS 12+); Windows supports Windows 10/11 x64 only; Linux targets Ubuntu 22.04+ and Debian-compatible x64 desktops (validated on Ubuntu 22.04 x64), while other Linux x64 distributions have not been validated. No Intel Mac, Windows ARM64/32-bit, or Linux ARM64 packages are provided.",
+    zh: "架构边界：macOS 仅支持 Apple Silicon（M 系列）；Windows 仅支持 Windows 10/11 x64；Linux 面向 Ubuntu 22.04+ 及兼容 Debian 的 x64 桌面系统（已在 Ubuntu 22.04 x64 实测验证），其他 Linux x64 发行版尚未验证。不提供 Intel Mac、Windows ARM64/32 位或 Linux ARM64 安装包。",
+    en: "Architecture boundaries: macOS supports Apple Silicon (M series); Windows supports Windows 10/11 x64 only; Linux targets Ubuntu 22.04+ and Debian-compatible x64 desktops (validated on Ubuntu 22.04 x64), while other Linux x64 distributions have not been validated. No Intel Mac, Windows ARM64/32-bit, or Linux ARM64 packages are provided.",
   },
   instChecksumHeading: {
     zh: "验证 SHA-256 校验和",
@@ -1262,8 +1262,8 @@ Object.assign(translations, {
     en: "macOS (Apple Silicon) installation and Gatekeeper",
   },
   instMacStep1: {
-    zh: "在  →「关于本机」确认芯片为 Apple Silicon 且系统为 macOS 12 或更新版本，然后下载 .dmg 文件（不要下载 Source code）。",
-    en: "Check  → About This Mac to confirm Apple Silicon and macOS 12 or later, then download the .dmg asset (not Source code).",
+    zh: "在  →「关于本机」确认芯片为 Apple Silicon，并核对 macOS 版本。Bamboo 0.2.9 的 DMG 构建目标为 macOS 26；其他版本请看各自的发布说明。确认后下载 .dmg。",
+    en: "Use  → About This Mac to confirm Apple Silicon and check the macOS version. The Bamboo 0.2.9 DMG targets macOS 26. For other versions, check the release notes before downloading the DMG.",
   },
   instMacStep2: {
     zh: "双击 DMG，将 Bamboo 图标拖入 Applications（应用程序）文件夹，等待复制完成后在 Finder 侧栏推出安装磁盘。",
@@ -1294,8 +1294,8 @@ Object.assign(translations, {
     en: "This adds an exception only for Bamboo—you do not need to disable Gatekeeper or run Terminal commands, and you should never share your password online. If macOS reports that the app is damaged or will damage your computer, stop, redownload from official Releases, and report persistent issues on GitHub.",
   },
   instMacUpdate: {
-    zh: "更新策略：macOS 版内置经过校验和固定的 Sparkle 框架，可在后台检查新版本并在左下角提示，或在「设置 → 通用」手动检查。安装包和更新源经过 Ed25519 签名校验；安装和重启始终需要你明确确认，不会在工作途中静默升级。",
-    en: "Updates: macOS builds bundle checksum-pinned Sparkle with Ed25519 signature verification to check for updates in the background or manually in Settings → General. Installation and relaunch always require your explicit confirmation—Bamboo never silently upgrades an active session.",
+    zh: "更新：macOS 版可在后台检查新版本，并在左下角提示。你也可以在「设置 → 通用」手动检查。内置的 Sparkle 会验证更新源和 DMG 的 Ed25519 签名，再解包安装。安装和重启始终需要你明确确认。",
+    en: "Updates on macOS can appear in the lower-left corner after a background check. You can also check manually in Settings → General. The bundled Sparkle framework verifies the Ed25519 signatures of the update feed and DMG before extraction. Installation and relaunch require your explicit confirmation.",
   },
   instWinHeading: {
     zh: "Windows x64 安装、SmartScreen 与 WebView2",

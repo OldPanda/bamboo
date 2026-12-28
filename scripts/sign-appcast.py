@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from email.utils import format_datetime
 
-from release_version import ROOT, parse_version
+from release_version import MACOS_MINIMUM, ROOT, parse_version
 
 SPARKLE = "http://www.andymatuschak.org/xml-namespaces/sparkle"
 ET.register_namespace("sparkle", SPARKLE)
@@ -66,7 +66,7 @@ def make_feed(version, signature, length, published):
     ET.SubElement(item, "pubDate").text = published
     ET.SubElement(item, f"{{{SPARKLE}}}version").text = core
     ET.SubElement(item, f"{{{SPARKLE}}}shortVersionString").text = clean
-    ET.SubElement(item, f"{{{SPARKLE}}}minimumSystemVersion").text = "12.0.0"
+    ET.SubElement(item, f"{{{SPARKLE}}}minimumSystemVersion").text = MACOS_MINIMUM
     ET.SubElement(item, f"{{{SPARKLE}}}hardwareRequirements").text = "arm64"
     ET.SubElement(
         item,

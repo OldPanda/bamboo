@@ -4,7 +4,7 @@ Bamboo 是一款免费的 Parquet 数据工作台，支持 macOS Apple Silicon�
 
 ## 1. 选择适合系统的安装包
 
-- **macOS 12+ / Apple Silicon**：选择 `macOS-arm64.dmg`。可在 ** → 关于本机** 查看芯片与系统版本。
+- **Apple Silicon**：选择 `macOS-arm64.dmg`，并在 ** → 关于本机** 核对芯片和系统版本。0.2.9 的 DMG 构建目标为 macOS 26，0.2.10 的构建目标为 macOS 13 Ventura。其他版本请参阅各自的发布说明。
 - **Windows 10/11 x64**：选择 `windows-x64-setup.exe` 安装包或 `windows-x64.zip` 便携包，需要 Microsoft Edge WebView2 Evergreen x64 Runtime。
 - **Ubuntu 22.04+ / 兼容 Debian 的 x64 桌面系统**：选择 `linux-x64.deb` 或 `linux-x64.tar.gz`。需要 GTK 3、WebKitGTK 4.1、libsecret、libstdc++、glibc 2.35+ 和 xdg-utils；其他发行版尚未验证。
 

@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 from prepare_parquet import parquet_library
-from release_version import parse_version
+from release_version import MACOS_MINIMUM, parse_version
 
 ROOT = Path(__file__).resolve().parents[1]
 REMOVED = ("autocomplete", "tpch", "tpcds")
@@ -57,6 +57,12 @@ def main():
     ):
         raise SystemExit("Use a native runner; cross compilation is not supported")
     env = {**os.environ, "GOTOOLCHAIN": "go1.27.5", "CGO_ENABLED": "1"}
+    deployment = "-mmacosx-version-min=" + MACOS_MINIMUM
+    if system == "Darwin":
+        env["MACOSX_DEPLOYMENT_TARGET"] = MACOS_MINIMUM
+        # Include the target in cgo's flags so switching targets invalidates its cache.
+        for variable in ("CGO_CFLAGS", "CGO_CXXFLAGS"):
+            env[variable] = f"{env.get(variable, '-O2 -g')} {deployment}"
     subprocess.run(
         ["go", "mod", "download", "go.duckdb.org/libduckdb/" + target],
         cwd=ROOT,
@@ -115,6 +121,7 @@ def main():
         + loader.encode()
         + (module / "duckdb_static_extension.h").read_bytes()
         + str(module).encode()
+        + env.get("MACOSX_DEPLOYMENT_TARGET", "").encode()
     ).hexdigest()
     stamp = output / "inputs.sha256"
     if (
@@ -129,6 +136,7 @@ def main():
         subprocess.run(
             [
                 *compiler,
+                *([deployment] if system == "Darwin" else []),
                 "-Os",
                 "-I",
                 str(module),
@@ -154,7 +162,7 @@ def main():
             *map(str, libraries),
             *(
                 {
-                    "Darwin": ["-lc++"],
+                    "Darwin": ["-lc++", deployment],
                     "Linux": ["-lstdc++", "-lm", "-ldl"],
                     "Windows": [
                         "-lws2_32",
