@@ -29,12 +29,12 @@ These marks belong to their respective owners and are not covered by Bamboo's MI
 
 Release builds select pinned static libraries through the bindings' documented `duckdb_use_static_lib` path. The static registration loader omits only `autocomplete`, `tpch`, and `tpcds`; core functions, ICU, JSON, Parquet, httplib and loadable-extension support remain. The Parquet component is rebuilt from SHA-256-pinned DuckDB 2.0.1 source with Bamboo's decimal metadata patch; see [the patch and build provenance](docs/parquet-compatibility.md). DuckDB's MIT license remains included. The official httpfs binary and Go module-cache archives are retained without modification. CMake 3.31.6 (BSD-3-Clause) is a build tool only and is not bundled with the application.
 
-Automatic updates use **Sparkle 2.10.1**, including its native installer helpers.
+Automatic updates use **Sparkle 2.11.1**, including its native installer helpers.
 The official archive SHA-256 is pinned to
-`1a856d2a9edb8e628de88121d7be04cf0e2167f8641650b78fca00b14244cf27`.
+`d1ab0b72bb04127d1bc3c530a65521a69399149c772d18937e4b5a18a73ade98`.
 Sparkle's complete license and bundled-component notices are preserved in
 `licenses/sparkle-LICENSE.txt`. See https://sparkle-project.org/ and
-https://github.com/sparkle-project/Sparkle/releases/tag/2.10.1.
+https://github.com/sparkle-project/Sparkle/releases/tag/2.11.1.
 
 ## Windows/Linux preview runtime dependencies
 

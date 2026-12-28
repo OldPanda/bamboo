@@ -1,6 +1,6 @@
 # Automatic updates
 
-Bamboo uses Sparkle 2.10.1 for signed macOS updates. **Settings → General** shows
+Bamboo 0.2.10 uses Sparkle 2.11.1 for signed macOS updates. **Settings → General** shows
 the installed version, a **Check for updates** button and an automatic-check
 switch. The switch uses Sparkle's persisted preferences. Background checks are
 enabled by default and scheduled hourly (`SUScheduledCheckInterval=3600`, the

@@ -13,7 +13,7 @@ import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from release_version import parse_version
+from release_version import MACOS_MINIMUM, parse_version
 
 ROOT = Path(__file__).resolve().parents[1]
 SPARKLE = "http://www.andymatuschak.org/xml-namespaces/sparkle"
@@ -40,10 +40,22 @@ def feed_signatures(data, version, archive):
         or enclosure.get("length") != str(archive.stat().st_size)
         or item.findtext(f"{{{SPARKLE}}}shortVersionString") != version
         or item.findtext(f"{{{SPARKLE}}}version") != parse_version(version)[1]
+        or item.findtext(f"{{{SPARKLE}}}minimumSystemVersion") != MACOS_MINIMUM
         or item.findtext(f"{{{SPARKLE}}}hardwareRequirements") != "arm64"
     ):
         raise ValueError("Feed does not describe the expected versioned archive")
     return data[:offset], match[1].decode(), enclosure.get(f"{{{SPARKLE}}}edSignature")
+
+
+def verify_macos_minimum(binary):
+    """Require the arm64 Mach-O deployment target to match the bundle and feed."""
+    load_commands = subprocess.check_output(
+        ["vtool", "-arch", "arm64", "-show-build", str(binary)], text=True
+    )
+    if re.findall(r"^\s*minos ([\d.]+)$", load_commands, re.MULTILINE) != [
+        MACOS_MINIMUM
+    ]:
+        raise ValueError("Executable macOS deployment target mismatch")
 
 
 def verify_latest_feed(releases, version, data):
@@ -165,6 +177,7 @@ def main():
                 "BambooReleaseVersion": version,
                 "CFBundleShortVersionString": core,
                 "CFBundleVersion": core,
+                "LSMinimumSystemVersion": MACOS_MINIMUM,
                 "SUPublicEDKey": key,
                 "SUFeedURL": "https://github.com/OldPanda/bamboo/releases/latest/download/appcast.xml",
                 "SUAutomaticallyUpdate": False,
@@ -198,6 +211,7 @@ def main():
                 != "arm64"
             ):
                 raise ValueError("Expected native Apple Silicon executable")
+            verify_macos_minimum(binary)
             for relative in ("LICENSE", "THIRD_PARTY.md", "licenses/manifest.json"):
                 if not (bundle / "Contents/Resources" / relative).is_file():
                     raise ValueError("Missing packaged resource: " + relative)

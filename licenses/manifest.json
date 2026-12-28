@@ -73,7 +73,7 @@
   },
   {
     "module": "github.com/sparkle-project/Sparkle",
-    "version": "2.10.1",
+    "version": "2.11.1",
     "licenses": [
       "sparkle-LICENSE.txt"
     ]

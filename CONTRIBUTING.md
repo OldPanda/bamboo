@@ -5,6 +5,8 @@ for native toolchains, installation requirements and acceptance commands.
 For macOS, install Xcode Command Line Tools,
 Node.js 22.23.5 (the CI version), Python 3.12 or newer, and Go with toolchain download support.
 The release helper pins Go 1.27.5. Run commands from the repository root.
+The macOS release targets macOS 13 Ventura, the minimum supported by Go 1.27.
+The native link, bundle metadata and signed update feed use the same minimum.
 Native builds also require a C++17 compiler, Make (MinGW Make on Windows),
 and CMake 3.31.6 from `requirements-build.txt`. Development setup below includes
 CMake; packaging-only environments can install that smaller requirements file.

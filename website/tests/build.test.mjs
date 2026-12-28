@@ -541,7 +541,7 @@ test("both locale routes serve translated content and reciprocal SEO without Jav
       "Data Analytics / Database Workbench",
     );
     assert.deepEqual(software.operatingSystem, [
-      "macOS 12+ (Apple Silicon)",
+      "macOS (Apple Silicon)",
       "Windows 10/11 (x64)",
       "Linux (Ubuntu 22.04+ x64)",
     ]);

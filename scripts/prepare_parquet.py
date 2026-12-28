@@ -16,6 +16,8 @@ import tarfile
 import tempfile
 from pathlib import Path
 
+from release_version import MACOS_MINIMUM
+
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = "8d78114e90a53823803660bf821f6073ac87da8c"
 SOURCE_SHA256 = "09b5c7757b41427da38f001d80fb51726deffe9367cff92ac92210d8bbeb7dbe"
@@ -156,6 +158,7 @@ def parquet_library(module, target, env):
         + SOURCE_SHA256.encode()
         + Path(__file__).read_bytes()
         + PATCH.read_bytes()
+        + (MACOS_MINIMUM.encode() if system == "Darwin" else b"")
         + json.dumps(
             {k: env.get(k, "") for k in ("CC", "CXX", "CFLAGS", "CXXFLAGS")},
             sort_keys=True,
@@ -185,7 +188,7 @@ def parquet_library(module, target, env):
             ).strip()
             flags += ["-isystem", sdk + "/usr/include/c++/v1"]
             options += [
-                "-DCMAKE_OSX_DEPLOYMENT_TARGET=12.0",
+                "-DCMAKE_OSX_DEPLOYMENT_TARGET=" + MACOS_MINIMUM,
                 "-DCMAKE_OSX_ARCHITECTURES=arm64",
             ]
         compiler_flags = (

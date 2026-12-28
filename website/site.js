@@ -342,10 +342,7 @@ import {
       .querySelector("[data-platform-icon]")
       .setAttribute("href", `#i-${platformIcons[detectedPlatform] || "down"}`);
     const requirements = {
-      macos: ui(
-        "Apple Silicon · macOS 12+ · 不支持 Intel Mac",
-        "Apple Silicon · macOS 12+ · Intel Macs not supported",
-      ),
+      macos: ui("仅支持 Apple Silicon", "Apple Silicon only"),
       windows: "Windows 10/11 · x64 · WebView2",
       linux: "Ubuntu 22.04 · x64 · GTK 3 / WebKitGTK 4.1",
     };

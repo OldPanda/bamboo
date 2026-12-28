@@ -10,6 +10,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+# Go 1.27 requires macOS Ventura, including when linking through clang.
+MACOS_MINIMUM = "13.0"
 VERSION = re.compile(
     r"v?(?P<core>(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))"
     r"(?:-(?P<pre>[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?"
@@ -51,6 +53,7 @@ def stamp_bundle(path, value):
         CFBundleShortVersionString=core,
         CFBundleVersion=core,
         BambooReleaseVersion=version,
+        LSMinimumSystemVersion=MACOS_MINIMUM,
     )
     with path.open("wb") as target:
         plistlib.dump(info, target, sort_keys=False)

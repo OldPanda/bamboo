@@ -53,6 +53,21 @@ class MacOSPackageTests(unittest.TestCase):
                 VERIFY.verify_latest_feed(root, "0.2.0", b"Published feed"), "0.2.0"
             )
 
+    def test_macos_minimum_matches_macho(self):
+        """Reject a higher deployment target even if the plist is correct."""
+        binary = Path("Bamboo")
+        with patch.object(
+            VERIFY.subprocess, "check_output", return_value="    minos 13.0\n"
+        ):
+            VERIFY.verify_macos_minimum(binary)
+        with (
+            patch.object(
+                VERIFY.subprocess, "check_output", return_value="    minos 26.0\n"
+            ),
+            self.assertRaisesRegex(ValueError, "deployment target mismatch"),
+        ):
+            VERIFY.verify_macos_minimum(binary)
+
     def test_public_verifier_and_feed_boundaries(self):
         """Use the real Sparkle signer with a public fixture seed; reject tampering."""
         seed = base64.b64encode(bytes(32)).decode()
@@ -112,6 +127,7 @@ class MacOSPackageTests(unittest.TestCase):
             for invalid in (
                 data.replace(b"0.2.0", b"9.9.9"),
                 data.replace(b"arm64", b"amd64"),
+                data.replace(b">13.0<", b">12.0<"),
                 data.replace(b"length: ", b"length: 9"),
                 data + b"unexpected",
             ):

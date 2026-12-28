@@ -82,6 +82,7 @@ class ReleaseVersionTests(unittest.TestCase):
             self.assertEqual(info["CFBundleVersion"], "2.3.4")
             self.assertEqual(info["CFBundleShortVersionString"], "2.3.4")
             self.assertEqual(info["BambooReleaseVersion"], "2.3.4-rc.1")
+            self.assertEqual(info["LSMinimumSystemVersion"], "13.0")
             self.assertIs(info["SUEnableAutomaticChecks"], True)
             self.assertEqual(info["SUScheduledCheckInterval"], 3600)
             self.assertIs(info["SUAutomaticallyUpdate"], False)
