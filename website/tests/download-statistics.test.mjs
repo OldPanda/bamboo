@@ -141,7 +141,8 @@ test("rejects package conflicts, invalid counts, and totals outside the integer 
     ],
   ]) {
     const releases = fixtureReleases();
-    change(releases.at(-4).assets);
+    const current = releases.find((release) => release.tag_name === "v0.2.9");
+    change(current.assets);
     await assert.rejects(collect(new Map([[releasesURL, releases]])), reason);
   }
 });

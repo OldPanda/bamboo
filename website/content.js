@@ -1262,8 +1262,8 @@ Object.assign(translations, {
     en: "macOS (Apple Silicon) installation and Gatekeeper",
   },
   instMacStep1: {
-    zh: "在  →「关于本机」确认芯片为 Apple Silicon，并核对 macOS 版本。Bamboo 0.2.9 的 DMG 构建目标为 macOS 26；其他版本请看各自的发布说明。确认后下载 .dmg。",
-    en: "Use  → About This Mac to confirm Apple Silicon and check the macOS version. The Bamboo 0.2.9 DMG targets macOS 26. For other versions, check the release notes before downloading the DMG.",
+    zh: "在  →「关于本机」确认芯片为 Apple Silicon，并核对 macOS 版本。Bamboo 0.2.10 的 DMG 构建目标为 macOS 13 Ventura 或更新版本；其他版本请查看各自的发布说明。确认后下载 .dmg。",
+    en: "Use  → About This Mac to confirm Apple Silicon and check the macOS version. The Bamboo 0.2.10 DMG targets macOS 13 Ventura or later. For other versions, check the release notes before downloading the DMG.",
   },
   instMacStep2: {
     zh: "双击 DMG，将 Bamboo 图标拖入 Applications（应用程序）文件夹，等待复制完成后在 Finder 侧栏推出安装磁盘。",
